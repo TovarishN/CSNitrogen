@@ -13,10 +13,12 @@ internal static class CSharp5ContextPolicy
   bool RawAwait(int n){var span=tree.Span(n);return span.Length==5&&tree.Text.AsSpan(span.Start,span.Length).SequenceEqual("await");}
   void Error(string code,int n,string message)=>issues.Add(new(code,message,tree.Span(n),IssueCategory.Syntax));
   bool Within(int n,int owner){for(int p=n;p>=0;p=tree.Parent(p))if(p==owner)return true;return false;}
+  bool IsFunction(string kind)=>kind is "MethodDeclaration" or "LambdaExpression" or "AnonymousMethodExpression" or
+   "SynchronousLocalFunction" or "AsynchronousLocalFunction";
   int Function(int n)
   {
    for(int p=tree.Parent(n);p>=0;p=tree.Parent(p))
-    if(Kind(p) is "MethodDeclaration" or "LambdaExpression" or "AnonymousMethodExpression")return p;
+    if(IsFunction(Kind(p)))return p;
    return -1;
   }
   int Member(int n)
@@ -28,6 +30,7 @@ internal static class CSharp5ContextPolicy
    "MethodDeclaration"=>Member(owner) is var member&&member>=0&&Has(SyntaxView.Cast<MemberDeclarationNode>(tree,member).Modifiers,"AsyncModifier"),
    "LambdaExpression"=>SyntaxView.Cast<LambdaExpressionExpression>(tree,owner).Async.HasValue,
    "AnonymousMethodExpression"=>SyntaxView.Cast<AnonymousMethodExpressionExpression>(tree,owner).Async.HasValue,
+   "AsynchronousLocalFunction"=>true,
    _=>false,
   };
   int Body(int owner)=>Kind(owner) switch
@@ -35,14 +38,35 @@ internal static class CSharp5ContextPolicy
    "MethodDeclaration"=>SyntaxView.Cast<MethodDeclarationNode>(tree,owner).Body.Index,
    "LambdaExpression"=>SyntaxView.Cast<LambdaExpressionExpression>(tree,owner).Body.Index,
    "AnonymousMethodExpression"=>SyntaxView.Cast<AnonymousMethodExpressionExpression>(tree,owner).Body.Index,
+   "SynchronousLocalFunction"=>SynchronousLocalFunctionLocalFunctionDeclaration.Create(tree,owner).Body.Index,
+   "AsynchronousLocalFunction"=>AsynchronousLocalFunctionLocalFunctionDeclaration.Create(tree,owner).Body.Index,
    _=>SyntaxTree.NoNode,
   };
   bool AsyncLexicalContext(int n)
   {
    for(int p=tree.Parent(n);p>=0;p=tree.Parent(p))
-    if(Kind(p) is "MethodDeclaration" or "LambdaExpression" or "AnonymousMethodExpression")
-     if(Async(p)&&(Kind(p)!="MethodDeclaration"||Within(n,Body(p))))return true;
+   {
+    string kind=Kind(p);
+    if(kind is "SynchronousLocalFunction" or "AsynchronousLocalFunction")
+    {
+     bool async=kind=="AsynchronousLocalFunction";
+     int signature=async
+      ?AsynchronousLocalFunctionLocalFunctionDeclaration.Create(tree,p).Header.Signature.Index
+      :SynchronousLocalFunctionLocalFunctionDeclaration.Create(tree,p).Header.Signature.Index;
+     if(Within(n,signature)||Within(n,Body(p)))return async;
+     continue;
+    }
+    if(IsFunction(kind)&&Async(p)&&(kind!="MethodDeclaration"||Within(n,Body(p))))return true;
+   }
    return false;
+  }
+  bool IsUnsafeLocalModifier(Optional<LocalFunctionModifierNode> modifier)=>
+   modifier.HasValue && Kind(modifier.Value.Index)=="UnsafeLocalFunctionModifier";
+  bool HasUnsafeLocalModifier(int modifiers)
+  {
+   if(modifiers<0||tree.ChildCount(modifiers)<3)return false;
+   var local=AsyncLocalFunctionModifiersNode.Create(tree,modifiers);
+   return IsUnsafeLocalModifier(local.Leading)||IsUnsafeLocalModifier(local.Trailing);
   }
   bool Unsafe(int n)
   {
@@ -56,6 +80,8 @@ internal static class CSharp5ContextPolicy
      "StructDeclaration"=>Has(SyntaxView.Cast<StructDeclarationNode>(tree,p).Modifiers,"UnsafeModifier"),
      "InterfaceDeclaration"=>Has(SyntaxView.Cast<InterfaceDeclarationNode>(tree,p).Modifiers,"UnsafeModifier"),
      "DelegateDeclaration"=>Has(SyntaxView.Cast<DelegateDeclarationNode>(tree,p).Modifiers,"UnsafeModifier"),
+     "SynchronousLocalFunction"=>IsUnsafeLocalModifier(SynchronousLocalFunctionLocalFunctionDeclaration.Create(tree,p).Modifier),
+     "AsynchronousLocalFunction"=>HasUnsafeLocalModifier(AsynchronousLocalFunctionLocalFunctionDeclaration.Create(tree,p).Modifiers.Index),
      _=>false,
     };
     if(marked)return true;

@@ -46,6 +46,9 @@ language CSharp11
   grammar ../../Grammars/EnumBaseTypeNames.ngr;
   grammar ../../Grammars/NumericLiterals.ngr;
   grammar ../../Grammars/ThrowExpressions.ngr;
+  grammar ../../Grammars/LocalFunctions.ngr;
+  grammar ../../Grammars/UnsafeLocalFunctions.ngr;
+  grammar ../../Grammars/AsyncLocalFunctions.ngr;
   grammar ../../Grammars/EventExpressionBodies.ngr;
   grammar ../../Grammars/LeadingDigitSeparators.ngr;
   grammar ../../Grammars/NonTrailingNamedIndexArguments.ngr;
