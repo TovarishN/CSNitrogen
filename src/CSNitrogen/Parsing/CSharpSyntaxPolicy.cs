@@ -51,7 +51,8 @@ public static class CSharpSyntaxPolicy
             }
             if(kind=="AssignmentExpression" && tree.ChildCount(n)>=3)
             {
-                var target=SyntaxView.Cast<AssignmentExpressionExpression>(tree,n).Target;
+                var assignment=SyntaxView.Cast<AssignmentExpressionExpression>(tree,n);
+                var target=assignment.Target;
                 bool unary=Kind(target.Index) is "NameExpression" or "LiteralExpression" or "NumericLiteralExpression" or
                     "LeadingSeparatorNumericLiteralExpression" or "ThisExpression" or
                     "GenericNameExpression" or "GenericBaseMemberExpression" or "GenericPredefinedMemberExpression" or "GenericMemberExpression" or "UnboundTypeOfExpression" or "AnonymousMethodExpression" or "DefaultValueExpression" or "DefaultLiteralExpression" or "AliasNameExpression" or "GenericPointerMemberExpression" or
@@ -63,8 +64,38 @@ public static class CSharpSyntaxPolicy
                     "NullConditionalAccess" or "NullConditionalElementAccess" or "NameofExpression" or "NameofInvocation" or "InterpolatedRegularText" or "InterpolatedRegularString" or "InterpolatedVerbatimText" or "InterpolatedVerbatimString" or 
                     "PointerIndirectionExpression" or "AddressExpression" or "PointerMemberExpression" or "SizeOfExtendedExpression";
                 unary |= version.Major>=5&&Kind(target.Index)=="AwaitExpression";
+                unary |= Kind(target.Index)=="TupleExpression"&&assignment.Operator.Index>=0&&tree.GetText(assignment.Operator.Index).SequenceEqual("=");
                 unary |= CSharp6ContextPolicy.SanctionedAmbiguity(tree,target.Index);
                 if(!unary)issues.Add(new("CSN2013","An assignment target must be a unary expression; writability is a separate semantic check.",tree.Span(target.Index),IssueCategory.Syntax));
+            }
+            if (version.Major >= 7 && kind is ("ObjectCreationExpression" or "InitializedObjectExpression"))
+            {
+                int type = kind == "ObjectCreationExpression"
+                    ? ObjectCreationExpressionExpression.Create(tree, n).Type.Index
+                    : InitializedObjectExpressionExpression.Create(tree, n).Type.Index;
+                if (type >= 0 && Kind(type) == "TupleTypeName")
+                    issues.Add(new("CSN2073", "An object creation expression cannot construct a tuple type directly.",
+                        tree.Span(type), IssueCategory.Syntax));
+            }
+            if (version.Major >= 7 && kind == "IsExpression")
+            {
+                var typeOperand = IsExpressionExpression.Create(tree, n).Type;
+                int operand = typeOperand.Index >= 0 ? typeOperand.Value.Index : SyntaxTree.NoNode;
+                if (operand >= 0 && tree.GetText(operand).StartsWith("(", StringComparison.Ordinal))
+                {
+                    bool tupleArray = SyntaxView.TryCast<TypeSyntaxTypeReference>(tree, operand, out var type) &&
+                        type.Ranks.Count > 0 && type.Element.Index >= 0 && Kind(type.Element.Index) == "TupleTypeName";
+                    if (!tupleArray)
+                        issues.Add(new("CSN2073", "An is expression cannot use a tuple type directly.",
+                            tree.Span(operand), IssueCategory.Syntax));
+                }
+            }
+            if (version.Major >= 7 && kind == "Bases")
+            {
+                foreach (var type in BasesNode.Create(tree, n).Types)
+                    if (type.Index >= 0 && tree.GetText(type.Index).StartsWith("(", StringComparison.Ordinal))
+                        issues.Add(new("CSN2073", "A base list cannot name a tuple type directly.",
+                            type.Span, IssueCategory.Syntax));
             }
             if(tree.ChildCount(n)>0 && kind is "MultiplyExpression" or "DivideExpression" or "RemainderExpression" or
                 "AddExpression" or "SubtractExpression" or "ShiftLeftExpression" or "ShiftRightExpression")
@@ -231,7 +262,7 @@ public static class CSharpSyntaxPolicy
         }
     }
     private static bool IsPrimaryKind(string kind) => kind is "GenericNameExpression" or "GenericBaseMemberExpression" or "GenericPredefinedMemberExpression" or "GenericMemberExpression" or "UnboundTypeOfExpression" or "AnonymousMethodExpression" or "DefaultValueExpression" or "DefaultLiteralExpression" or "AliasNameExpression" or "GenericPointerMemberExpression" or "NameExpression" or "LiteralExpression" or
-        "NumericLiteralExpression" or "LeadingSeparatorNumericLiteralExpression" or "ThisExpression" or
+        "NumericLiteralExpression" or "LeadingSeparatorNumericLiteralExpression" or "TupleExpression" or "ThisExpression" or
         "BaseMemberExpression" or "BaseIndexExpression" or "NamedBaseIndexExpression" or "MixedNamedBaseIndexExpression" or "ParenthesizedExpression" or "ObjectCreationExpression" or "InitializedObjectExpression" or "AnonymousObjectExpression" or "ImplicitArrayExpression" or
         "SizedArrayExpression" or "InitializedArrayExpression" or "SizeOfBuiltinExpression" or "TypeOfExpression" or
         "CheckedExpression" or "UncheckedExpression" or "PredefinedMemberExpression" or "MemberExpression" or

@@ -3469,10 +3469,17 @@
       "inventoryLine": 148,
       "requires": [],
       "conflicts": [],
-      "grammars": [],
-      "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "grammars": [
+        "Grammars/Tuples.ngr",
+        "Grammars/NullableTuples.ngr"
+      ],
+      "policies": [
+        "generated-syntax-context-checks"
+      ],
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/CSharp7TupleTests.cs"
+      ],
+      "status": "implemented"
     },
     {
       "id": "csharp-7.1.async-main",

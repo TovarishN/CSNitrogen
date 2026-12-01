@@ -24,6 +24,10 @@ public class CSharp7ReleaseObservationTests
     [InlineData("out variable in join source", LanguageVersion.CSharp7, "using System.Linq; class C { object M()=>from i in new[]{1} join j in new[]{int.TryParse(\"1\", out var x)?x:0} on i equals j select j; }")]
     [InlineData("guarded type pattern", LanguageVersion.CSharp7, "class C { int M(object o) { switch (o) { case int x when x > 0: return x; default: return 0; } } }")]
     [InlineData("tuple and deconstruction", LanguageVersion.CSharp7, "class C { int M() { var (x, _) = (1, 2); return x; } }")]
+    [InlineData("named tuple type and literal", LanguageVersion.CSharp7, "class C { (int left,string right) M()=>(left:1,right:\"r\"); }")]
+    [InlineData("nullable tuple cast", LanguageVersion.CSharp7, "class C { object M(object x)=>((int,string)?)x; }")]
+    [InlineData("array of tuples", LanguageVersion.CSharp7, "class C { object M()=>new (int,string)[1]; }")]
+    [InlineData("tuple array type after is", LanguageVersion.CSharp7, "class C { bool M(object x)=>x is (int,int)[]; }")]
     [InlineData("local function", LanguageVersion.CSharp7, "class C { int M() { int Twice(int x) => x * 2; return Twice(1); } }")]
     [InlineData("synchronous local await identifier", LanguageVersion.CSharp7, "using System.Threading.Tasks; class C { async Task<int> M() { int L() { int await = 1; return await; } return L() + await Task.FromResult(1); } }")]
     [InlineData("async local function", LanguageVersion.CSharp7, "using System.Threading.Tasks; class C { int M() { async Task<int> L() => await Task.FromResult(1); return 0; } }")]
@@ -74,6 +78,24 @@ public class CSharp7ReleaseObservationTests
         foreach (var version in Versions)
             Assert.Contains(Oracle.Observe("class C { int X = 123_; }", version).CompilationDiagnostics,
                 diagnostic => diagnostic.Id == "CS1013");
+    }
+
+    [Fact]
+    public void Observe_tuple_cast_and_construction_errors()
+    {
+        var cast = Oracle.Observe("class C { object M(int x)=>((int,int))-x; }", LanguageVersion.CSharp7);
+        Assert.Contains(cast.SyntaxDiagnostics, diagnostic => diagnostic.Id == "CS1525");
+        var construction = Oracle.Observe("class C { object M()=>new (int,int)(1,2); }", LanguageVersion.CSharp7);
+        Assert.Contains(construction.CompilationDiagnostics, diagnostic => diagnostic.Id == "CS8181");
+    }
+
+    [Fact]
+    public void Observe_bare_tuple_is_and_base_list_errors()
+    {
+        var typeTest = Oracle.Observe("class C { bool M(object x)=>x is (int,int); }", LanguageVersion.CSharp7);
+        Assert.Contains(typeTest.CompilationDiagnostics, diagnostic => diagnostic.Id == "CS8107");
+        var baseList = Oracle.Observe("class C : (int,int) {}", LanguageVersion.CSharp7);
+        Assert.Contains(baseList.CompilationDiagnostics, diagnostic => diagnostic.Id == "CS1521");
     }
 
     [Fact]

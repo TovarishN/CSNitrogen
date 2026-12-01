@@ -51,6 +51,8 @@ language CSharp7_1
   grammar ../../Grammars/AsyncLocalFunctions.ngr;
   grammar ../../Grammars/RefReturns.ngr;
   grammar ../../Grammars/OutVariables.ngr;
+  grammar ../../Grammars/Tuples.ngr;
+  grammar ../../Grammars/NullableTuples.ngr;
   grammar ../../Grammars/EventExpressionBodies.ngr;
   start CSharp.CompilationUnits.CompilationUnit;
 
