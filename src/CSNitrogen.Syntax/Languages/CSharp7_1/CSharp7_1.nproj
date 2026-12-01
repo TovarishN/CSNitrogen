@@ -53,6 +53,7 @@ language CSharp7_1
   grammar ../../Grammars/OutVariables.ngr;
   grammar ../../Grammars/Tuples.ngr;
   grammar ../../Grammars/NullableTuples.ngr;
+  grammar ../../Grammars/Deconstruction.ngr;
   grammar ../../Grammars/EventExpressionBodies.ngr;
   start CSharp.CompilationUnits.CompilationUnit;
 

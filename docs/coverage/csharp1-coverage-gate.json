@@ -232,10 +232,12 @@
         "rule:ConstantDeclarator",
         "rule:DoStatement",
         "rule:EmbeddedStatement",
+        "rule:EmbeddedStatementExtension",
         "rule:ExpressionStatement",
         "rule:FinallyClause",
         "rule:ForeachStatement",
         "rule:ForStatement",
+        "rule:ForInitializerExtension",
         "rule:GeneralCatchClause",
         "rule:IfStatement",
         "rule:JumpStatement",
@@ -554,7 +556,8 @@
         "CSN2015",
         "CSN2016",
         "CSN2022",
-        "CSN2073"
+        "CSN2073",
+        "CSN2074"
       ],
       "status": "verified",
       "reference": "https://ecma-international.org/wp-content/uploads/ECMA-334_1st_edition_december_2001.pdf",
