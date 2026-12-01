@@ -40,6 +40,9 @@ public static class CSharpSyntaxPolicy
                 previous=n;
             }
             if (kind == "ThrowExpression") CSharp7ThrowExpressionPolicy.Check(tree, n, issues);
+            if (version.Major == 7 && version.Minor < 3 && kind == "Argument" && CSharp7OutVariablePolicy.RequiresCSharp73(tree, n))
+                issues.Add(new("CSN2003", "An out variable declaration in this initializer or query clause requires C# 7.3.",
+                    tree.Span(n), IssueCategory.UnavailableFeature));
             if (version.Major >= 7 && kind is ("RefReturnStatement" or "RefLambdaBody" or "JumpStatement" or "ExpressionClause" or
                 "RefLocalStatement" or "MethodDeclaration" or "Accessor" or "InterfaceAccessor"))
             {

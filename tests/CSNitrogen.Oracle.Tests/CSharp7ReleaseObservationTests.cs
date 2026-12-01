@@ -20,6 +20,8 @@ public class CSharp7ReleaseObservationTests
     [InlineData("binary literal", LanguageVersion.CSharp7, "class C { int X = 0b1010; }")]
     [InlineData("digit separators", LanguageVersion.CSharp7, "class C { int X = 1_000; double Y = 1_000.0_5; }")]
     [InlineData("out variable", LanguageVersion.CSharp7, "class C { bool M() => int.TryParse(\"1\", out var x) && x > 0; }")]
+    [InlineData("out discard in field initializer", LanguageVersion.CSharp7, "class C { bool X = int.TryParse(\"1\", out var _); }")]
+    [InlineData("out variable in join source", LanguageVersion.CSharp7, "using System.Linq; class C { object M()=>from i in new[]{1} join j in new[]{int.TryParse(\"1\", out var x)?x:0} on i equals j select j; }")]
     [InlineData("guarded type pattern", LanguageVersion.CSharp7, "class C { int M(object o) { switch (o) { case int x when x > 0: return x; default: return 0; } } }")]
     [InlineData("tuple and deconstruction", LanguageVersion.CSharp7, "class C { int M() { var (x, _) = (1, 2); return x; } }")]
     [InlineData("local function", LanguageVersion.CSharp7, "class C { int M() { int Twice(int x) => x * 2; return Twice(1); } }")]
@@ -51,6 +53,8 @@ public class CSharp7ReleaseObservationTests
     [InlineData("unmanaged constraint", LanguageVersion.CSharp7_3, "class C<T> where T : unmanaged { }")]
     [InlineData("tuple equality", LanguageVersion.CSharp7_3, "class C { bool M() => (1, 2) == (1, 2); }")]
     [InlineData("out variable in field initializer", LanguageVersion.CSharp7_3, "class C { bool X = int.TryParse(\"1\", out var n) && n > 0; }")]
+    [InlineData("out variable in property initializer", LanguageVersion.CSharp7_3, "class C { bool P{get;}=int.TryParse(\"1\",out var x); }")]
+    [InlineData("out variable in query projection", LanguageVersion.CSharp7_3, "using System.Linq; class C { object M()=>from i in new[]{1} select int.TryParse(\"1\", out var x)?x:0; }")]
     [InlineData("stackalloc in an argument", LanguageVersion.CSharp8, "class C { static void N(System.Span<int> s) {} static void M() => N(stackalloc int[1]); }")]
     public void Observe_first_version_without_compilation_errors(string feature, LanguageVersion first, string source)
     {

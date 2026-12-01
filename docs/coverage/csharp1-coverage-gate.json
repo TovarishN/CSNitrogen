@@ -170,6 +170,7 @@
         "rule:AfterNamedCast",
         "rule:Argument",
         "rule:ArgumentName",
+        "rule:OutVariablePrefix",
         "rule:Arguments",
         "rule:ArrayElement",
         "rule:ArrayInitializer",
