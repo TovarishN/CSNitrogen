@@ -3383,10 +3383,16 @@
       "inventoryLine": 146,
       "requires": [],
       "conflicts": [],
-      "grammars": [],
-      "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "grammars": [
+        "Grammars/OutVariables.ngr"
+      ],
+      "policies": [
+        "generated-syntax-context-checks"
+      ],
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/CSharp7OutVariableTests.cs"
+      ],
+      "status": "implemented"
     },
     {
       "id": "csharp-7.0.pattern-matching",
