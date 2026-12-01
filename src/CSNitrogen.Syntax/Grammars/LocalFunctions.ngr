@@ -8,7 +8,7 @@ syntax module CSharp.LocalFunctions
  syntax LocalFunctionBody = CSharp.Statements.Block / CSharp.ExpressionBodies.ExpressionClause;
  extensible syntax LocalFunctionDeclaration
  {
-  | SynchronousLocalFunction = Modifier:LocalFunctionModifier? Return:CSharp.NamesTypes.ReturnType
+  | SynchronousLocalFunction = Modifier:LocalFunctionModifier? Ref:CSharp.NamesTypes.ReferenceModifier? Return:CSharp.NamesTypes.ReturnType
     Header:with(CSharp.Core.Await = false) LocalFunctionHeader
     Body:with(CSharp.Core.Await = false) LocalFunctionBody
  }

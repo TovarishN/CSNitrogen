@@ -34,6 +34,8 @@ internal static class CSharp7ThrowExpressionPolicy
             return NullCoalescingExpressionExpression.Create(tree, parent).Right.Index == node;
         if (LambdaExpressionExpression.Is(tree, parent))
             return LambdaExpressionExpression.Create(tree, parent).Body.Index == node;
-        return ExpressionClauseNode.Is(tree, parent) && ExpressionClauseNode.Create(tree, parent).Value.Index == node;
+        if (!ExpressionClauseNode.Is(tree, parent)) return false;
+        var clause = ExpressionClauseNode.Create(tree, parent);
+        return !clause.Ref.HasValue && clause.Value.Index == node;
     }
 }

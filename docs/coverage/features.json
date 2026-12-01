@@ -3338,7 +3338,7 @@
         "tests/CSNitrogen.Tests/Syntax/CSharp7LocalFunctionTests.cs"
       ],
       "status": "implemented",
-      "notes": "Implements value and void local functions, including separately selectable async and unsafe forms. Ref-returning local functions require the pending ref-return grammar."
+      "notes": "Implements value and void local functions, including separately selectable async and unsafe forms. Ref-returning local functions use the ref-return grammar."
     },
     {
       "id": "csharp-7.0.more-expression-bodied-members",
@@ -3413,10 +3413,16 @@
       "inventoryLine": 154,
       "requires": [],
       "conflicts": [],
-      "grammars": [],
-      "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "grammars": [
+        "Grammars/RefReturns.ngr"
+      ],
+      "policies": [
+        "generated-syntax-context-checks"
+      ],
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/CSharp7RefReturnTests.cs"
+      ],
+      "status": "implemented"
     },
     {
       "id": "csharp-7.0.throw-expressions",

@@ -24,6 +24,7 @@ public static class CSharpSyntaxPolicy
             version<new Version(minimum,0)?$"{feature} requires C# {minimum}.":$"{feature} is not implemented in this composition.",
             tree.Span(n),version<new Version(minimum,0)?IssueCategory.UnavailableFeature:IssueCategory.UnsupportedCoverage));
         int previous=-1;
+        Dictionary<int,bool>? refIteratorOwners=null;
         for(int n=0;n<tree.NodeCount;n++)
         {
             string kind=Kind(n);
@@ -39,6 +40,12 @@ public static class CSharpSyntaxPolicy
                 previous=n;
             }
             if (kind == "ThrowExpression") CSharp7ThrowExpressionPolicy.Check(tree, n, issues);
+            if (version.Major >= 7 && kind is ("RefReturnStatement" or "RefLambdaBody" or "JumpStatement" or "ExpressionClause" or
+                "RefLocalStatement" or "MethodDeclaration" or "Accessor" or "InterfaceAccessor"))
+            {
+                if (kind == "RefLocalStatement" && version.Major < 13) refIteratorOwners ??= new();
+                CSharp7RefPolicy.Check(tree, n, kind, issues, refIteratorOwners);
+            }
             if(kind=="AssignmentExpression" && tree.ChildCount(n)>=3)
             {
                 var target=SyntaxView.Cast<AssignmentExpressionExpression>(tree,n).Target;

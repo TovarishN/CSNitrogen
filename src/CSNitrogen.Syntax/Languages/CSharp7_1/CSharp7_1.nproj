@@ -49,6 +49,7 @@ language CSharp7_1
   grammar ../../Grammars/LocalFunctions.ngr;
   grammar ../../Grammars/UnsafeLocalFunctions.ngr;
   grammar ../../Grammars/AsyncLocalFunctions.ngr;
+  grammar ../../Grammars/RefReturns.ngr;
   grammar ../../Grammars/EventExpressionBodies.ngr;
   start CSharp.CompilationUnits.CompilationUnit;
 

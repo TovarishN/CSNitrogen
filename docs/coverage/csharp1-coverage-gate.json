@@ -93,6 +93,7 @@
         "rule:BuiltinType",
         "rule:ExpressionTypeArguments",
         "rule:QualifiedName",
+        "rule:ReferenceModifier",
         "rule:ReturnType",
         "rule:TypeBase",
         "rule:TypeFragment",
@@ -849,6 +850,26 @@
           "method": "Direct_lambda_and_query_are_outside_the_throw_operand_category"
         }
       ]
+    },
+    {
+      "source": "Parsing/CSharp7RefPolicy.cs",
+      "codes": [
+        "CSN2072"
+      ],
+      "status": "verified",
+      "reference": "https://ecma-international.org/wp-content/uploads/ECMA-334_7th_edition_december_2023.pdf",
+      "positive": [
+        {
+          "path": "tests/CSNitrogen.Tests/Syntax/CSharp7RefReturnTests.cs",
+          "method": "Ref_declarations_and_returns_start_in_csharp7"
+        }
+      ],
+      "negative": [
+        {
+          "path": "tests/CSNitrogen.Tests/Syntax/CSharp7RefReturnTests.cs",
+          "method": "Ref_return_and_local_restrictions_follow_the_nearest_owner"
+        }
+      ]
     }
   ],
   "policyGroups": {
@@ -877,7 +898,8 @@
       "Parsing/CSharp4ContextPolicy.cs",
       "Parsing/CSharp5ContextPolicy.cs",
       "Parsing/CSharp6ContextPolicy.cs",
-      "Parsing/CSharp7ThrowExpressionPolicy.cs"
+      "Parsing/CSharp7ThrowExpressionPolicy.cs",
+      "Parsing/CSharp7RefPolicy.cs"
     ]
   },
   "semanticExclusions": [
