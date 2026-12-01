@@ -127,6 +127,19 @@ internal static class CSharpDeclarationPolicy
                         Error(node,"The partial modifier must occur once after the ordinary type modifiers.");
                 }
             }
+            if (version.Major < 9 && kind is ("FixedParameter" or "ParameterArray" or "TypeParameter") &&
+                tree.ChildCount(node) > 0 &&
+                Ancestor(node, "LocalFunctionHeader", "MethodDeclaration", "LambdaExpression", "AnonymousMethodExpression") is var header &&
+                header >= 0 && Kind(header) == "LocalFunctionHeader")
+            {
+                var attributes = kind switch
+                {
+                    "FixedParameter" => FixedParameterNode.Create(tree, node).Attributes,
+                    "ParameterArray" => ParameterArrayNode.Create(tree, node).Attributes,
+                    _ => TypeParameterNode.Create(tree, node).Attributes,
+                };
+                if (attributes.Count > 0) Error(attributes[0].Index, "Attributes on local function parameters require C# 9.");
+            }
             if(kind is "PropertyDeclaration" or "IndexerDeclaration")
             {
                 var items=kind=="PropertyDeclaration"?SyntaxView.Cast<PropertyDeclarationNode>(tree,node).Accessors:SyntaxView.Cast<IndexerDeclarationNode>(tree,node).Accessors;
@@ -153,7 +166,7 @@ internal static class CSharpDeclarationPolicy
             }
             if(kind=="GenericConstraints")
             {
-                int owner=Ancestor(node,"ClassDeclaration","StructDeclaration","InterfaceDeclaration","DelegateDeclaration","MethodDeclaration","InterfaceMethod");
+                int owner=Ancestor(node,"ClassDeclaration","StructDeclaration","InterfaceDeclaration","DelegateDeclaration","MethodDeclaration","InterfaceMethod","GenericLocalFunctionSignature");
                 bool parameters=owner>=0 && (Kind(owner) switch
                 {
                     "ClassDeclaration"=>SyntaxView.Cast<ClassDeclarationNode>(tree,owner).TypeParameters.HasValue,
@@ -162,6 +175,7 @@ internal static class CSharpDeclarationPolicy
                     "DelegateDeclaration"=>SyntaxView.Cast<DelegateDeclarationNode>(tree,owner).TypeParameters.HasValue,
                     "MethodDeclaration"=>SyntaxView.Cast<MethodDeclarationNode>(tree,owner).TypeParameters.HasValue,
                     "InterfaceMethod"=>SyntaxView.Cast<InterfaceMethodNode>(tree,owner).TypeParameters.HasValue,
+                    "GenericLocalFunctionSignature"=>GenericLocalFunctionSignatureNode.Create(tree,owner).TypeParameters.Index!=SyntaxTree.NoNode,
                     _=>false
                 });
                 if(!parameters)Error(node,"Constraint clauses require type parameters on the owning declaration.");

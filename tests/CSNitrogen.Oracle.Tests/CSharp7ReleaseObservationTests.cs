@@ -23,6 +23,8 @@ public class CSharp7ReleaseObservationTests
     [InlineData("guarded type pattern", LanguageVersion.CSharp7, "class C { int M(object o) { switch (o) { case int x when x > 0: return x; default: return 0; } } }")]
     [InlineData("tuple and deconstruction", LanguageVersion.CSharp7, "class C { int M() { var (x, _) = (1, 2); return x; } }")]
     [InlineData("local function", LanguageVersion.CSharp7, "class C { int M() { int Twice(int x) => x * 2; return Twice(1); } }")]
+    [InlineData("synchronous local await identifier", LanguageVersion.CSharp7, "using System.Threading.Tasks; class C { async Task<int> M() { int L() { int await = 1; return await; } return L() + await Task.FromResult(1); } }")]
+    [InlineData("async local function", LanguageVersion.CSharp7, "using System.Threading.Tasks; class C { int M() { async Task<int> L() => await Task.FromResult(1); return 0; } }")]
     [InlineData("ref local and return", LanguageVersion.CSharp7, "class C { int f; ref int M() { ref int x = ref f; return ref x; } }")]
     [InlineData("expression-bodied constructor and accessors", LanguageVersion.CSharp7, "class C { int f; C() => f = 1; int P { get => f; set => f = value; } }")]
     [InlineData("throw expression", LanguageVersion.CSharp7, "class C { object M(object o) => o ?? throw new System.Exception(); }")]

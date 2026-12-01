@@ -22,4 +22,6 @@ The C# 7.2 accessor module accepts both `private protected` and `protected priva
 
 From C# 7.2 an ordinary or `base` indexer can contain a positional argument after a named one. The added expression alternatives retain the complete argument order and leave earlier positional and trailing-named trees intact. Conditional indexing and index initializers now apply the same version and duplicate-name checks within their own argument lists. Parameter-position matching remains a binding rule. [C# 7.2 proposal](https://github.com/dotnet/csharplang/blob/main/proposals/csharp-7.2/non-trailing-named-arguments.md) · [Parser witnesses](../../tests/CSNitrogen.Tests/Syntax/CSharp72NamedIndexArgumentTests.cs)
 
+The C# 7.0 composition adds value- and void-returning local functions with generic headers and block or arrow bodies. Async and unsafe forms use separate modules. The signature and body use the local function’s await context. The return type and function name use the enclosing context. Ref-returning local functions still require the ref-return grammar. [C# 7.0 proposal](https://github.com/dotnet/csharplang/blob/main/proposals/csharp-7.0/local-functions.md) · [Local function witnesses](../../tests/CSNitrogen.Tests/Syntax/CSharp7LocalFunctionTests.cs)
+
 The remaining syntax crosswalk and profile-specific Nitrogen witnesses are pending.
