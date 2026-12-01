@@ -1,0 +1,142 @@
+using CSNitrogen.Syntax;
+using Nitrogen;
+
+namespace CSNitrogen.Parsing;
+
+/// <summary>Source-local ref restrictions. Referent binding, writability and escape analysis are separate.</summary>
+internal static class CSharp7RefPolicy
+{
+    internal static void Check(SyntaxTree tree, int node, string kind, List<ParseIssue> issues,
+        Dictionary<int, bool>? iteratorOwners)
+    {
+        string Kind(int index) => tree.Language!.GetKindName(tree.Kind(index));
+        void Error(string message) => issues.Add(new("CSN2072", message, tree.Span(node), IssueCategory.Syntax));
+
+        int Ancestor(int index, params string[] kinds)
+        {
+            for (int parent = tree.Parent(index); parent >= 0; parent = tree.Parent(parent))
+                if (kinds.Contains(Kind(parent), StringComparer.Ordinal)) return parent;
+            return SyntaxTree.NoNode;
+        }
+
+        bool RefProperty(int owner) => owner >= 0 && Kind(owner) switch
+        {
+            "PropertyDeclaration" => PropertyDeclarationNode.Create(tree, owner).Ref.HasValue,
+            "IndexerDeclaration" => IndexerDeclarationNode.Create(tree, owner).Ref.HasValue,
+            "InterfaceProperty" => InterfacePropertyNode.Create(tree, owner).Ref.HasValue,
+            "InterfaceIndexer" => InterfaceIndexerNode.Create(tree, owner).Ref.HasValue,
+            "ExpressionBodiedProperty" => ExpressionBodiedPropertyMemberDeclarationExtension.Create(tree, owner).Ref.HasValue,
+            "ExpressionBodiedIndexer" => ExpressionBodiedIndexerMemberDeclarationExtension.Create(tree, owner).Ref.HasValue,
+            _ => false,
+        };
+
+        int Property(int accessor) => Ancestor(accessor, "PropertyDeclaration", "IndexerDeclaration", "InterfaceProperty", "InterfaceIndexer",
+            "EventPropertyDeclaration", "ExpressionBodiedEventProperty");
+
+        bool FunctionBoundary(string name) => name is "MethodDeclaration" or "SynchronousLocalFunction" or "AsynchronousLocalFunction" or
+            "LambdaExpression" or "AnonymousMethodExpression" or "Accessor" or "EventAccessor" or "ArrowEventAccessor" or
+            "ConstructorDeclaration" or "DestructorDeclaration" or "OperatorDeclaration" or "ConversionDeclaration" or
+            "ExpressionBodiedProperty" or "ExpressionBodiedIndexer";
+
+        bool HasYield(int function)
+        {
+            var pending = new Stack<int>();
+            pending.Push(function);
+            while (pending.TryPop(out int current))
+            {
+                string currentKind = Kind(current);
+                if (current != function && FunctionBoundary(currentKind)) continue;
+                if (currentKind is "YieldReturnStatement" or "YieldBreakStatement") return true;
+                for (int child = 0; child < tree.ChildCount(current); child++)
+                {
+                    int index = tree.Child(current, child);
+                    if (index >= 0) pending.Push(index);
+                }
+            }
+            return false;
+        }
+
+        bool RefFunction(int owner, string ownerKind) => ownerKind switch
+        {
+            "MethodDeclaration" => MethodDeclarationNode.Create(tree, owner).Ref.HasValue,
+            "SynchronousLocalFunction" => SynchronousLocalFunctionLocalFunctionDeclaration.Create(tree, owner).Ref.HasValue,
+            "Accessor" => RefProperty(Property(owner)),
+            _ => RefProperty(owner),
+        };
+
+        bool AsyncFunction(int owner, string ownerKind)
+        {
+            if (ownerKind == "AsynchronousLocalFunction") return true;
+            if (ownerKind == "LambdaExpression") return LambdaExpressionExpression.Create(tree, owner).Async.HasValue;
+            if (ownerKind == "AnonymousMethodExpression") return AnonymousMethodExpressionExpression.Create(tree, owner).Async.HasValue;
+            if (ownerKind != "MethodDeclaration") return false;
+            int member = Ancestor(owner, "MemberDeclaration");
+            if (member < 0) return false;
+            foreach (var modifier in MemberDeclarationNode.Create(tree, member).Modifiers)
+                if (Kind(modifier.Index) == "AsyncModifier") return true;
+            return false;
+        }
+
+        if (kind is "Accessor" or "InterfaceAccessor")
+        {
+            int property = Property(node);
+            if (!RefProperty(property)) return;
+            int keyword = kind == "Accessor"
+                ? AccessorNode.Create(tree, node).Keyword.Index : InterfaceAccessorNode.Create(tree, node).Keyword.Index;
+            if (keyword >= 0 && tree.GetText(keyword).SequenceEqual("set"))
+                Error("A ref-returning property or indexer cannot declare a setter.");
+            else if (kind == "Accessor")
+            {
+                int body = AccessorNode.Create(tree, node).Body.Index;
+                if (body >= 0 && tree.GetText(body).SequenceEqual(";"))
+                {
+                    int member = Ancestor(property, "MemberDeclaration");
+                    if (member >= 0)
+                        foreach (var modifier in MemberDeclarationNode.Create(tree, member).Modifiers)
+                            if (tree.GetText(modifier.Index) is "abstract" or "extern") return;
+                    Error("A concrete ref-returning accessor requires a body.");
+                }
+            }
+            return;
+        }
+
+        bool refReturn = kind is "RefReturnStatement" or "RefLambdaBody";
+        bool valueReturn = kind == "JumpStatement" && tree.GetText(node).StartsWith("return", StringComparison.Ordinal);
+        if (kind == "ExpressionClause")
+        {
+            var clause = ExpressionClauseNode.Create(tree, node);
+            refReturn = clause.Ref.HasValue;
+            valueReturn = !refReturn && !ThrowExpressionExpression.Is(tree, clause.Value.Index);
+        }
+        if (kind == "MethodDeclaration")
+        {
+            if (RefFunction(node, kind) && AsyncFunction(node, kind)) Error("An async function cannot return by reference.");
+            return;
+        }
+        if (!refReturn && !valueReturn && kind != "RefLocalStatement") return;
+        int owner = tree.Parent(node);
+        while (owner >= 0 && !FunctionBoundary(Kind(owner))) owner = tree.Parent(owner);
+        string ownerKind = owner < 0 ? "" : Kind(owner);
+        if (kind == "RefLocalStatement")
+        {
+            if (iteratorOwners is not null && owner >= 0)
+            {
+                if (AsyncFunction(owner, ownerKind)) Error("Ref local declarations in async functions require C# 13.");
+                else
+                {
+                    if (!iteratorOwners.TryGetValue(owner, out bool iterator))
+                        iteratorOwners[owner] = iterator = HasYield(owner);
+                    if (iterator) Error("Ref local declarations in iterators require C# 13.");
+                }
+            }
+            return;
+        }
+        if (ownerKind is "LambdaExpression" or "AnonymousMethodExpression")
+        {
+            if (refReturn && AsyncFunction(owner, ownerKind)) Error("An async function cannot return by reference.");
+            return; // A non-async anonymous function's return mode depends on its target delegate.
+        }
+        if (refReturn != RefFunction(owner, ownerKind))
+            Error(refReturn ? "A ref return requires a ref-returning declaration." : "A ref-returning declaration requires a ref return.");
+    }
+}
