@@ -34,7 +34,7 @@ internal static class CSharp7PatternPolicy
         if (TupleExpressionExpression.Is(tree, value) || InvocationExpressionExpression.Is(tree, value))
             return "This pattern requires positional-pattern support.";
         if (AssignmentExpressionExpression.Is(tree, value) || RefAssignmentExpressionExpression.Is(tree, value) ||
-            LambdaExpressionExpression.Is(tree, value))
+            NullCoalescingAssignmentExpressionExpression.Is(tree, value) || LambdaExpressionExpression.Is(tree, value))
             return "A constant pattern cannot be an assignment or lambda expression.";
         if (DefaultLiteralExpressionExpression.Is(tree, value))
             return "A default literal cannot be used as a constant pattern.";

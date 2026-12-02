@@ -56,11 +56,16 @@ public static class CSharpSyntaxPolicy
                 if (inputParameter || restrictedRefLocal) refIteratorOwners ??= new();
                 CSharp7RefPolicy.Check(tree, n, kind, issues, refIteratorOwners);
             }
-            if(kind is ("AssignmentExpression" or "RefAssignmentExpression") && tree.ChildCount(n)>=3)
+            if(IsAssignmentKind(kind) && tree.ChildCount(n)>=3)
             {
                 bool valueAssignment=kind=="AssignmentExpression";
                 var assignment=valueAssignment?AssignmentExpressionExpression.Create(tree,n):default;
-                var target=valueAssignment?assignment.Target:RefAssignmentExpressionExpression.Create(tree,n).Target;
+                var target = kind switch
+                {
+                    "AssignmentExpression" => assignment.Target,
+                    "RefAssignmentExpression" => RefAssignmentExpressionExpression.Create(tree, n).Target,
+                    _ => NullCoalescingAssignmentExpressionExpression.Create(tree, n).Target
+                };
                 if(target.Index<0)continue;
                 bool simpleAssignment=valueAssignment&&assignment.Operator.Index>=0&&tree.GetText(assignment.Operator.Index).SequenceEqual("=");
                 bool unary=Kind(target.Index) is "NameExpression" or "LiteralExpression" or "NumericLiteralExpression" or
@@ -197,7 +202,8 @@ public static class CSharpSyntaxPolicy
             }
             if(kind!="StatementExpression"||tree.ChildCount(n)==0)continue;
             int value=tree.Child(n,0);string expression=Kind(value);
-            bool allowed=expression is "InvocationExpression" or "InitializedObjectExpression" or "ObjectCreationExpression" or "AssignmentExpression" or "RefAssignmentExpression" or "PostfixIncrementExpression" or "PostfixDecrementExpression";
+            bool allowed=IsAssignmentKind(expression) || expression is "InvocationExpression" or "InitializedObjectExpression" or
+                "ObjectCreationExpression" or "PostfixIncrementExpression" or "PostfixDecrementExpression";
             allowed |= version.Major>=5&&expression=="AwaitExpression";
             allowed |= CSharp6ContextPolicy.SanctionedAmbiguity(tree,value);
             if(expression=="UnaryExpression")
@@ -262,6 +268,9 @@ public static class CSharpSyntaxPolicy
             if(kind=="UnsafeBlock")Error(node,"An iterator block cannot contain an unsafe context.");
         }
     }
+    internal static bool IsAssignmentKind(string kind) =>
+        kind is "AssignmentExpression" or "RefAssignmentExpression" or "NullCoalescingAssignmentExpression";
+
     private static bool IsStackAllocation(string kind) => kind is "StackAllocExpression" or "InitializedStackAllocExpression";
 
     private static bool IsPrimaryKind(string kind, Version version) => (version.Major >= 8 && IsStackAllocation(kind)) || kind is "GenericNameExpression" or "GenericBaseMemberExpression" or "GenericPredefinedMemberExpression" or "GenericMemberExpression" or "UnboundTypeOfExpression" or "AnonymousMethodExpression" or "DefaultValueExpression" or "DefaultLiteralExpression" or "AliasNameExpression" or "GenericPointerMemberExpression" or "NameExpression" or "LiteralExpression" or

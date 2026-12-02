@@ -4009,14 +4009,30 @@
       "introduced": "8.0",
       "classification": "syntax-or-policy",
       "reviewed": false,
-      "reference": "https://github.com/dotnet/csharplang/issues/34",
+      "reference": "https://github.com/dotnet/csharplang/blob/main/proposals/csharp-8.0/null-coalescing-assignment.md",
       "inventoryLine": 110,
       "requires": [],
       "conflicts": [],
-      "grammars": [],
-      "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "grammars": [
+        "Grammars/NullCoalescingAssignment.ngr"
+      ],
+      "policies": [
+        "generated-syntax-context-checks"
+      ],
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/CSharp8NullCoalescingAssignmentTests.cs",
+        "tests/CSNitrogen.Oracle.Tests/CSharp8OperatorObservationTests.cs"
+      ],
+      "status": "implemented",
+      "coverage": {
+        "capabilities": [
+          "csharp8.null-coalescing-assignment"
+        ],
+        "policies": [
+          "generated-syntax-context-checks"
+        ]
+      },
+      "scopeNote": "The compound assignment has a dedicated typed node. Operand types, nullability, conversions, and the relaxation of unconstrained type parameters under ordinary coalescing require binding."
     },
     {
       "id": "csharp-8.0.nullable-reference-types",
