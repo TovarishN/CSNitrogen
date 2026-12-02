@@ -57,6 +57,7 @@ language CSharp14
   grammar ../../Grammars/PatternMatching.ngr;
   grammar ../../Grammars/InParameters.ngr;
   grammar ../../Grammars/ReadonlyReferences.ngr;
+  grammar ../../Grammars/RefConditionals.ngr;
   grammar ../../Grammars/EventExpressionBodies.ngr;
   grammar ../../Grammars/LeadingDigitSeparators.ngr;
   grammar ../../Grammars/NonTrailingNamedIndexArguments.ngr;

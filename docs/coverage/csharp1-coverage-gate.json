@@ -180,6 +180,7 @@
         "rule:BitOrOp",
         "rule:BitXorOp",
         "rule:CastHead",
+        "rule:ConditionalBranchStart",
         "rule:ConditionalOperand",
         "rule:ConditionalTypeOperand",
         "rule:DefiniteCastType",
