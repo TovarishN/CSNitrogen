@@ -15,7 +15,8 @@ syntax module CSharp.Statements
  extensible syntax ForInitializerExtension {}
  syntax ForStatement = "for" "(" Initializer:(VariableDeclaration / ForInitializerExtension / StatementExpressionList)? ";" Condition:CSharp.Expressions.Expression? ";" Iterator:StatementExpressionList? ")" Body:EmbeddedStatement;
  syntax ForeachStatement = "foreach" "(" Type:CSharp.NamesTypes.TypeReference Name:CSharp.Lexical.Identifier "in" Source:CSharp.Expressions.Expression ")" Body:EmbeddedStatement;
- syntax SwitchLabel = "case" Value:CSharp.Expressions.Expression ":" / "default" ":";
+ extensible syntax SwitchLabelExtension {}
+ syntax SwitchLabel = SwitchLabelExtension / "case" Value:CSharp.Expressions.Expression ":" / "default" ":";
  syntax SwitchSection = Labels:SwitchLabel+ Statements:Statement+;
  syntax SwitchStatement = "switch" "(" Value:CSharp.Expressions.Expression ")" "{" Sections:SwitchSection* "}";
  extensible syntax CatchFilter { }

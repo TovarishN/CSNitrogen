@@ -40,6 +40,11 @@ public static class CSharpSyntaxPolicy
                 previous=n;
             }
             if (kind == "ThrowExpression") CSharp7ThrowExpressionPolicy.Check(tree, n, issues);
+            if (version.Major >= 7 && kind is ("DeclarationPattern" or "IsConstantPatternExpression" or "GuardedConstantSwitchLabel" or "SwitchLabel"))
+            {
+                string? error = CSharp7PatternPolicy.Check(tree, n, kind);
+                if (error is not null) issues.Add(new("CSN2075", error, tree.Span(n), IssueCategory.Syntax));
+            }
             if (version.Major == 7 && version.Minor < 3 && kind == "Argument" && CSharp7OutVariablePolicy.RequiresCSharp73(tree, n))
                 issues.Add(new("CSN2003", "An out variable declaration in this initializer or query clause requires C# 7.3.",
                     tree.Span(n), IssueCategory.UnavailableFeature));
@@ -115,7 +120,7 @@ public static class CSharpSyntaxPolicy
                     "ShiftLeftExpression" => SyntaxView.Cast<ShiftLeftExpressionExpression>(tree,n).Left,
                     _ => SyntaxView.Cast<ShiftRightExpressionExpression>(tree,n).Left
                 };
-                if(Kind(left.Index) is "IsExpression" or "AsExpression")
+                if(Kind(left.Index) is "IsExpression" or "AsExpression" or "IsPatternExpression" or "IsConstantPatternExpression")
                     issues.Add(new("CSN2016","A type-operator result requires parentheses before an operator at this tighter precedence.",tree.Span(n),IssueCategory.Syntax));
             }
             if(tree.ChildCount(n)>0 && kind is "MemberExpression" or "InvocationExpression" or "ElementExpression" or "NamedElementExpression" or "MixedNamedElementExpression" or

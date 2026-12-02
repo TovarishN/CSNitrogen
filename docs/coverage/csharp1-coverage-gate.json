@@ -196,6 +196,7 @@
         "rule:RemainderOp",
         "rule:RightShiftOp",
         "rule:SizedArray",
+        "rule:IsPatternStart",
         "rule:TypeOperatorOperand"
       ],
       "status": "verified",
@@ -248,6 +249,7 @@
         "rule:StatementExpression",
         "rule:StatementExpressionList",
         "rule:StatementFragment",
+        "rule:SwitchLabelExtension",
         "rule:SwitchLabel",
         "rule:SwitchSection",
         "rule:SwitchStatement",
@@ -557,7 +559,8 @@
         "CSN2016",
         "CSN2022",
         "CSN2073",
-        "CSN2074"
+        "CSN2074",
+        "CSN2075"
       ],
       "status": "verified",
       "reference": "https://ecma-international.org/wp-content/uploads/ECMA-334_1st_edition_december_2001.pdf",
