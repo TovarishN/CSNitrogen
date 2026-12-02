@@ -3301,10 +3301,18 @@
       "inventoryLine": 150,
       "requires": [],
       "conflicts": [],
-      "grammars": [],
+      "grammars": [
+        "Grammars/Deconstruction.ngr",
+        "Grammars/OutVariables.ngr",
+        "Grammars/PatternMatching.ngr"
+      ],
       "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/CSharp7DiscardTests.cs",
+        "tests/CSNitrogen.Oracle.Tests/CSharp7ReleaseObservationTests.cs"
+      ],
+      "status": "implemented",
+      "notes": "Declaration sites preserve discard syntax. Bare underscore in assignment and out operands retains its identifier tree for name lookup."
     },
     {
       "id": "csharp-7.0.generalized-async-return-types",

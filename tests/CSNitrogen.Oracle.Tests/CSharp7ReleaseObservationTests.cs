@@ -26,6 +26,8 @@ public class CSharp7ReleaseObservationTests
     [InlineData("constant shift pattern", LanguageVersion.CSharp7, "class C { const int K=1; bool M(object o)=>o is K<<2; }")]
     [InlineData("guarded constant pattern", LanguageVersion.CSharp7, "class C { int M(object o){switch(o){case 1 when o!=null:return 1;default:return 0;}} }")]
     [InlineData("discard declaration pattern", LanguageVersion.CSharp7, "class C { bool M(object o)=>o is int _; }")]
+    [InlineData("unbound discard assignment", LanguageVersion.CSharp7, "class C { void M(){_=1;} }")]
+    [InlineData("bound underscore assignment", LanguageVersion.CSharp6, "class C { int M(){int _=0;_=1;return _;} }")]
     [InlineData("tuple and deconstruction", LanguageVersion.CSharp7, "class C { int M() { var (x, _) = (1, 2); return x; } }")]
     [InlineData("nested explicit deconstruction", LanguageVersion.CSharp7, "class C { void M(){(int x,var (y,z))=(1,(2,3));} }")]
     [InlineData("deconstruction without tuple syntax on the right", LanguageVersion.CSharp7, "class C { class P{public void Deconstruct(out int a,out int b){a=0;b=0;}} P Pair(){return new P();} void M(){var(a,b)=Pair();} }")]
@@ -85,6 +87,16 @@ public class CSharp7ReleaseObservationTests
         foreach (var version in Versions)
             Assert.Contains(Oracle.Observe("class C { int X = 123_; }", version).CompilationDiagnostics,
                 diagnostic => diagnostic.Id == "CS1013");
+    }
+
+    [Fact]
+    public void Bare_out_underscore_uses_a_bound_name_and_typed_discard_ignores_it()
+    {
+        const string preamble = "class C { void F(out int n){n=1;} void M(string _){";
+        var bound = Oracle.Observe(preamble + "F(out _);} }", LanguageVersion.CSharp7);
+        Assert.Contains(bound.CompilationDiagnostics, diagnostic => diagnostic.Id == "CS1503");
+        var discard = Oracle.Observe(preamble + "F(out int _);} }", LanguageVersion.CSharp7);
+        Assert.DoesNotContain(discard.CompilationDiagnostics, diagnostic => diagnostic.Severity == DiagnosticSeverity.Error);
     }
 
     [Fact]
