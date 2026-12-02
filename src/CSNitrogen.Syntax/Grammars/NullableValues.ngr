@@ -12,7 +12,8 @@ syntax module CSharp.NullableValues
  // Only is/as operand parsing chooses a shorter non-nullable type before ? :.
  extend syntax CSharp.Expressions.ConditionalTypeOperand
  {
-  | NonNullableConditionalOperand = Type:NullableElement &("?" CSharp.Expressions.Expression ":")
+  | NonNullableConditionalOperand = Type:NullableElement
+    &("?" (CSharp.Expressions.Expression ":" / CSharp.Expressions.ConditionalBranchStart))
  }
  extend syntax CSharp.Expressions.CastHead
  {

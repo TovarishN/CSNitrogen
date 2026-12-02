@@ -1,6 +1,7 @@
 syntax module CSharp.Expressions
 {
  extensible syntax ConditionalTypeOperand {}
+ extensible syntax ConditionalBranchStart {}
  syntax TypeOperatorOperand = Value:(ConditionalTypeOperand / CSharp.NamesTypes.TypeReference);
  token PlusOp = "+" !['+' '='];
  token MinusOp = "-" !['-' '=' '>'];

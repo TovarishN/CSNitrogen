@@ -3705,10 +3705,17 @@
       "inventoryLine": 133,
       "requires": [],
       "conflicts": [],
-      "grammars": [],
-      "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "grammars": [
+        "Grammars/RefConditionals.ngr"
+      ],
+      "policies": [
+        "csharp6.source-context-checks",
+        "generated-syntax-context-checks"
+      ],
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/CSharp72RefConditionalTests.cs"
+      ],
+      "status": "implemented"
     },
     {
       "id": "csharp-7.2.span-and-ref-like-types",
