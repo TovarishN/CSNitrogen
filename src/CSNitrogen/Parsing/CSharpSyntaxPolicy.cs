@@ -40,6 +40,13 @@ public static class CSharpSyntaxPolicy
                 previous=n;
             }
             if (kind == "ThrowExpression") CSharp7ThrowExpressionPolicy.Check(tree, n, issues);
+            if (version.Major is >= 8 and < 11 && kind == "InterpolatedRegularString")
+            {
+                int newline = tree.GetText(n).IndexOfAny("\r\n\u0085\u2028\u2029");
+                if (newline >= 0)
+                    issues.Add(new("CSN2003", "Newlines in regular string interpolation holes require C# 11.",
+                        new(tree.Span(n).Start + newline, 1), IssueCategory.UnavailableFeature));
+            }
             if (version.Major >= 7 && kind is ("DeclarationPattern" or "IsConstantPatternExpression" or "GuardedConstantSwitchLabel" or "SwitchLabel"))
             {
                 string? error = CSharp7PatternPolicy.Check(tree, n, kind);
@@ -76,7 +83,8 @@ public static class CSharpSyntaxPolicy
                     "SizeOfBuiltinExpression" or "TypeOfExpression" or "CheckedExpression" or "UncheckedExpression" or
                     "PredefinedMemberExpression" or "MemberExpression" or "InvocationExpression" or "ElementExpression" or "NamedElementExpression" or "MixedNamedElementExpression" or "InElementExpression" or
                     "PostfixIncrementExpression" or "PostfixDecrementExpression" or "UnaryExpression" or
-                    "NullConditionalAccess" or "NullConditionalElementAccess" or "NameofExpression" or "NameofInvocation" or "InterpolatedRegularText" or "InterpolatedRegularString" or "InterpolatedVerbatimText" or "InterpolatedVerbatimString" or 
+                    "NullConditionalAccess" or "NullConditionalElementAccess" or "NameofExpression" or "NameofInvocation" or "InterpolatedRegularText" or "InterpolatedRegularString" or "InterpolatedVerbatimText" or "InterpolatedVerbatimString" or
+                    "AlternateInterpolatedVerbatimText" or "AlternateInterpolatedVerbatimString" or
                     "PointerIndirectionExpression" or "AddressExpression" or "PointerMemberExpression" or "SizeOfExtendedExpression";
                 unary |= version.Major>=5&&Kind(target.Index)=="AwaitExpression";
                 unary |= Kind(target.Index)=="TupleExpression"&&simpleAssignment;
@@ -279,7 +287,8 @@ public static class CSharpSyntaxPolicy
         "SizedArrayExpression" or "InitializedArrayExpression" or "SizeOfBuiltinExpression" or "TypeOfExpression" or
         "CheckedExpression" or "UncheckedExpression" or "PredefinedMemberExpression" or "MemberExpression" or
         "InvocationExpression" or "ElementExpression" or "NamedElementExpression" or "MixedNamedElementExpression" or "InElementExpression" or "PostfixIncrementExpression" or "PostfixDecrementExpression" or
-        "NullConditionalAccess" or "NullConditionalElementAccess" or "NameofExpression" or "NameofInvocation" or "InterpolatedRegularText" or "InterpolatedRegularString" or "InterpolatedVerbatimText" or "InterpolatedVerbatimString" or 
+        "NullConditionalAccess" or "NullConditionalElementAccess" or "NameofExpression" or "NameofInvocation" or "InterpolatedRegularText" or "InterpolatedRegularString" or "InterpolatedVerbatimText" or "InterpolatedVerbatimString" or
+        "AlternateInterpolatedVerbatimText" or "AlternateInterpolatedVerbatimString" or
         "PointerMemberExpression" or "SizeOfExtendedExpression";
     private static bool IsIdentifierPartAt(string text,int index,Version version)
     {

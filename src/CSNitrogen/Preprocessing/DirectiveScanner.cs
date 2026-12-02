@@ -5,17 +5,20 @@ public sealed record DirectiveScanResult(IReadOnlyList<DirectiveRecord> Directiv
 /// <summary>Scans directive boundaries, not C# declarations or expressions.</summary>
 public sealed class DirectiveScanner
 {
-    private enum State { Normal, BlockComment, RegularString, VerbatimString, Character }
+    private enum State { Normal, BlockComment, RegularString, VerbatimString, Character, InterpolatedString }
     private readonly string _source;
     private readonly Version _version;
     private State _state;
     private int _opened;
+    private int _interpolatedEnd;
     internal List<ParseIssue> Issues {get;}=[];
     internal List<int> HistoricalWhitespace {get;}=[];
     internal bool SawToken {get;private set;}
     /// <summary>The lexical state carried into the next line (0 = normal code) and where it opened.</summary>
     internal int LineState=>(int)_state;
     internal int Opened=>_opened;
+    // The string end was computed from its opening delimiter, which may precede the edit.
+    internal static bool CanResume(int state) => state != (int)State.InterpolatedString;
     /// <summary>Continues a scan from a line start whose carried state an earlier scan recorded.</summary>
     internal void Resume(int state,int opened){_state=(State)state;_opened=opened;}
     internal DirectiveScanner(string source,Version? version=null){_source=source;_version=version??new(14,0);}
@@ -39,6 +42,15 @@ public sealed class DirectiveScanner
             }
             if(_state==State.BlockComment)
             { prefix=false;if(c=='*'&&i+1<line.End&&_source[i+1]=='/'){_state=State.Normal;i++;}continue; }
+            if (_state == State.InterpolatedString)
+            {
+                prefix = false;
+                if (_interpolatedEnd > line.End)
+                    return null;
+                i = _interpolatedEnd - 1;
+                _state = State.Normal;
+                continue;
+            }
             if(_state==State.VerbatimString)
             { prefix=false;if(c=='"'){if(i+1<line.End&&_source[i+1]=='"')i++;else _state=State.Normal;}continue; }
             if(_state is State.RegularString or State.Character)
@@ -64,6 +76,25 @@ public sealed class DirectiveScanner
                 if(_source[i+1]=='*'){_state=State.BlockComment;_opened=i;i++;continue;}
             }
             SawToken=true;
+            if (_version.Major >= 8 && c is ('$' or '@'))
+            {
+                int length = InterpolatedStringBoundary.PrefixLength(_source.AsSpan(i, line.End - i));
+                if (length != 0)
+                {
+                    _opened = i;
+                    var (end, closed) = InterpolatedStringBoundary.FindEnd(_source, i, length);
+                    if (!closed)
+                        Issues.Add(Unterminated(end));
+                    if (end > line.End)
+                    {
+                        _interpolatedEnd = end;
+                        _state = State.InterpolatedString;
+                        return null;
+                    }
+                    i = end - 1;
+                    continue;
+                }
+            }
             if(c=='@'&&i+1<line.End&&_source[i+1]=='"'){_state=State.VerbatimString;_opened=i;i++;}
             else if(c=='"'){_state=State.RegularString;_opened=i;}
             else if(c=='\''){_state=State.Character;_opened=i;}
@@ -104,5 +135,5 @@ public sealed class DirectiveScanner
     }
     private bool IsDirectiveNamePart(char c)=>c=='\\'||UnicodePolicy.IsPart(c,_version);
     private ParseIssue Unterminated(int end)=>new("CSN1002","Unterminated string, character, or block comment.",new(_opened,end-_opened),IssueCategory.Syntax);
-    internal void Finish(){if(_state!=State.Normal)Issues.Add(Unterminated(_source.Length));}
+    internal void Finish(){if(_state is not (State.Normal or State.InterpolatedString))Issues.Add(Unterminated(_source.Length));}
 }

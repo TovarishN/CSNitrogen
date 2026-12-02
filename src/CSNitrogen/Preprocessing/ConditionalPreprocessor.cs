@@ -122,6 +122,8 @@ public static class ConditionalPreprocessor
         foreach(var span in previous.InactiveSpans)if(span.Start<oldEnd&&span.End>=start)return null;
         var (startState,startOpened)=StateAt(previous.OpenLines,start);
         var (endState,endOpened)=StateAt(previous.OpenLines,oldEnd);
+        if (!DirectiveScanner.CanResume(startState) || !DirectiveScanner.CanResume(endState))
+            return null;
         // Rescan the edited lines from the state they started in; they must hold no directive, raise no issue,
         // and leave the state the following line started in before.
         var scanner=new DirectiveScanner(text,version);scanner.Resume(startState,startOpened);
