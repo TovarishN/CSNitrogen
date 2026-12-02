@@ -74,6 +74,12 @@ public class CSharp7ReleaseObservationTests
     [InlineData("readonly ref local in for initializer", LanguageVersion.CSharp7_3, "class C { int x,y; void M(){for(ref readonly int r=ref x;r<1;r=ref y){break;}} }")]
     [InlineData("ref local in for initializer", LanguageVersion.CSharp7_3, "class C { int f; void M(){for(ref int x=ref f;;){x=1;break;}} }")]
     [InlineData("unmanaged constraint", LanguageVersion.CSharp7_3, "class C<T> where T : unmanaged { }")]
+    [InlineData("enum constraint through an alias", LanguageVersion.CSharp7_3, "using E=System.Enum; class C<T> where T:struct,E {}")]
+    [InlineData("delegate constraints", LanguageVersion.CSharp7_3, "class C<T,U> where T:global::System.Delegate where U:System.MulticastDelegate {}")]
+    [InlineData("unmanaged resolved to a named constraint", LanguageVersion.CSharp6, "interface I{} interface unmanaged{} class C<T> where T:I, unmanaged {}")]
+    [InlineData("unmanaged resolved before a constructor constraint", LanguageVersion.CSharp6, "class unmanaged{} class C<T> where T:unmanaged,new() {}")]
+    [InlineData("unmanaged resolved to an alias", LanguageVersion.CSharp6, "using unmanaged=N.I; namespace N{public interface I{}} class C<T> where T:unmanaged,new() {}")]
+    [InlineData("source-defined Enum name", LanguageVersion.CSharp6, "namespace System { public class Enum {} } class C<T> where T:global::System.Enum {}")]
     [InlineData("tuple equality", LanguageVersion.CSharp7_3, "class C { bool M() => (1, 2) == (1, 2); }")]
     [InlineData("out variable in field initializer", LanguageVersion.CSharp7_3, "class C { bool X = int.TryParse(\"1\", out var n) && n > 0; }")]
     [InlineData("out variable in property initializer", LanguageVersion.CSharp7_3, "class C { bool P{get;}=int.TryParse(\"1\",out var x); }")]
@@ -97,6 +103,16 @@ public class CSharp7ReleaseObservationTests
         foreach (var version in Versions)
             Assert.Contains(Oracle.Observe("class C { int X = 123_; }", version).CompilationDiagnostics,
                 diagnostic => diagnostic.Id == "CS1013");
+    }
+
+    [Fact]
+    public void Unmanaged_and_constructor_compatibility_depends_on_name_binding()
+    {
+        const string declaration = "class C<T> where T:unmanaged,new() {}";
+        var fallback = Oracle.Observe(declaration, LanguageVersion.CSharp7_3);
+        Assert.Contains(fallback.CompilationDiagnostics, diagnostic => diagnostic.Id == "CS8375");
+        var named = Oracle.Observe("class unmanaged{} " + declaration, LanguageVersion.CSharp7_3);
+        Assert.DoesNotContain(named.CompilationDiagnostics, diagnostic => diagnostic.Severity == DiagnosticSeverity.Error);
     }
 
     [Fact]
