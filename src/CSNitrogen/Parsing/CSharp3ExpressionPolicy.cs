@@ -34,7 +34,7 @@ internal static class CSharp3ExpressionPolicy
     if(!fourthBaseMember && Kind(member.Value.Index) is not ("NameExpression" or "MemberExpression" or "GenericNameExpression" or "GenericMemberExpression" or "GenericPredefinedMemberExpression" or "PredefinedMemberExpression"))
      Error(n,"An inferred anonymous member must be a simple name or member access.");
    }
-   if(kind=="ScalarElement" && Kind(SyntaxView.Cast<ScalarElementNode>(tree,n).Value.Index)=="AssignmentExpression")
+   if(kind=="ScalarElement" && Kind(SyntaxView.Cast<ScalarElementNode>(tree,n).Value.Index) is "AssignmentExpression" or "RefAssignmentExpression")
     Error(n,"A scalar collection element must be a non-assignment expression; braces permit an expression list.");
    if(kind!="Identifier")continue;
    var span=tree.Span(n);string text=tree.Text.Substring(span.Start,span.Length);
