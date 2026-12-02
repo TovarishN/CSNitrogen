@@ -54,6 +54,7 @@ language CSharp11
   grammar ../../Grammars/Tuples.ngr;
   grammar ../../Grammars/NullableTuples.ngr;
   grammar ../../Grammars/Deconstruction.ngr;
+  grammar ../../Grammars/PatternMatching.ngr;
   grammar ../../Grammars/EventExpressionBodies.ngr;
   grammar ../../Grammars/LeadingDigitSeparators.ngr;
   grammar ../../Grammars/NonTrailingNamedIndexArguments.ngr;
