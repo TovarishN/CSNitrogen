@@ -36,4 +36,6 @@ The C# 7.0 pattern module adds declaration, var, and constant patterns to `is` a
 
 Discard coverage checks designation tokens in deconstruction and patterns and distinguishes raw and escaped underscore in out declarations. An ordinary bare underscore retains its identifier tree. Roslyn witnesses show how a bound underscore changes an assignment or out argument. [Declaration expressions](https://github.com/dotnet/csharpstandard/blob/02d1a90122ece425cff575f47f197fb396be73d4/standard/expressions.md#1217-declaration-expressions) · [Parser witnesses](../../tests/CSNitrogen.Tests/Syntax/CSharp7DiscardTests.cs)
 
+C# 7.2 adds independently selectable modules for input parameters and readonly references. Input syntax covers calls, indexers, and both modifier orders on by-reference extension receivers. Readonly returns use the existing ref view, and readonly locals have a distinct statement node with the same ref initializer syntax. Receiver type binding, overload resolution, and ref safety remain semantic. Ref conditionals and ref reassignment remain pending. [Readonly references proposal](https://github.com/dotnet/csharplang/blob/main/proposals/csharp-7.2/readonly-ref.md) · [Parser witnesses](../../tests/CSNitrogen.Tests/Syntax/CSharp72ReadonlyReferenceTests.cs)
+
 The remaining syntax crosswalk and profile-specific Nitrogen witnesses are pending.

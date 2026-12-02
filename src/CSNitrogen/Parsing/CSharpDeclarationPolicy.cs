@@ -183,7 +183,7 @@ internal static class CSharpDeclarationPolicy
             if(version.Major>=2 && kind=="FixedParameter")
             {
                 var parameter=SyntaxView.Cast<FixedParameterNode>(tree,node);
-                if(parameter.Mode.HasValue && Ancestor(node,"IndexerParameterList")>=0)
+                if(parameter.Mode.HasValue && Kind(parameter.Mode.Value.Index)!="InParameter" && Ancestor(node,"IndexerParameterList")>=0)
                     Error(node,"Indexer parameters cannot have ref or out modifiers.");
             }
             if(kind=="ConstraintClause")

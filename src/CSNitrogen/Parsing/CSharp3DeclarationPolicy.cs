@@ -20,14 +20,20 @@ internal static class CSharp3DeclarationPolicy
    string kind=Kind(n);
    if(kind=="FixedParameter")
    {
-    var parameter=SyntaxView.Cast<FixedParameterNode>(tree,n);if(!parameter.Receiver.HasValue)continue;
+    var parameter=SyntaxView.Cast<FixedParameterNode>(tree,n);
+    string mode=parameter.Mode.HasValue?Kind(parameter.Mode.Value.Index):"";
+    bool trailingReceiver=mode is "InThisParameter" or "RefThisParameter";
+    if(!parameter.Receiver.HasValue&&!trailingReceiver)continue;
+    bool byReference=version>=new Version(7,2)&&parameter.Mode.HasValue&&
+     (trailingReceiver||mode=="InParameter"||Text(parameter.Mode.Value.Index)=="ref");
     int method=Ancestor(n,"MethodDeclaration","ConstructorDeclaration","DelegateDeclaration","IndexerDeclaration","OperatorDeclaration","InterfaceMethod");
     if(method<0||Kind(method)!="MethodDeclaration"){Error(n,"An extension receiver requires a method declaration.");continue;}
     var declaration=SyntaxView.Cast<MethodDeclarationNode>(tree,method);
     int first=-1;for(int i=declaration.Parameters.Index+1;i<tree.NodeCount&&tree.Span(i).Start<tree.Span(declaration.Parameters.Index).End;i++)if(Kind(i)=="FixedParameter"){first=i;break;}
     int member=Ancestor(method,"MemberDeclaration");
     int owner=Ancestor(method,"ClassDeclaration","StructDeclaration","InterfaceDeclaration");
-    bool valid=first==n&&!parameter.Mode.HasValue&&member>=0&&Has(SyntaxView.Cast<MemberDeclarationNode>(tree,member).Modifiers,"static")&&owner>=0&&Kind(owner)=="ClassDeclaration";
+    bool valid=first==n&&(!parameter.Mode.HasValue||byReference)&&!(trailingReceiver&&parameter.Receiver.HasValue)&&
+     !(byReference&&parameter.Default.HasValue)&&member>=0&&Has(SyntaxView.Cast<MemberDeclarationNode>(tree,member).Modifiers,"static")&&owner>=0&&Kind(owner)=="ClassDeclaration";
     if(valid)
     {
      var type=SyntaxView.Cast<ClassDeclarationNode>(tree,owner);
@@ -35,7 +41,9 @@ internal static class CSharp3DeclarationPolicy
     }
     if(SyntaxView.TryCast<TypeSyntaxTypeReference>(tree,parameter.Type.Index,out var receiverType) &&
        receiverType.Ranks.Count==0 && Kind(receiverType.Element.Index) is "PointerTypeName" or "VoidPointerTypeName")valid=false;
-    if(!valid)Error(n,"The receiver must be the first unmodified, non-pointer parameter of a static method in a non-generic, non-nested static class.");
+    if(!valid)Error(n,version<new Version(7,2)
+     ?"The receiver must be the first unmodified, non-pointer parameter of a static method in a non-generic, non-nested static class."
+     :"The receiver must be the first non-pointer parameter of a static method in a non-generic, non-nested static class. A by-reference receiver requires one this modifier, ref or in mode, and no default.");
    }
    if(kind=="MemberDeclaration")
    {
