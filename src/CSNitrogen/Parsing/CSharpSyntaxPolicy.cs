@@ -75,6 +75,7 @@ public static class CSharpSyntaxPolicy
                     "PointerIndirectionExpression" or "AddressExpression" or "PointerMemberExpression" or "SizeOfExtendedExpression";
                 unary |= version.Major>=5&&Kind(target.Index)=="AwaitExpression";
                 unary |= Kind(target.Index)=="TupleExpression"&&simpleAssignment;
+                unary |= version.Major >= 8 && IsStackAllocation(Kind(target.Index));
                 unary |= CSharp6ContextPolicy.SanctionedAmbiguity(tree,target.Index);
                 if(!unary)issues.Add(new("CSN2013","An assignment target must be a unary expression; writability is a separate semantic check.",tree.Span(target.Index),IssueCategory.Syntax));
                 if (version.Major >= 7 && CSharp7DeconstructionPolicy.CheckTarget(tree, target.Index) is string deconstructionError)
@@ -147,7 +148,7 @@ public static class CSharpSyntaxPolicy
                     "GenericPointerMemberExpression" => SyntaxView.Cast<GenericPointerMemberExpressionExpression>(tree,n).Target,
                     _ => SyntaxView.Cast<PointerMemberExpressionExpression>(tree,n).Target
                 };
-                if(!IsPrimaryKind(Kind(target.Index))&&!CSharp6ContextPolicy.SanctionedAmbiguity(tree,target.Index))issues.Add(new("CSN2015","A primary suffix requires a primary expression target; parenthesize a type-operator result.",tree.Span(n),IssueCategory.Syntax));
+                if(!IsPrimaryKind(Kind(target.Index), version)&&!CSharp6ContextPolicy.SanctionedAmbiguity(tree,target.Index))issues.Add(new("CSN2015","A primary suffix requires a primary expression target; parenthesize a type-operator result.",tree.Span(n),IssueCategory.Syntax));
                 if (kind is ("ElementExpression" or "NamedElementExpression" or "MixedNamedElementExpression" or "InElementExpression") &&
                     Kind(target.Index) is ("SizedArrayExpression" or "InitializedArrayExpression" or "ImplicitArrayExpression"))
                     issues.Add(new("CSN2005","Direct array creation requires parentheses before element access.",tree.Span(n),IssueCategory.Syntax));
@@ -169,23 +170,8 @@ public static class CSharpSyntaxPolicy
                                 sawDefault=true;
                             }
             }
-            if(kind=="StackAllocExpression")
-            {
-                int parent=tree.Parent(n);
-                // Nitrogen inlines the choice-only VariableInitializer rule. The
-                // initializer's '=' group remains directly under VariableDeclarator.
-                int owner=parent>=0?tree.Parent(parent):-1;
-                bool direct=parent>=0 && (Kind(parent)=="VariableInitializer" ||
-                    (Kind(parent)=="Group" && owner>=0 && Kind(owner)=="VariableDeclarator"));
-                bool local=false;
-                for(int ancestor=parent;ancestor>=0;ancestor=tree.Parent(ancestor))
-                {
-                    string context=Kind(ancestor);
-                    if(context is "FieldDeclaration" or "EventFieldDeclaration")break;
-                    if(context is "StandardStatement" or "ForStatement" or "UsingStatement"){local=true;break;}
-                }
-                if(!direct||!local)issues.Add(new("CSN2004","The supported C# 1 stackalloc form requires a direct local variable initializer.",tree.Span(n),IssueCategory.Syntax));
-            }
+            if (IsStackAllocation(kind) && CSharpStackAllocationPolicy.GetError(tree, n, version) is string allocationError)
+                issues.Add(new("CSN2004", allocationError, tree.Span(n), IssueCategory.Syntax));
             if(kind=="ClassDeclaration")
             {
                 var declaration=SyntaxView.Cast<ClassDeclarationNode>(tree,n);
@@ -276,7 +262,9 @@ public static class CSharpSyntaxPolicy
             if(kind=="UnsafeBlock")Error(node,"An iterator block cannot contain an unsafe context.");
         }
     }
-    private static bool IsPrimaryKind(string kind) => kind is "GenericNameExpression" or "GenericBaseMemberExpression" or "GenericPredefinedMemberExpression" or "GenericMemberExpression" or "UnboundTypeOfExpression" or "AnonymousMethodExpression" or "DefaultValueExpression" or "DefaultLiteralExpression" or "AliasNameExpression" or "GenericPointerMemberExpression" or "NameExpression" or "LiteralExpression" or
+    private static bool IsStackAllocation(string kind) => kind is "StackAllocExpression" or "InitializedStackAllocExpression";
+
+    private static bool IsPrimaryKind(string kind, Version version) => (version.Major >= 8 && IsStackAllocation(kind)) || kind is "GenericNameExpression" or "GenericBaseMemberExpression" or "GenericPredefinedMemberExpression" or "GenericMemberExpression" or "UnboundTypeOfExpression" or "AnonymousMethodExpression" or "DefaultValueExpression" or "DefaultLiteralExpression" or "AliasNameExpression" or "GenericPointerMemberExpression" or "NameExpression" or "LiteralExpression" or
         "NumericLiteralExpression" or "LeadingSeparatorNumericLiteralExpression" or "TupleExpression" or "ThisExpression" or
         "BaseMemberExpression" or "BaseIndexExpression" or "NamedBaseIndexExpression" or "MixedNamedBaseIndexExpression" or "InBaseIndexExpression" or "ParenthesizedExpression" or "ObjectCreationExpression" or "InitializedObjectExpression" or "AnonymousObjectExpression" or "ImplicitArrayExpression" or
         "SizedArrayExpression" or "InitializedArrayExpression" or "SizeOfBuiltinExpression" or "TypeOfExpression" or

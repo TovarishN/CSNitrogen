@@ -60,6 +60,7 @@ language CSharp11
   grammar ../../Grammars/RefConditionals.ngr;
   grammar ../../Grammars/RefReassignment.ngr;
   grammar ../../Grammars/UnmanagedConstraints.ngr;
+  grammar ../../Grammars/StackAllocationInitializers.ngr;
   grammar ../../Grammars/EventExpressionBodies.ngr;
   grammar ../../Grammars/LeadingDigitSeparators.ngr;
   grammar ../../Grammars/NonTrailingNamedIndexArguments.ngr;
