@@ -3953,10 +3953,26 @@
       "inventoryLine": 115,
       "requires": [],
       "conflicts": [],
-      "grammars": [],
-      "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "grammars": [
+        "Grammars/AlternateVerbatimInterpolation.ngr"
+      ],
+      "policies": [
+        "csharp6.source-context-checks"
+      ],
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/CSharp8VerbatimInterpolationTests.cs",
+        "tests/CSNitrogen.Oracle.Tests/CSharp8VerbatimInterpolationObservationTests.cs"
+      ],
+      "status": "implemented",
+      "coverage": {
+        "capabilities": [
+          "csharp8.alternate-verbatim-interpolation"
+        ],
+        "policies": [
+          "csharp6.source-context-checks"
+        ]
+      },
+      "scopeNote": "The alternate prefix reuses the established verbatim interpolation bodies, format context and restrictions. Directive scanning preserves text in interpolated strings, including quoted strings within holes."
     },
     {
       "id": "csharp-8.0.async-streams",
