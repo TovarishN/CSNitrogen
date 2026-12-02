@@ -1,5 +1,6 @@
 syntax module CSharp.Declarations
 {
+ context StructModifiers;
  extensible syntax Modifier { | StandardModifier = !CSharp.Lexical.Identifier ("new" / "public" / "protected" / "internal" / "private" / "abstract" / "sealed" / "static" / "readonly" / "volatile" / "virtual" / "override" / "extern") }
  extensible syntax TypeParameters { }
  extensible syntax TypeConstraints { }
@@ -7,7 +8,7 @@ syntax module CSharp.Declarations
  extensible syntax AccessorModifiers { }
  syntax Bases = ":" Types:(CSharp.NamesTypes.TypeReference; ",")+;
  syntax ClassDeclaration = Attributes:CSharp.Attributes.AttributeSection* Modifiers:Modifier* "class" Name:CSharp.Lexical.Identifier TypeParameters:TypeParameters? Bases:Bases? Constraints:TypeConstraints? "{" Members:ClassMember* "}" ";"?;
- syntax StructDeclaration = Attributes:CSharp.Attributes.AttributeSection* Modifiers:Modifier* "struct" Name:CSharp.Lexical.Identifier TypeParameters:TypeParameters? Bases:Bases? Constraints:TypeConstraints? "{" Members:ClassMember* "}" ";"?;
+ syntax StructDeclaration = Attributes:CSharp.Attributes.AttributeSection* Modifiers:with(CSharp.Declarations.StructModifiers = true) Modifier* "struct" Name:CSharp.Lexical.Identifier TypeParameters:TypeParameters? Bases:Bases? Constraints:TypeConstraints? "{" Members:ClassMember* "}" ";"?;
  syntax InterfaceDeclaration = Attributes:CSharp.Attributes.AttributeSection* Modifiers:Modifier* "interface" Name:CSharp.Lexical.Identifier TypeParameters:TypeParameters? Bases:Bases? Constraints:TypeConstraints? "{" Members:InterfaceMember* "}" ";"?;
  syntax EnumMember = Attributes:CSharp.Attributes.AttributeSection* Name:CSharp.Lexical.Identifier Value:("=" CSharp.Expressions.Expression)?;
  syntax EnumDeclaration = Attributes:CSharp.Attributes.AttributeSection* Modifiers:Modifier* "enum" Name:CSharp.Lexical.Identifier Base:(":" CSharp.NamesTypes.BuiltinType)? "{" Members:((EnumMember; ",")+ ","?)? "}" ";"?;
