@@ -49,18 +49,20 @@ public static class CSharpSyntaxPolicy
                 issues.Add(new("CSN2003", "An out variable declaration in this initializer or query clause requires C# 7.3.",
                     tree.Span(n), IssueCategory.UnavailableFeature));
             bool inputParameter = kind == "FixedParameter" && version >= new Version(7, 2) && CSharp7RefPolicy.IsInputParameter(tree, n);
-            bool restrictedRefLocal = version.Major is >= 7 and < 13 && kind is ("RefLocalStatement" or "ReadonlyRefLocalStatement");
+            bool restrictedRefLocal = version.Major is >= 7 and < 13 && CSharp7RefPolicy.IsRefLocal(kind);
             if (inputParameter || restrictedRefLocal || version.Major >= 7 && kind is ("RefReturnStatement" or "RefLambdaBody" or "JumpStatement" or
                 "ExpressionClause" or "MethodDeclaration" or "Accessor" or "InterfaceAccessor"))
             {
                 if (inputParameter || restrictedRefLocal) refIteratorOwners ??= new();
                 CSharp7RefPolicy.Check(tree, n, kind, issues, refIteratorOwners);
             }
-            if(kind=="AssignmentExpression" && tree.ChildCount(n)>=3)
+            if(kind is ("AssignmentExpression" or "RefAssignmentExpression") && tree.ChildCount(n)>=3)
             {
-                var assignment=SyntaxView.Cast<AssignmentExpressionExpression>(tree,n);
-                var target=assignment.Target;
-                bool simpleAssignment=assignment.Operator.Index>=0&&tree.GetText(assignment.Operator.Index).SequenceEqual("=");
+                bool valueAssignment=kind=="AssignmentExpression";
+                var assignment=valueAssignment?AssignmentExpressionExpression.Create(tree,n):default;
+                var target=valueAssignment?assignment.Target:RefAssignmentExpressionExpression.Create(tree,n).Target;
+                if(target.Index<0)continue;
+                bool simpleAssignment=valueAssignment&&assignment.Operator.Index>=0&&tree.GetText(assignment.Operator.Index).SequenceEqual("=");
                 bool unary=Kind(target.Index) is "NameExpression" or "LiteralExpression" or "NumericLiteralExpression" or
                     "LeadingSeparatorNumericLiteralExpression" or "ThisExpression" or
                     "GenericNameExpression" or "GenericBaseMemberExpression" or "GenericPredefinedMemberExpression" or "GenericMemberExpression" or "UnboundTypeOfExpression" or "AnonymousMethodExpression" or "DefaultValueExpression" or "DefaultLiteralExpression" or "AliasNameExpression" or "GenericPointerMemberExpression" or
@@ -209,7 +211,7 @@ public static class CSharpSyntaxPolicy
             }
             if(kind!="StatementExpression"||tree.ChildCount(n)==0)continue;
             int value=tree.Child(n,0);string expression=Kind(value);
-            bool allowed=expression is "InvocationExpression" or "InitializedObjectExpression" or "ObjectCreationExpression" or "AssignmentExpression" or "PostfixIncrementExpression" or "PostfixDecrementExpression";
+            bool allowed=expression is "InvocationExpression" or "InitializedObjectExpression" or "ObjectCreationExpression" or "AssignmentExpression" or "RefAssignmentExpression" or "PostfixIncrementExpression" or "PostfixDecrementExpression";
             allowed |= version.Major>=5&&expression=="AwaitExpression";
             allowed |= CSharp6ContextPolicy.SanctionedAmbiguity(tree,value);
             if(expression=="UnaryExpression")

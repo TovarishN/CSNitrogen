@@ -3817,10 +3817,16 @@
       "inventoryLine": 121,
       "requires": [],
       "conflicts": [],
-      "grammars": [],
-      "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "grammars": [
+        "Grammars/RefReassignment.ngr"
+      ],
+      "policies": [
+        "generated-syntax-context-checks"
+      ],
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/CSharp73RefReassignmentTests.cs"
+      ],
+      "status": "implemented"
     },
     {
       "id": "csharp-7.3.stackalloc-initializers",

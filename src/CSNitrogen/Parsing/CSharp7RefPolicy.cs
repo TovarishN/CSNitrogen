@@ -6,6 +6,8 @@ namespace CSNitrogen.Parsing;
 /// <summary>Source-local ref restrictions. Referent binding, writability and escape analysis are separate.</summary>
 internal static class CSharp7RefPolicy
 {
+    internal static bool IsRefLocal(string kind) => kind is "RefLocalStatement" or "ReadonlyRefLocalStatement" or "RefForInitializer";
+
     internal static bool IsInputParameter(SyntaxTree tree, int node)
     {
         var mode = FixedParameterNode.Create(tree, node).Mode;
@@ -121,7 +123,7 @@ internal static class CSharp7RefPolicy
             if (RefFunction(node, kind) && AsyncFunction(node, kind)) Error("An async function cannot return by reference.");
             return;
         }
-        bool refLocal = kind is "RefLocalStatement" or "ReadonlyRefLocalStatement";
+        bool refLocal = IsRefLocal(kind);
         bool inputParameter = kind == "FixedParameter";
         if (!refReturn && !valueReturn && !refLocal && !inputParameter) return;
         int owner = tree.Parent(node);
