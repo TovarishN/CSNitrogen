@@ -53,6 +53,7 @@ public static class CSharpSyntaxPolicy
             {
                 var assignment=SyntaxView.Cast<AssignmentExpressionExpression>(tree,n);
                 var target=assignment.Target;
+                bool simpleAssignment=assignment.Operator.Index>=0&&tree.GetText(assignment.Operator.Index).SequenceEqual("=");
                 bool unary=Kind(target.Index) is "NameExpression" or "LiteralExpression" or "NumericLiteralExpression" or
                     "LeadingSeparatorNumericLiteralExpression" or "ThisExpression" or
                     "GenericNameExpression" or "GenericBaseMemberExpression" or "GenericPredefinedMemberExpression" or "GenericMemberExpression" or "UnboundTypeOfExpression" or "AnonymousMethodExpression" or "DefaultValueExpression" or "DefaultLiteralExpression" or "AliasNameExpression" or "GenericPointerMemberExpression" or
@@ -64,9 +65,13 @@ public static class CSharpSyntaxPolicy
                     "NullConditionalAccess" or "NullConditionalElementAccess" or "NameofExpression" or "NameofInvocation" or "InterpolatedRegularText" or "InterpolatedRegularString" or "InterpolatedVerbatimText" or "InterpolatedVerbatimString" or 
                     "PointerIndirectionExpression" or "AddressExpression" or "PointerMemberExpression" or "SizeOfExtendedExpression";
                 unary |= version.Major>=5&&Kind(target.Index)=="AwaitExpression";
-                unary |= Kind(target.Index)=="TupleExpression"&&assignment.Operator.Index>=0&&tree.GetText(assignment.Operator.Index).SequenceEqual("=");
+                unary |= Kind(target.Index)=="TupleExpression"&&simpleAssignment;
                 unary |= CSharp6ContextPolicy.SanctionedAmbiguity(tree,target.Index);
                 if(!unary)issues.Add(new("CSN2013","An assignment target must be a unary expression; writability is a separate semantic check.",tree.Span(target.Index),IssueCategory.Syntax));
+                if (version.Major >= 7 && CSharp7DeconstructionPolicy.CheckTarget(tree, target.Index) is string deconstructionError)
+                    issues.Add(new("CSN2074", deconstructionError, target.Span, IssueCategory.Syntax));
+                if (version.Major < 7 && simpleAssignment && CSharp7DeconstructionPolicy.IsImplicitDeclaration(tree, target.Index))
+                    Later(target.Index, 7, "Deconstruction declarations");
             }
             if (version.Major >= 7 && kind is ("ObjectCreationExpression" or "InitializedObjectExpression"))
             {
