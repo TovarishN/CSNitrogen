@@ -6,6 +6,12 @@ namespace CSNitrogen.Parsing;
 /// <summary>Source-local ref restrictions. Referent binding, writability and escape analysis are separate.</summary>
 internal static class CSharp7RefPolicy
 {
+    internal static bool IsInputParameter(SyntaxTree tree, int node)
+    {
+        var mode = FixedParameterNode.Create(tree, node).Mode;
+        return mode.HasValue && tree.Language!.GetKindName(tree.Kind(mode.Value.Index)) is "InParameter" or "InThisParameter";
+    }
+
     internal static void Check(SyntaxTree tree, int node, string kind, List<ParseIssue> issues,
         Dictionary<int, bool>? iteratorOwners)
     {
@@ -34,18 +40,20 @@ internal static class CSharp7RefPolicy
             "EventPropertyDeclaration", "ExpressionBodiedEventProperty");
 
         bool FunctionBoundary(string name) => name is "MethodDeclaration" or "SynchronousLocalFunction" or "AsynchronousLocalFunction" or
-            "LambdaExpression" or "AnonymousMethodExpression" or "Accessor" or "EventAccessor" or "ArrowEventAccessor" or
+            "LambdaExpression" or "AnonymousMethodExpression" or "Accessor" or "IndexerDeclaration" or "EventAccessor" or "ArrowEventAccessor" or
             "ConstructorDeclaration" or "DestructorDeclaration" or "OperatorDeclaration" or "ConversionDeclaration" or
             "ExpressionBodiedProperty" or "ExpressionBodiedIndexer";
 
         bool HasYield(int function)
         {
+            bool includeAccessors = Kind(function) == "IndexerDeclaration";
             var pending = new Stack<int>();
             pending.Push(function);
             while (pending.TryPop(out int current))
             {
                 string currentKind = Kind(current);
-                if (current != function && FunctionBoundary(currentKind)) continue;
+                if (current != function && FunctionBoundary(currentKind) && !(includeAccessors && currentKind == "Accessor"))
+                    continue;
                 if (currentKind is "YieldReturnStatement" or "YieldBreakStatement") return true;
                 for (int child = 0; child < tree.ChildCount(current); child++)
                 {
@@ -113,20 +121,24 @@ internal static class CSharp7RefPolicy
             if (RefFunction(node, kind) && AsyncFunction(node, kind)) Error("An async function cannot return by reference.");
             return;
         }
-        if (!refReturn && !valueReturn && kind != "RefLocalStatement") return;
+        bool refLocal = kind is "RefLocalStatement" or "ReadonlyRefLocalStatement";
+        bool inputParameter = kind == "FixedParameter";
+        if (!refReturn && !valueReturn && !refLocal && !inputParameter) return;
         int owner = tree.Parent(node);
         while (owner >= 0 && !FunctionBoundary(Kind(owner))) owner = tree.Parent(owner);
         string ownerKind = owner < 0 ? "" : Kind(owner);
-        if (kind == "RefLocalStatement")
+        if (refLocal || inputParameter)
         {
             if (iteratorOwners is not null && owner >= 0)
             {
-                if (AsyncFunction(owner, ownerKind)) Error("Ref local declarations in async functions require C# 13.");
+                if (refLocal && AsyncFunction(owner, ownerKind)) Error("Ref local declarations in async functions require C# 13.");
                 else
                 {
                     if (!iteratorOwners.TryGetValue(owner, out bool iterator))
                         iteratorOwners[owner] = iterator = HasYield(owner);
-                    if (iterator) Error("Ref local declarations in iterators require C# 13.");
+                    if (iterator) Error(inputParameter
+                        ? "Iterator members cannot declare in parameters."
+                        : "Ref local declarations in iterators require C# 13.");
                 }
             }
             return;

@@ -134,7 +134,9 @@ internal static class CSharp5ContextPolicy
    {
     owner=Function(n);if(!Async(owner))continue;
     var mode=kind=="FixedParameter"?SyntaxView.Cast<FixedParameterNode>(tree,n).Mode:SyntaxView.Cast<AnonymousParameterNode>(tree,n).Mode;
-    if(mode.HasValue)Error("CSN2052",mode.Value.Index,"The formal parameter list of an async function cannot contain ref or out parameters.");
+    if(mode.HasValue)Error("CSN2052",mode.Value.Index,Kind(mode.Value.Index) is "InParameter" or "InThisParameter"
+     ?"The formal parameter list of an async function cannot contain in parameters."
+     :"The formal parameter list of an async function cannot contain ref or out parameters.");
    }
   }
   return issues.AsReadOnly();

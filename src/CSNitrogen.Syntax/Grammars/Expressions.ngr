@@ -19,7 +19,8 @@ syntax module CSharp.Expressions
  syntax Literal = CSharp.Lexical.Real / CSharp.Lexical.Integer / CSharp.Lexical.Character / CSharp.Lexical.VerbatimString / CSharp.Lexical.RegularString / "true" / "false" / "null";
  extensible syntax ArgumentName {}
  extensible syntax OutVariablePrefix {}
- syntax Argument = Name:ArgumentName? Mode:(OutVariablePrefix / (!CSharp.Lexical.Identifier ("ref" / "out")))? Value:Expression;
+ extensible syntax InputArgumentMode {}
+ syntax Argument = Name:ArgumentName? Mode:(OutVariablePrefix / InputArgumentMode / (!CSharp.Lexical.Identifier ("ref" / "out")))? Value:Expression;
  syntax Arguments = "(" Items:(Argument; ",")* ")";
  syntax ArrayElement = ArrayInitializer / Expression;
  syntax ArrayInitializer = "{" Items:((ArrayElement; ",")+ ","?)? "}";

@@ -170,6 +170,7 @@
         "rule:AfterNamedCast",
         "rule:Argument",
         "rule:ArgumentName",
+        "rule:InputArgumentMode",
         "rule:OutVariablePrefix",
         "rule:Arguments",
         "rule:ArrayElement",
@@ -295,6 +296,8 @@
         "rule:ParameterFragment",
         "rule:ParameterList",
         "rule:ParameterReceiver",
+        "rule:InputParameterMode",
+        "rule:PostModeReceiver",
         "rule:Parameters",
         "rule:PositionalAttributeArgument"
       ],

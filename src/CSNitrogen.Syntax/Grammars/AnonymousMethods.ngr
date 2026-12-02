@@ -1,7 +1,7 @@
 syntax module CSharp.AnonymousMethods
 {
  extensible syntax AsyncMarker {}
- syntax AnonymousParameter = Mode:(!CSharp.Lexical.Identifier ("ref" / "out"))? Type:CSharp.NamesTypes.TypeReference Name:CSharp.Lexical.Identifier;
+ syntax AnonymousParameter = Mode:(CSharp.Attributes.InputParameterMode / (!CSharp.Lexical.Identifier ("ref" / "out")))? Type:CSharp.NamesTypes.TypeReference Name:CSharp.Lexical.Identifier;
  syntax AnonymousParameters = "(" Items:(AnonymousParameter; ",")* ")";
  extend syntax CSharp.Expressions.Expression
  {

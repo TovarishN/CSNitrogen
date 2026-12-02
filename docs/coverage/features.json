@@ -3621,10 +3621,17 @@
       "inventoryLine": 132,
       "requires": [],
       "conflicts": [],
-      "grammars": [],
-      "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "grammars": [
+        "Grammars/InParameters.ngr",
+        "Grammars/ReadonlyReferences.ngr"
+      ],
+      "policies": [
+        "generated-syntax-context-checks"
+      ],
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/CSharp72ReadonlyReferenceTests.cs"
+      ],
+      "status": "implemented"
     },
     {
       "id": "csharp-7.2.non-trailing-named-arguments",
