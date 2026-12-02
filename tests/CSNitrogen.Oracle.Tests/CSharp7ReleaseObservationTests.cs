@@ -156,6 +156,17 @@ public class CSharp7ReleaseObservationTests
         }
     }
 
+    [Fact]
+    public void Stackalloc_annex_and_compiler_disagree_on_empty_and_inferred_sized_initializers()
+    {
+        const string prefix = "class C { void M() { System.Span<int> s = ";
+        const string suffix = "; } }";
+        var empty = Oracle.Observe(prefix + "stackalloc int[] {}" + suffix, LanguageVersion.CSharp7_3);
+        Assert.DoesNotContain(empty.CompilationDiagnostics, d => d.Severity == DiagnosticSeverity.Error);
+        var inferredSized = Oracle.Observe(prefix + "stackalloc[2] {1, 2}" + suffix, LanguageVersion.CSharp7_3);
+        Assert.Contains(inferredSized.CompilationDiagnostics, d => d.Id == "CS8381");
+    }
+
     [Theory]
     [InlineData("stackalloc int[1]")]
     [InlineData("b ? stackalloc int[1] : stackalloc int[2]")]

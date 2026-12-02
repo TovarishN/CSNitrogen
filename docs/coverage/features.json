@@ -3838,10 +3838,11 @@
       "inventoryLine": 122,
       "requires": [],
       "conflicts": [],
-      "grammars": [],
-      "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "grammars": ["Grammars/StackAllocationInitializers.ngr"],
+      "policies": ["generated-syntax-context-checks"],
+      "fixtures": ["tests/CSNitrogen.Tests/Syntax/CSharp73StackAllocationTests.cs", "tests/CSNitrogen.Oracle.Tests/CSharp7ReleaseObservationTests.cs"],
+      "status": "implemented",
+      "notes": "The pinned seventh-edition grammar requires at least one initializer expression and independently permits omission of the type and size. Constant evaluation, element type inference, conversion and escape rules are semantic."
     },
     {
       "id": "csharp-7.3.system-enum-system-delegate-and-unmanaged-https-github-com-dotnet-csharplang-blob-main-proposals-csharp-7-3-blittable-md-constraints",
@@ -4055,9 +4056,10 @@
       "requires": [],
       "conflicts": [],
       "grammars": [],
-      "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "policies": ["generated-syntax-context-checks"],
+      "fixtures": ["tests/CSNitrogen.Tests/Syntax/CSharp73StackAllocationTests.cs", "tests/CSNitrogen.Oracle.Tests/CSharp7ReleaseObservationTests.cs"],
+      "status": "implemented",
+      "notes": "C# 8 relaxes the containment restriction on allocation expressions. The catch and finally restriction still applies within the current function."
     },
     {
       "id": "csharp-8.0.static-local-functions",
