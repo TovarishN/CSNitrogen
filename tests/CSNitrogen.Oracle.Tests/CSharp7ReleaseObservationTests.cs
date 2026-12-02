@@ -1,3 +1,4 @@
+using CSNitrogen.Parsing;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 
@@ -53,6 +54,9 @@ public class CSharp7ReleaseObservationTests
     [InlineData("by-reference extension receiver orders", LanguageVersion.CSharp7_2, "static class C { public static void P(this ref int x){} public static void Q(in this int x){} }")]
     [InlineData("in indexer argument", LanguageVersion.CSharp7_2, "class C { int this[in int x]=>x; int M(int i)=>this[in i]; }")]
     [InlineData("ref readonly local", LanguageVersion.CSharp7_2, "class C { int x; ref readonly int M(){ref readonly int y=ref x;return ref y;} }")]
+    [InlineData("ref struct", LanguageVersion.CSharp7_2, "ref struct X { }")]
+    [InlineData("readonly struct", LanguageVersion.CSharp7_2, "readonly struct X { readonly int n; }")]
+    [InlineData("readonly ref partial struct", LanguageVersion.CSharp7_2, "public readonly ref partial struct X<T> where T : struct { }")]
     [InlineData("readonly ref struct", LanguageVersion.CSharp7_2, "readonly ref struct X { }")]
     [InlineData("ref conditional", LanguageVersion.CSharp7_2, "class C { int x, y; ref int M(bool b) => ref (b ? ref x : ref y); }")]
     [InlineData("ref conditional after a type test", LanguageVersion.CSharp7_2, "class C { int x,y; int M(object o)=>o is int?ref x:ref y; }")]
@@ -143,10 +147,43 @@ public class CSharp7ReleaseObservationTests
         Assert.Contains(baseList.CompilationDiagnostics, diagnostic => diagnostic.Id == "CS1521");
     }
 
+    [Theory]
+    [InlineData("unsafe class C { static int x; public ref int GetPinnableReference()=>ref x; static void M(C c){fixed(int* p=c){}} }", "CS8320")]
+    [InlineData("unsafe struct S { public fixed int Buffer[4]; } unsafe class C { static S s; static int M()=>s.Buffer[0]; }", "CS8320")]
+    [InlineData("class C { static int F(string s)=>1; int F(object o)=>2; int M()=>this.F(\"\"); }", "CS0176")]
+    [InlineData("class C { bool M((int,int) x,(int,int) y)=>x!=y; }", "CS8320")]
+    public void CSharp73_binding_changes_use_already_admitted_syntax(string source, string priorDiagnostic)
+    {
+        using var prior = CSharpParser.Parse(new(source, "CSharp7_2", "release.cs", []));
+        using var current = CSharpParser.Parse(new(source, "CSharp7_3", "release.cs", []));
+        Assert.True(prior.Accepted, string.Join(" | ", prior.Issues));
+        Assert.True(current.Accepted, string.Join(" | ", current.Issues));
+
+        var priorReference = Oracle.Observe(source, LanguageVersion.CSharp7_2);
+        Assert.DoesNotContain(priorReference.SyntaxDiagnostics, d => d.Severity == DiagnosticSeverity.Error);
+        Assert.Contains(priorReference.CompilationDiagnostics, d => d.Id == priorDiagnostic && d.Severity == DiagnosticSeverity.Error);
+        var currentReference = Oracle.Observe(source, LanguageVersion.CSharp7_3);
+        Assert.DoesNotContain(currentReference.CompilationDiagnostics, d => d.Severity == DiagnosticSeverity.Error);
+    }
+
+    [Fact]
+    public void Ref_struct_interface_implementation_begins_in_csharp13()
+    {
+        const string source = "interface I {} ref struct R : I {} struct S : I {}";
+        var prior = Oracle.Observe(source, LanguageVersion.CSharp12);
+        Assert.Contains(prior.CompilationDiagnostics, d => d.Severity == DiagnosticSeverity.Error);
+        var current = Oracle.Observe(source, LanguageVersion.CSharp13);
+        Assert.DoesNotContain(current.CompilationDiagnostics, d => d.Severity == DiagnosticSeverity.Error);
+    }
+
     [Fact]
     public void Backing_field_attribute_target_stops_warning_in_csharp73()
     {
         const string source = "class C { [field: System.NonSerialized] int P { get; set; } }";
+        using var prior = CSharpParser.Parse(new(source, "CSharp7_2", "release.cs", []));
+        using var current = CSharpParser.Parse(new(source, "CSharp7_3", "release.cs", []));
+        Assert.True(prior.Accepted, string.Join(" | ", prior.Issues));
+        Assert.True(current.Accepted, string.Join(" | ", current.Issues));
         foreach (var version in Versions)
         {
             var diagnostics = Oracle.Observe(source, version).CompilationDiagnostics;

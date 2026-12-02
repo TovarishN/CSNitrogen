@@ -57,6 +57,7 @@ language CSharp9
   grammar ../../Grammars/PatternMatching.ngr;
   grammar ../../Grammars/InParameters.ngr;
   grammar ../../Grammars/ReadonlyReferences.ngr;
+  grammar ../../Grammars/RefStructDeclarations.ngr;
   grammar ../../Grammars/RefConditionals.ngr;
   grammar ../../Grammars/RefReassignment.ngr;
   grammar ../../Grammars/UnmanagedConstraints.ngr;

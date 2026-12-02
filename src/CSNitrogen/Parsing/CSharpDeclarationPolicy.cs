@@ -10,7 +10,7 @@ internal static class CSharpDeclarationPolicy
     {
         var issues = new List<ParseIssue>();
         var accessors = new Dictionary<int, HashSet<string>>();
-        bool beforePrivateProtected = version < new Version(7, 2);
+        bool beforeCSharp72 = version < new Version(7, 2);
         string Kind(int node) => tree.Language!.GetKindName(tree.Kind(node));
         string Text(int node) { if(node==SyntaxTree.NoNode)return ""; var span=tree.Span(node); return tree.Text.Substring(span.Start,span.Length); }
         // Descends first children; stops at an absent first slot (formerly a zero-width Empty node).
@@ -90,11 +90,24 @@ internal static class CSharpDeclarationPolicy
         for(int node=0;node<tree.NodeCount;node++)
         {
             string kind=Kind(node);
-            if (beforePrivateProtected && tree.ChildCount(node) >= 2 &&
+            if (beforeCSharp72 && tree.ChildCount(node) >= 2 &&
                 DeclarationModifiers(node, kind) is { Count: >= 2 } declarationModifiers &&
                 (kind is "MemberDeclaration" or "FixedBufferMember" ||
                     Ancestor(node, "ClassDeclaration", "StructDeclaration", "InterfaceDeclaration") >= 0))
                 RequirePrivateProtectedVersion(declarationModifiers);
+            if (kind == "StructDeclaration" && tree.ChildCount(node) >= 2 && version.Major < 13)
+            {
+                var declaration = StructDeclarationNode.Create(tree, node);
+                foreach (var modifier in declaration.Modifiers)
+                {
+                    if (beforeCSharp72 && tree.GetText(modifier.Index).SequenceEqual("readonly"))
+                        issues.Add(new("CSN2011", "Readonly struct declarations require C# 7.2.",
+                            modifier.Span, IssueCategory.UnavailableFeature));
+                    if (declaration.Bases.HasValue && RefStructModifierModifier.Is(tree, modifier.Index))
+                        issues.Add(new("CSN2011", "An interface list on a ref struct requires C# 13.",
+                            declaration.Bases.Value.Span, IssueCategory.UnavailableFeature));
+                }
+            }
             if(kind=="FixedBufferMember")
             {
                 if(!InStruct(node))Error(node,"A fixed buffer declaration requires a struct owner.");

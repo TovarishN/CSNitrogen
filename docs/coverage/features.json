@@ -1985,10 +1985,26 @@
       "inventoryLine": 31,
       "requires": [],
       "conflicts": [],
-      "grammars": [],
-      "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "grammars": [
+        "Grammars/RefStructDeclarations.ngr"
+      ],
+      "policies": [
+        "generated-syntax-context-checks"
+      ],
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/CSharp72RefStructTests.cs",
+        "tests/CSNitrogen.Oracle.Tests/CSharp7ReleaseObservationTests.cs"
+      ],
+      "status": "implemented",
+      "scopeNote": "The interface list on a ref struct is admitted from C# 13. Interface implementation, conversions and ref safety require binding.",
+      "coverage": {
+        "capabilities": [
+          "csharp72.ref-struct-declarations"
+        ],
+        "policies": [
+          "generated-syntax-context-checks"
+        ]
+      }
     },
     {
       "id": "csharp-13.0.ref-unsafe-in-iterators-async",
@@ -3727,40 +3743,62 @@
       "inventoryLine": 131,
       "requires": [],
       "conflicts": [],
-      "grammars": [],
-      "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "grammars": [
+        "Grammars/RefStructDeclarations.ngr"
+      ],
+      "policies": [
+        "generated-syntax-context-checks"
+      ],
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/CSharp72RefStructTests.cs",
+        "tests/CSNitrogen.Oracle.Tests/CSharp7ReleaseObservationTests.cs"
+      ],
+      "status": "implemented",
+      "scopeNote": "Ref and readonly struct declarations and their version boundaries are covered. Span identity, ref safety and escape analysis require binding.",
+      "coverage": {
+        "capabilities": [
+          "csharp72.ref-struct-declarations"
+        ],
+        "policies": [
+          "generated-syntax-context-checks"
+        ]
+      }
     },
     {
       "id": "csharp-7.3.attributes-on-backing-fields",
       "title": "Attributes on backing fields",
       "introduced": "7.3",
-      "classification": "syntax-or-policy",
-      "reviewed": false,
+      "classification": "semantic-or-tooling",
+      "reviewed": true,
       "reference": "https://github.com/dotnet/csharplang/blob/main/proposals/csharp-7.3/auto-prop-field-attrs.md",
       "inventoryLine": 128,
       "requires": [],
       "conflicts": [],
       "grammars": [],
       "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "fixtures": [
+        "tests/CSNitrogen.Oracle.Tests/CSharp7ReleaseObservationTests.cs"
+      ],
+      "status": "unimplemented",
+      "scopeNote": "The attribute-target syntax already accepts field on a property. Resolving the synthesized backing field and reporting target applicability require binding."
     },
     {
       "id": "csharp-7.3.custom-fixed-statement",
       "title": "Custom fixed statement",
       "introduced": "7.3",
-      "classification": "syntax-or-policy",
-      "reviewed": false,
+      "classification": "semantic-or-tooling",
+      "reviewed": true,
       "reference": "https://github.com/dotnet/csharplang/blob/main/proposals/csharp-7.3/pattern-based-fixed.md",
       "inventoryLine": 124,
       "requires": [],
       "conflicts": [],
       "grammars": [],
       "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "fixtures": [
+        "tests/CSNitrogen.Oracle.Tests/CSharp7ReleaseObservationTests.cs"
+      ],
+      "status": "unimplemented",
+      "scopeNote": "The fixed initializer already accepts an expression. The 7.3 change recognizes GetPinnableReference through member binding and applies pinning rules."
     },
     {
       "id": "csharp-7.3.expression-variables-in-initializers-and-queries",
@@ -3772,40 +3810,62 @@
       "inventoryLine": 126,
       "requires": [],
       "conflicts": [],
-      "grammars": [],
-      "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "grammars": [
+        "Grammars/OutVariables.ngr"
+      ],
+      "policies": [
+        "generated-syntax-context-checks"
+      ],
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/CSharp7OutVariableTests.cs",
+        "tests/CSNitrogen.Oracle.Tests/CSharp7ReleaseObservationTests.cs"
+      ],
+      "status": "implemented",
+      "scopeNote": "Named out declarations are admitted in the additional initializer and query positions starting with C# 7.3. Scope and definite assignment require binding.",
+      "coverage": {
+        "capabilities": [
+          "csharp7.out-variables"
+        ],
+        "policies": [
+          "generated-syntax-context-checks"
+        ]
+      }
     },
     {
       "id": "csharp-7.3.improved-overload-candidates",
       "title": "Improved overload candidates",
       "introduced": "7.3",
-      "classification": "syntax-or-policy",
-      "reviewed": false,
+      "classification": "semantic-or-tooling",
+      "reviewed": true,
       "reference": "https://github.com/dotnet/csharplang/blob/main/proposals/csharp-7.3/improved-overload-candidates.md",
       "inventoryLine": 125,
       "requires": [],
       "conflicts": [],
       "grammars": [],
       "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "fixtures": [
+        "tests/CSNitrogen.Oracle.Tests/CSharp7ReleaseObservationTests.cs"
+      ],
+      "status": "unimplemented",
+      "scopeNote": "The invocation and method-group syntax is unchanged. Filtering candidates requires context, symbol binding and type checks."
     },
     {
       "id": "csharp-7.3.indexing-movable-fixed-buffers",
       "title": "Indexing movable fixed buffers",
       "introduced": "7.3",
-      "classification": "syntax-or-policy",
-      "reviewed": false,
+      "classification": "semantic-or-tooling",
+      "reviewed": true,
       "reference": "https://github.com/dotnet/csharplang/blob/main/proposals/csharp-7.3/indexing-movable-fixed-fields.md",
       "inventoryLine": 123,
       "requires": [],
       "conflicts": [],
       "grammars": [],
       "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "fixtures": [
+        "tests/CSNitrogen.Oracle.Tests/CSharp7ReleaseObservationTests.cs"
+      ],
+      "status": "unimplemented",
+      "scopeNote": "Ordinary element access already admits the spelling. The 7.3 change depends on whether the selected member is a movable fixed buffer."
     },
     {
       "id": "csharp-7.3.ref-local-re-assignment",
@@ -3869,16 +3929,19 @@
       "id": "csharp-7.3.tuple-comparison",
       "title": "Tuple comparison",
       "introduced": "7.3",
-      "classification": "syntax-or-policy",
-      "reviewed": false,
+      "classification": "semantic-or-tooling",
+      "reviewed": true,
       "reference": "https://github.com/dotnet/csharplang/blob/main/proposals/csharp-7.3/tuple-equality.md",
       "inventoryLine": 127,
       "requires": [],
       "conflicts": [],
       "grammars": [],
       "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "fixtures": [
+        "tests/CSNitrogen.Oracle.Tests/CSharp7ReleaseObservationTests.cs"
+      ],
+      "status": "unimplemented",
+      "scopeNote": "The parser already admits equality and inequality. Elementwise tuple comparison is selected by operand types."
     },
     {
       "id": "csharp-8.0.alternative-interpolated-verbatim-strings",
