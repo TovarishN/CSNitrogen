@@ -63,6 +63,8 @@ language CSharp14
   grammar ../../Grammars/UnmanagedConstraints.ngr;
   grammar ../../Grammars/StackAllocationInitializers.ngr;
   grammar ../../Grammars/NullCoalescingAssignment.ngr;
+  grammar ../../Grammars/IndexFromEnd.ngr;
+  grammar ../../Grammars/RangeExpressions.ngr;
   grammar ../../Grammars/AlternateVerbatimInterpolation.ngr;
   grammar ../../Grammars/StaticLocalFunctions.ngr;
   grammar ../../Grammars/StaticUnsafeLocalFunctions.ngr;

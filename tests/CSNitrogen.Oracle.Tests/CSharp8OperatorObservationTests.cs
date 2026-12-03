@@ -22,6 +22,35 @@ public class CSharp8OperatorObservationTests
         Assert.Equal("??=", assignment.OperatorToken.Text);
     }
 
+    [Theory]
+    [InlineData("a[^1]", false, false, false, 1)]
+    [InlineData("a[^1..^2]", true, true, true, 2)]
+    [InlineData("a[1..]", true, true, false, 0)]
+    [InlineData("a[..1]", true, false, true, 0)]
+    [InlineData("a[..]", true, false, false, 0)]
+    public void Index_and_range_operands_compile_from_csharp8(string expression, bool hasRange,
+        bool hasLeft, bool hasRight, int indexCount)
+    {
+        string source = $"class C {{ object M(int[] a) => {expression}; }}";
+        var before = Oracle.Observe(source, LanguageVersion.CSharp7_3);
+        Assert.Contains(before.CompilationDiagnostics, d => d.Id == "CS8370");
+        var after = Oracle.Observe(source, LanguageVersion.CSharp8);
+        Assert.DoesNotContain(after.CompilationDiagnostics, d => d.Severity == DiagnosticSeverity.Error);
+        var nodes = after.Tree.GetRoot().DescendantNodes().ToArray();
+        Assert.Equal(indexCount, nodes.Count(n => n.IsKind(SyntaxKind.IndexExpression)));
+        if (hasRange)
+        {
+            var range = Assert.Single(nodes.OfType<RangeExpressionSyntax>());
+            Assert.Equal(hasLeft, range.LeftOperand is not null);
+            Assert.Equal(hasRight, range.RightOperand is not null);
+            Assert.Equal("..", range.OperatorToken.Text);
+        }
+        else
+        {
+            Assert.Empty(nodes.OfType<RangeExpressionSyntax>());
+        }
+    }
+
     [Fact]
     public void Unconstrained_coalescing_reuses_existing_syntax()
     {
