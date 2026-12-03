@@ -108,6 +108,12 @@ internal static class CSharpDeclarationPolicy
                             declaration.Bases.Value.Span, IssueCategory.UnavailableFeature));
                 }
             }
+            if (kind == "UsingDeclaration")
+            {
+                int owner = Ancestor(node, "SwitchSection", "Block", "LabeledStatement");
+                if (owner >= 0 && Kind(owner) == "SwitchSection")
+                    Error(node, "A using declaration cannot appear directly in a switch section. Use a block.");
+            }
             if(kind=="FixedBufferMember")
             {
                 if(!InStruct(node))Error(node,"A fixed buffer declaration requires a struct owner.");
