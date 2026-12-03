@@ -4025,10 +4025,25 @@
       "inventoryLine": 105,
       "requires": [],
       "conflicts": [],
-      "grammars": [],
-      "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "grammars": [
+        "Grammars/DefaultInterfaceMembers.ngr"
+      ],
+      "policies": [
+        "generated-syntax-context-checks"
+      ],
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/CSharp8InterfaceMemberTests.cs",
+        "tests/CSNitrogen.Oracle.Tests/CSharp8InterfaceMemberObservationTests.cs"
+      ],
+      "status": "implemented",
+      "coverage": {
+        "capabilities": [
+          "csharp8.default-interface-members"
+        ],
+        "policies": [
+          "generated-syntax-context-checks"
+        ]
+      }
     },
     {
       "id": "csharp-8.0.enhanced-using",

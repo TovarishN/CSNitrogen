@@ -48,6 +48,7 @@ syntax module CSharp.Declarations
  syntax InterfaceProperty = Ref:CSharp.NamesTypes.ReferenceModifier? Type:CSharp.NamesTypes.TypeReference Name:CSharp.Lexical.Identifier "{" Accessors:InterfaceAccessor+ "}";
  syntax InterfaceIndexer = Ref:CSharp.NamesTypes.ReferenceModifier? Type:CSharp.NamesTypes.TypeReference "this" Parameters:CSharp.Attributes.IndexerParameterList "{" Accessors:InterfaceAccessor+ "}";
  syntax InterfaceEvent = !CSharp.Lexical.Identifier "event" Type:CSharp.NamesTypes.TypeReference Name:CSharp.Lexical.Identifier ";";
- syntax InterfaceMember = Attributes:CSharp.Attributes.AttributeSection* (!CSharp.Lexical.Identifier "new")? Value:(InterfaceMethod / InterfaceIndexer / InterfaceProperty / InterfaceEvent);
+ syntax InterfaceMember = Attributes:CSharp.Attributes.AttributeSection* (!CSharp.Lexical.Identifier "new")? Value:(InterfaceMethod / InterfaceIndexer / InterfaceProperty / InterfaceEvent / InterfaceMemberExtension);
  syntax DeclarationFragment = Value:TypeDeclaration;
+ extensible syntax InterfaceMemberExtension { }
 }

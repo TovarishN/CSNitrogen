@@ -354,6 +354,7 @@
         "rule:InterfaceEvent",
         "rule:InterfaceIndexer",
         "rule:InterfaceMember",
+        "rule:InterfaceMemberExtension",
         "rule:InterfaceMethod",
         "rule:InterfaceProperty",
         "rule:MemberDeclaration",

@@ -56,20 +56,25 @@ internal static class CSharp3DeclarationPolicy
      if(ModifierName(m.Index) is not ("partial" or "static" or "unsafe")&&!(version.Major>=5&&Kind(m.Index)=="AsyncModifier"))valid=false;
     int partialCount=0;foreach(var m in member.Modifiers)if(ModifierName(m.Index)=="partial")partialCount++;if(partialCount!=1)valid=false;
     int owner=Ancestor(n,"ClassDeclaration","StructDeclaration","InterfaceDeclaration");
-    valid &= owner>=0 && Kind(owner) is "ClassDeclaration" or "StructDeclaration";
+    valid &= owner>=0 && (Kind(owner) is "ClassDeclaration" or "StructDeclaration" ||
+     version.Major>=8 && Kind(owner)=="InterfaceDeclaration");
     if(owner>=0 && Kind(owner)=="ClassDeclaration")valid &= Has(SyntaxView.Cast<ClassDeclarationNode>(tree,owner).Modifiers,"partial");
     if(owner>=0 && Kind(owner)=="StructDeclaration")valid &= Has(SyntaxView.Cast<StructDeclarationNode>(tree,owner).Modifiers,"partial");
+    if(owner>=0 && Kind(owner)=="InterfaceDeclaration")valid &= Has(InterfaceDeclarationNode.Create(tree,owner).Modifiers,"partial");
     valid &= !method.NamePrefix.HasValue&&!method.NameExtension.HasValue&&method.Name.Parts.Count==1;
     for(int i=method.Parameters.Index+1;i<tree.NodeCount&&tree.Span(i).Start<tree.Span(method.Parameters.Index).End;i++)
      if(Kind(i)=="FixedParameter")
      {var p=SyntaxView.Cast<FixedParameterNode>(tree,i);if(p.Mode.HasValue&&Text(p.Mode.Value.Index)=="out")valid=false;}
-    if(!valid)Error(n,"A historical partial method requires a partial class/struct, final partial modifier, void return, no access/virtual/extern modifiers, no explicit interface name and no out parameters.");
+    if(!valid && owner>=0 && Kind(owner)=="InterfaceDeclaration" && version.Major>=8)
+     Error(n,"A historical interface partial method requires a partial interface, final partial modifier, void return, no access/virtual/extern modifiers, no explicit interface name and no out parameters.");
+    else if(!valid)Error(n,"A historical partial method requires a partial class/struct, final partial modifier, void return, no access/virtual/extern modifiers, no explicit interface name and no out parameters.");
    }
    if(kind=="PropertyDeclaration")
    {
     var property=SyntaxView.Cast<PropertyDeclarationNode>(tree,n);int member=Ancestor(n,"MemberDeclaration");
     if(member<0)continue;var modifiers=SyntaxView.Cast<MemberDeclarationNode>(tree,member).Modifiers;
     if(Has(modifiers,"abstract")||Has(modifiers,"extern"))continue;
+    if(ExtendedInterfaceMemberInterfaceMemberExtension.Is(tree,tree.Parent(member))&&!Has(modifiers,"static"))continue;
     int semicolons=0;foreach(var accessor in property.Accessors)if(Text(accessor.Body.Index)==";")semicolons++;
     // ECMA-334 6 §14.7.4 adds read-only automatic properties: a lone get accessor with a semicolon body.
     bool readOnly=version.Major>=6&&semicolons==1&&property.Accessors.Count==1&&Text(property.Accessors[0].Keyword.Index)=="get";

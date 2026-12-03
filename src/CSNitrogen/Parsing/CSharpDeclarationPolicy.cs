@@ -134,6 +134,14 @@ internal static class CSharpDeclarationPolicy
             if (tree.ChildCount(node) >= 3 && kind is ("MemberDeclaration" or "FixedBufferMember" or
                 "ClassDeclaration" or "InterfaceDeclaration" or "EnumDeclaration" or "NamedBaseEnumDeclaration" or "DelegateDeclaration"))
                 CheckReadonlyDeclaration(node, kind);
+            if (kind is "ExtendedInterfaceMember" or "InterfaceNestedType")
+            {
+                if (version.Major < 8)
+                    issues.Add(new("CSN2011", "Extended interface member declarations require C# 8.",
+                        tree.Span(node), IssueCategory.UnavailableFeature));
+                else
+                    CSharp8InterfacePolicy.Check(tree, node, Error);
+            }
             if (kind == "StructDeclaration" && tree.ChildCount(node) >= 2 && version.Major < 13)
             {
                 var declaration = StructDeclarationNode.Create(tree, node);
