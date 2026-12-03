@@ -4162,14 +4162,32 @@
       "introduced": "8.0",
       "classification": "syntax-or-policy",
       "reviewed": false,
-      "reference": "https://github.com/dotnet/csharplang/issues/1565",
+      "reference": "https://github.com/dotnet/csharplang/blob/main/proposals/csharp-8.0/static-local-functions.md",
       "inventoryLine": 111,
       "requires": [],
       "conflicts": [],
-      "grammars": [],
-      "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "grammars": [
+        "Grammars/StaticLocalFunctions.ngr",
+        "Grammars/StaticUnsafeLocalFunctions.ngr"
+      ],
+      "policies": [
+        "csharp5.source-context-checks"
+      ],
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/CSharp8StaticLocalFunctionTests.cs",
+        "tests/CSNitrogen.Oracle.Tests/CSharp8StaticLocalFunctionObservationTests.cs"
+      ],
+      "status": "implemented",
+      "coverage": {
+        "capabilities": [
+          "csharp8.static-local-functions",
+          "csharp8.static-unsafe-local-functions"
+        ],
+        "policies": [
+          "csharp5.source-context-checks"
+        ]
+      },
+      "scopeNote": "Static local functions use the existing function declarations. A separate module composes static with unsafe. Variable capture and symbol binding remain semantic."
     },
     {
       "id": "csharp-8.0.unmanaged-generic-structs",

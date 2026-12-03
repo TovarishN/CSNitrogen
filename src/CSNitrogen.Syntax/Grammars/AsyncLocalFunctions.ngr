@@ -1,7 +1,8 @@
 syntax module CSharp.AsyncLocalFunctions
 {
  syntax AsyncLocalFunctionModifiers =
-   !(CSharp.LocalFunctions.LocalFunctionModifier CSharp.AsyncFunctions.AsyncKeyword CSharp.LocalFunctions.LocalFunctionModifier)
+   !(!CSharp.LocalFunctions.SplitLocalFunctionModifiers
+     CSharp.LocalFunctions.LocalFunctionModifier CSharp.AsyncFunctions.AsyncKeyword CSharp.LocalFunctions.LocalFunctionModifier)
    Leading:CSharp.LocalFunctions.LocalFunctionModifier? Keyword:CSharp.AsyncFunctions.AsyncKeyword
    Trailing:CSharp.LocalFunctions.LocalFunctionModifier?;
  extend syntax CSharp.LocalFunctions.LocalFunctionDeclaration
