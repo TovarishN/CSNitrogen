@@ -3,7 +3,7 @@ syntax module CSharp.Expressions
  extensible syntax ConditionalTypeOperand {}
  extensible syntax ConditionalBranchStart {}
  extensible syntax IsPatternStart {}
- syntax TypeOperatorOperand = Value:(ConditionalTypeOperand / CSharp.NamesTypes.TypeReference);
+ syntax TypeOperatorOperand = Value:(ConditionalTypeOperand / with(TypeOperatorType = true) CSharp.NamesTypes.TypeReference);
  token PlusOp = "+" !['+' '='];
  token MinusOp = "-" !['-' '=' '>'];
  token MultiplyOp = "*" !"=";
@@ -86,4 +86,7 @@ syntax module CSharp.Expressions
   | AssignmentExpression = Target:Expression Operator:AssignmentOperator Value:Expression precedence 50 right
  }
  syntax ExpressionFragment = Value:Expression;
+ extensible syntax AdditionalPatternConstantContinuation { }
+ extensible syntax AdditionalArrayConditionalPrefix { }
+ context TypeOperatorType;
 }

@@ -4121,10 +4121,35 @@
       "inventoryLine": 104,
       "requires": [],
       "conflicts": [],
-      "grammars": [],
-      "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "grammars": [
+        "Grammars/NullableReferenceTypes.ngr",
+        "Grammars/NullableReferenceUnsafe.ngr",
+        "Grammars/NullableReferenceConstraints.ngr",
+        "Grammars/NullForgiving.ngr"
+      ],
+      "policies": [
+        "generated-syntax-context-checks",
+        "csharp1-preprocessing"
+      ],
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/CSharp8NullableReferenceTests.cs",
+        "tests/CSNitrogen.Tests/Preprocessing/DirectiveEffectsTests.cs",
+        "tests/CSNitrogen.Oracle.Tests/CSharp8NullableReferenceObservationTests.cs"
+      ],
+      "status": "implemented",
+      "coverage": {
+        "capabilities": [
+          "csharp8.nullable-reference-annotations",
+          "csharp8.nullable-unsafe-types",
+          "csharp8.nullable-reference-constraints",
+          "csharp8.null-forgiving",
+          "csharp8.nullable-directives"
+        ],
+        "policies": [
+          "generated-syntax-context-checks",
+          "csharp1-preprocessing"
+        ]
+      }
     },
     {
       "id": "csharp-8.0.obsolete-on-property-accessors",

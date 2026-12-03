@@ -10,6 +10,10 @@ internal static class CSharp7PatternPolicy
         if (kind == "DeclarationPattern")
         {
             int operand = DeclarationPatternNode.Create(tree, node).Type.Index;
+            if (CSharp8NullablePolicy.IsAnnotatedArray(tree, operand))
+                return CSharp8NullablePolicy.IsAnnotatedReference(tree, operand)
+                    ? "A declaration pattern cannot test a nullable type."
+                    : null;
             if (!SyntaxView.TryCast<TypeSyntaxTypeReference>(tree, operand, out var type) || type.Element.Index < 0)
                 return null;
             string element = tree.Language!.GetKindName(tree.Kind(type.Element.Index));
@@ -36,6 +40,8 @@ internal static class CSharp7PatternPolicy
         if (AssignmentExpressionExpression.Is(tree, value) || RefAssignmentExpressionExpression.Is(tree, value) ||
             NullCoalescingAssignmentExpressionExpression.Is(tree, value) || LambdaExpressionExpression.Is(tree, value))
             return "A constant pattern cannot be an assignment or lambda expression.";
+        if (NullForgivingExpressionExpression.Is(tree, value))
+            return "A constant pattern cannot use the null-forgiving operator.";
         if (DefaultLiteralExpressionExpression.Is(tree, value))
             return "A default literal cannot be used as a constant pattern.";
         return null;

@@ -67,6 +67,10 @@ language CSharp8
   grammar ../../Grammars/RangeExpressions.ngr;
   grammar ../../Grammars/ReadonlyAccessorModifiers.ngr;
   grammar ../../Grammars/DefaultInterfaceMembers.ngr;
+  grammar ../../Grammars/NullableReferenceTypes.ngr;
+  grammar ../../Grammars/NullableReferenceUnsafe.ngr;
+  grammar ../../Grammars/NullableReferenceConstraints.ngr;
+  grammar ../../Grammars/NullForgiving.ngr;
   grammar ../../Grammars/AlternateVerbatimInterpolation.ngr;
   grammar ../../Grammars/StaticLocalFunctions.ngr;
   grammar ../../Grammars/StaticUnsafeLocalFunctions.ngr;
