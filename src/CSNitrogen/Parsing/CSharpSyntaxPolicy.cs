@@ -26,6 +26,14 @@ public static class CSharpSyntaxPolicy
         void Later(int n,int minimum,string feature)=>issues.Add(new("CSN2003",
             version<new Version(minimum,0)?$"{feature} requires C# {minimum}.":$"{feature} is not implemented in this composition.",
             tree.Span(n),version<new Version(minimum,0)?IssueCategory.UnavailableFeature:IssueCategory.UnsupportedCoverage));
+        bool IsUnaryOperand(int node, string kind) => IsPrimaryKind(kind, version) ||
+            IsPrefixUnaryKind(kind) || (version.Major >= 5 && kind == "AwaitExpression") ||
+            CSharp6ContextPolicy.SanctionedAmbiguity(tree, node);
+        void CheckRangeOrIndexOperand(int node, string message)
+        {
+            if (node >= 0 && !IsUnaryOperand(node, Kind(node)))
+                issues.Add(new("CSN2076", message, tree.Span(node), IssueCategory.Syntax));
+        }
         int previous=-1;
         Dictionary<int,bool>? refIteratorOwners=null;
         for(int n=0;n<tree.NodeCount;n++)
@@ -43,6 +51,41 @@ public static class CSharpSyntaxPolicy
                 previous=n;
             }
             if (kind == "ThrowExpression") CSharp7ThrowExpressionPolicy.Check(tree, n, issues);
+            if (kind == "IndexFromEndExpression")
+                CheckRangeOrIndexOperand(IndexFromEndExpressionExpression.Create(tree, n).Value.Index,
+                    "A from-end index requires a unary operand.");
+            if (IsRangeKind(kind))
+            {
+                const string endpointMessage = "A range endpoint must be a unary expression.";
+                switch (kind)
+                {
+                    case "RangeExpression":
+                        var range = RangeExpressionExpression.Create(tree, n);
+                        CheckRangeOrIndexOperand(range.Start.Index, endpointMessage);
+                        CheckRangeOrIndexOperand(range.End.Index, endpointMessage);
+                        break;
+                    case "RangeFromExpression":
+                        CheckRangeOrIndexOperand(RangeFromExpressionExpression.Create(tree, n).Start.Index, endpointMessage);
+                        break;
+                    case "RangeToExpression":
+                        CheckRangeOrIndexOperand(RangeToExpressionExpression.Create(tree, n).End.Index, endpointMessage);
+                        break;
+                }
+
+                int parent = tree.Parent(n);
+                if (parent >= 0)
+                {
+                    string parentKind = Kind(parent);
+                    if (parentKind == "AwaitExpression" ||
+                        (parentKind != "IndexFromEndExpression" && IsPrefixUnaryKind(parentKind)))
+                        issues.Add(new("CSN2076", "Parenthesize a range used as a unary operand.",
+                            tree.Span(n), IssueCategory.Syntax));
+                    if (parentKind is ("NullConditionalAccess" or "NullConditionalElementAccess") &&
+                        tree.Child(parent, 0) == n)
+                        issues.Add(new("CSN2076", "Parenthesize a range used as a conditional-access receiver.",
+                            tree.Span(n), IssueCategory.Syntax));
+                }
+            }
             if (version.Major is >= 8 and < 11 && kind == "InterpolatedRegularString")
             {
                 int newline = tree.GetText(n).IndexOfAny("\r\n\u0085\u2028\u2029");
@@ -78,21 +121,9 @@ public static class CSharpSyntaxPolicy
                 };
                 if(target.Index<0)continue;
                 bool simpleAssignment=valueAssignment&&assignment.Operator.Index>=0&&tree.GetText(assignment.Operator.Index).SequenceEqual("=");
-                bool unary=Kind(target.Index) is "NameExpression" or "LiteralExpression" or "NumericLiteralExpression" or
-                    "LeadingSeparatorNumericLiteralExpression" or "ThisExpression" or
-                    "GenericNameExpression" or "GenericBaseMemberExpression" or "GenericPredefinedMemberExpression" or "GenericMemberExpression" or "UnboundTypeOfExpression" or "AnonymousMethodExpression" or "DefaultValueExpression" or "DefaultLiteralExpression" or "AliasNameExpression" or "GenericPointerMemberExpression" or
-                    "BaseMemberExpression" or "BaseIndexExpression" or "NamedBaseIndexExpression" or "MixedNamedBaseIndexExpression" or "InBaseIndexExpression" or "ParenthesizedExpression" or "CastExpression" or
-                    "ObjectCreationExpression" or "InitializedObjectExpression" or "AnonymousObjectExpression" or "ImplicitArrayExpression" or "SizedArrayExpression" or "InitializedArrayExpression" or
-                    "SizeOfBuiltinExpression" or "TypeOfExpression" or "CheckedExpression" or "UncheckedExpression" or
-                    "PredefinedMemberExpression" or "MemberExpression" or "InvocationExpression" or "ElementExpression" or "NamedElementExpression" or "MixedNamedElementExpression" or "InElementExpression" or
-                    "PostfixIncrementExpression" or "PostfixDecrementExpression" or "UnaryExpression" or
-                    "NullConditionalAccess" or "NullConditionalElementAccess" or "NameofExpression" or "NameofInvocation" or "InterpolatedRegularText" or "InterpolatedRegularString" or "InterpolatedVerbatimText" or "InterpolatedVerbatimString" or
-                    "AlternateInterpolatedVerbatimText" or "AlternateInterpolatedVerbatimString" or
-                    "PointerIndirectionExpression" or "AddressExpression" or "PointerMemberExpression" or "SizeOfExtendedExpression";
-                unary |= version.Major>=5&&Kind(target.Index)=="AwaitExpression";
-                unary |= Kind(target.Index)=="TupleExpression"&&simpleAssignment;
-                unary |= version.Major >= 8 && IsStackAllocation(Kind(target.Index));
-                unary |= CSharp6ContextPolicy.SanctionedAmbiguity(tree,target.Index);
+                string targetKind = Kind(target.Index);
+                bool unary = (targetKind != "TupleExpression" || simpleAssignment) &&
+                    IsUnaryOperand(target.Index, targetKind);
                 if(!unary)issues.Add(new("CSN2013","An assignment target must be a unary expression; writability is a separate semantic check.",tree.Span(target.Index),IssueCategory.Syntax));
                 if (version.Major >= 7 && CSharp7DeconstructionPolicy.CheckTarget(tree, target.Index) is string deconstructionError)
                     issues.Add(new("CSN2074", deconstructionError, target.Span, IssueCategory.Syntax));
@@ -339,6 +370,13 @@ public static class CSharpSyntaxPolicy
 
     internal static bool IsAssignmentKind(string kind) =>
         kind is "AssignmentExpression" or "RefAssignmentExpression" or "NullCoalescingAssignmentExpression";
+
+    private static bool IsPrefixUnaryKind(string kind) =>
+        kind is "UnaryExpression" or "IndexFromEndExpression" or "CastExpression" or
+            "PointerIndirectionExpression" or "AddressExpression";
+
+    private static bool IsRangeKind(string kind) =>
+        kind is "RangeExpression" or "RangeFromExpression" or "RangeToExpression" or "UnboundedRangeExpression";
 
     private static bool IsStackAllocation(string kind) => kind is "StackAllocExpression" or "InitializedStackAllocExpression";
 

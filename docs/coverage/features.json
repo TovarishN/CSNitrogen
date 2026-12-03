@@ -4151,10 +4151,27 @@
       "inventoryLine": 109,
       "requires": [],
       "conflicts": [],
-      "grammars": [],
-      "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "grammars": [
+        "Grammars/IndexFromEnd.ngr",
+        "Grammars/RangeExpressions.ngr"
+      ],
+      "policies": [
+        "generated-syntax-context-checks"
+      ],
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/CSharp8RangeTests.cs",
+        "tests/CSNitrogen.Oracle.Tests/CSharp8OperatorObservationTests.cs"
+      ],
+      "status": "implemented",
+      "coverage": {
+        "capabilities": [
+          "csharp8.index-from-end",
+          "csharp8.range-expressions"
+        ],
+        "policies": [
+          "generated-syntax-context-checks"
+        ]
+      }
     },
     {
       "id": "csharp-8.0.readonly-members",
