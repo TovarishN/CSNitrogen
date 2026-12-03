@@ -53,8 +53,8 @@ public static class CSharpSyntaxPolicy
                 if (error is not null) issues.Add(new("CSN2075", error, tree.Span(n), IssueCategory.Syntax));
             }
             if (version.Major == 7 && version.Minor < 3 && kind == "Argument" && CSharp7OutVariablePolicy.RequiresCSharp73(tree, n))
-                issues.Add(new("CSN2003", "An out variable declaration in this initializer or query clause requires C# 7.3.",
-                    tree.Span(n), IssueCategory.UnavailableFeature));
+                issues.Add(UnavailableFeature("An out variable declaration in this initializer or query clause requires C# 7.3.",
+                    tree.Span(n)));
             bool inputParameter = kind == "FixedParameter" && version >= new Version(7, 2) && CSharp7RefPolicy.IsInputParameter(tree, n);
             bool restrictedRefLocal = version.Major is >= 7 and < 13 && CSharp7RefPolicy.IsRefLocal(kind);
             if (inputParameter || restrictedRefLocal || version.Major >= 7 && kind is ("RefReturnStatement" or "RefLambdaBody" or "JumpStatement" or
@@ -231,7 +231,7 @@ public static class CSharpSyntaxPolicy
             "Accessor" or "EventAccessor" or "ConstructorDeclaration" or "DestructorDeclaration" or "AnonymousMethodExpression" or "LambdaExpression";
         int Owner(int node)
         {for(int p=tree.Parent(node);p>=0;p=tree.Parent(p))if(Boundary(p))return p;return -1;}
-        void Error(int node,string message)=>issues.Add(new("CSN2022",message,tree.Span(node),IssueCategory.Syntax));
+        void Error(int node,string message)=>issues.Add(IteratorSyntaxIssue(message,tree.Span(node)));
         var iterators=new HashSet<int>();
         for(int node=0;node<tree.NodeCount;node++)
         {
@@ -276,6 +276,12 @@ public static class CSharpSyntaxPolicy
             if(kind=="UnsafeBlock")Error(node,"An iterator block cannot contain an unsafe context.");
         }
     }
+    internal static ParseIssue UnavailableFeature(string message, TextSpan span) =>
+        new("CSN2003", message, span, IssueCategory.UnavailableFeature);
+
+    internal static ParseIssue IteratorSyntaxIssue(string message, TextSpan span) =>
+        new("CSN2022", message, span, IssueCategory.Syntax);
+
     internal static bool IsAssignmentKind(string kind) =>
         kind is "AssignmentExpression" or "RefAssignmentExpression" or "NullCoalescingAssignmentExpression";
 

@@ -68,6 +68,8 @@ language CSharp12
   grammar ../../Grammars/StaticUnsafeLocalFunctions.ngr;
   grammar ../../Grammars/UsingDeclarations.ngr;
   grammar ../../Grammars/AwaitUsing.ngr;
+  grammar ../../Grammars/AwaitForeach.ngr;
+  grammar ../../Grammars/AwaitForeachDeconstruction.ngr;
   grammar ../../Grammars/EventExpressionBodies.ngr;
   grammar ../../Grammars/LeadingDigitSeparators.ngr;
   grammar ../../Grammars/NonTrailingNamedIndexArguments.ngr;
