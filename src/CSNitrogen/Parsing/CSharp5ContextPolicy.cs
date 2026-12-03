@@ -105,12 +105,15 @@ internal static class CSharp5ContextPolicy
   for(int n=0;n<tree.NodeCount;n++)
   {
    string kind=Kind(n);int owner;
-   if(kind is "AwaitExpression" or "AwaitUsingDeclaration" or "AwaitUsingStatement")
+   if(kind is "AwaitExpression" or "AwaitUsingDeclaration" or "AwaitUsingStatement" or
+    "AwaitForeachStatement" or "AwaitDeconstructingForeachStatement")
    {
     int keyword=kind switch
     {
      "AwaitUsingDeclaration"=>AwaitUsingDeclarationStatement.Create(tree,n).Await.Index,
      "AwaitUsingStatement"=>AwaitUsingStatementEmbeddedStatement.Create(tree,n).Await.Index,
+     "AwaitForeachStatement"=>AwaitForeachStatementEmbeddedStatement.Create(tree,n).Await.Index,
+     "AwaitDeconstructingForeachStatement"=>AwaitDeconstructingForeachStatementEmbeddedStatement.Create(tree,n).Await.Index,
      _=>AwaitExpressionExpression.Create(tree,n).Keyword.Index,
     };
     owner=Function(n);string? reason=null;
@@ -125,6 +128,19 @@ internal static class CSharp5ContextPolicy
       if(reason is not null)break;
      }
     if(reason is not null)Error("CSN2050",keyword,reason);
+   }
+   else if(kind is "YieldReturnStatement" or "YieldBreakStatement")
+   {
+    owner=Function(n);
+    if(owner<0)continue;
+    if(Kind(owner) is "LambdaExpression" or "AnonymousMethodExpression")
+    {
+     // C# 5 and 6 already check anonymous iterator ownership in CheckIterators.
+     if(version.Major>=7)
+      issues.Add(CSharpSyntaxPolicy.IteratorSyntaxIssue("A yield statement cannot occur in an anonymous function.",tree.Span(n)));
+    }
+    else if(version.Major<8 && Async(owner))
+     issues.Add(CSharpSyntaxPolicy.UnavailableFeature("Async iterators require C# 8.",tree.Span(n)));
    }
    else if(kind=="Identifier"&&RawAwait(n))
    {

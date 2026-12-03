@@ -3984,10 +3984,30 @@
       "inventoryLine": 107,
       "requires": [],
       "conflicts": [],
-      "grammars": [],
-      "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "grammars": [
+        "Grammars/Iterators.ngr",
+        "Grammars/AwaitForeach.ngr",
+        "Grammars/AwaitForeachDeconstruction.ngr"
+      ],
+      "policies": [
+        "csharp5.source-context-checks"
+      ],
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/CSharp8AsyncStreamTests.cs",
+        "tests/CSNitrogen.Oracle.Tests/CSharp8AsyncStreamObservationTests.cs"
+      ],
+      "status": "implemented",
+      "coverage": {
+        "capabilities": [
+          "csharp8.async-iterators",
+          "csharp8.await-foreach",
+          "csharp8.await-foreach-deconstruction"
+        ],
+        "policies": [
+          "csharp5.source-context-checks"
+        ]
+      },
+      "scopeNote": "Async iterator ownership and version gates reuse existing async and yield syntax. Await foreach supports ordinary and deconstructing iteration. Return type identity, enumeration, cancellation and lowering require semantics."
     },
     {
       "id": "csharp-8.0.default-interface-members",
