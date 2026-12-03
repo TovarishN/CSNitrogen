@@ -74,19 +74,6 @@ internal static class CSharp7RefPolicy
             _ => RefProperty(owner),
         };
 
-        bool AsyncFunction(int owner, string ownerKind)
-        {
-            if (ownerKind == "AsynchronousLocalFunction") return true;
-            if (ownerKind == "LambdaExpression") return LambdaExpressionExpression.Create(tree, owner).Async.HasValue;
-            if (ownerKind == "AnonymousMethodExpression") return AnonymousMethodExpressionExpression.Create(tree, owner).Async.HasValue;
-            if (ownerKind != "MethodDeclaration") return false;
-            int member = Ancestor(owner, "MemberDeclaration");
-            if (member < 0) return false;
-            foreach (var modifier in MemberDeclarationNode.Create(tree, member).Modifiers)
-                if (Kind(modifier.Index) == "AsyncModifier") return true;
-            return false;
-        }
-
         if (kind is "Accessor" or "InterfaceAccessor")
         {
             int property = Property(node);
@@ -120,7 +107,7 @@ internal static class CSharp7RefPolicy
         }
         if (kind == "MethodDeclaration")
         {
-            if (RefFunction(node, kind) && AsyncFunction(node, kind)) Error("An async function cannot return by reference.");
+            if (RefFunction(node, kind) && CSharp5ContextPolicy.IsAsyncFunction(tree, node)) Error("An async function cannot return by reference.");
             return;
         }
         bool refLocal = IsRefLocal(kind);
@@ -133,7 +120,7 @@ internal static class CSharp7RefPolicy
         {
             if (iteratorOwners is not null && owner >= 0)
             {
-                if (refLocal && AsyncFunction(owner, ownerKind)) Error("Ref local declarations in async functions require C# 13.");
+                if (refLocal && CSharp5ContextPolicy.IsAsyncFunction(tree, owner)) Error("Ref local declarations in async functions require C# 13.");
                 else
                 {
                     if (!iteratorOwners.TryGetValue(owner, out bool iterator))
@@ -147,7 +134,7 @@ internal static class CSharp7RefPolicy
         }
         if (ownerKind is "LambdaExpression" or "AnonymousMethodExpression")
         {
-            if (refReturn && AsyncFunction(owner, ownerKind)) Error("An async function cannot return by reference.");
+            if (refReturn && CSharp5ContextPolicy.IsAsyncFunction(tree, owner)) Error("An async function cannot return by reference.");
             return; // A non-async anonymous function's return mode depends on its target delegate.
         }
         if (refReturn != RefFunction(owner, ownerKind))

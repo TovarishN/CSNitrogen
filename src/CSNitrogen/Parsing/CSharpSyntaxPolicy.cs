@@ -8,16 +8,19 @@ public static class CSharpSyntaxPolicy
     public static IReadOnlyList<ParseIssue> Check(SyntaxTree tree,Version? version=null)
     {
         ArgumentNullException.ThrowIfNull(tree);version??=new(1,0);var issues=new List<ParseIssue>();
+        var iteratorIssues = new List<ParseIssue>();
+        HashSet<int>? safeIteratorBodies = version.Major >= 13 ? new() : null;
+        if (version.Major >= 2) CheckIterators(tree, version, iteratorIssues, safeIteratorBodies);
         issues.AddRange(UnicodePolicy.Check(tree,version));
         issues.AddRange(CSharp3ExpressionPolicy.Check(tree,version));
         issues.AddRange(CSharp3DeclarationPolicy.Check(tree,version));
         issues.AddRange(CSharp4ContextPolicy.Check(tree,version));
-        issues.AddRange(CSharp5ContextPolicy.Check(tree,version));
+        issues.AddRange(CSharp5ContextPolicy.Check(tree,version,safeIteratorBodies));
         issues.AddRange(CSharp6ContextPolicy.Check(tree,version));
         issues.AddRange(CSharpAttributePolicy.Check(tree,version));
         issues.AddRange(CSharpCompilationUnitPolicy.Check(tree,version));
         issues.AddRange(CSharpDeclarationPolicy.Check(tree,version));
-        if(version.Major is 2 or 3 or 4 or 5 or 6)CheckIterators(tree,issues);
+        issues.AddRange(iteratorIssues);
         string Kind(int n)=>tree.Language!.GetKindName(tree.Kind(n));
         string Text(int n){var span=tree.Span(n);return tree.Text.Substring(span.Start,span.Length);}
         void Later(int n,int minimum,string feature)=>issues.Add(new("CSN2003",
@@ -223,27 +226,73 @@ public static class CSharpSyntaxPolicy
     // ECMA-334 fourth edition §15.14/§26.1 and Version4 §8.2/§8.14/§10.14:
     // Containment is determined
     // from generated syntax; return types, conversions and execution are deferred.
-    private static void CheckIterators(SyntaxTree tree,List<ParseIssue> issues)
+    private static void CheckIterators(SyntaxTree tree,Version version,List<ParseIssue> issues,HashSet<int>? safeBodies)
     {
         string Kind(int node)=>tree.Language!.GetKindName(tree.Kind(node));
         string Text(int node){var span=tree.Span(node);return tree.Text.Substring(span.Start,span.Length);}
         bool Boundary(int node)=>Kind(node) is "MethodDeclaration" or "OperatorDeclaration" or "ConversionDeclaration" or
-            "Accessor" or "EventAccessor" or "ConstructorDeclaration" or "DestructorDeclaration" or "AnonymousMethodExpression" or "LambdaExpression";
-        int Owner(int node)
-        {for(int p=tree.Parent(node);p>=0;p=tree.Parent(p))if(Boundary(p))return p;return -1;}
-        void Error(int node,string message)=>issues.Add(IteratorSyntaxIssue(message,tree.Span(node)));
+            "Accessor" or "EventAccessor" or "ConstructorDeclaration" or "DestructorDeclaration" or "AnonymousMethodExpression" or "LambdaExpression" or
+            "SynchronousLocalFunction" or "AsynchronousLocalFunction";
+        int Owner(int node,bool inheritAnonymousUnsafeContext=false)
+        {
+            for(int parent=tree.Parent(node);parent>=0;parent=tree.Parent(parent))
+                if(Boundary(parent) &&
+                    !(inheritAnonymousUnsafeContext && Kind(parent) is ("AnonymousMethodExpression" or "LambdaExpression")))
+                    return parent;
+            return SyntaxTree.NoNode;
+        }
+        void Error(int node,string message)=>issues.Add(new("CSN2022",message,tree.Span(node),IssueCategory.Syntax));
+
+        int IteratorBody(int owner) => Kind(owner) switch
+        {
+            "MethodDeclaration" => MethodDeclarationNode.Create(tree,owner).Body.Index,
+            "OperatorDeclaration" => OperatorDeclarationNode.Create(tree,owner).Body.Index,
+            "ConversionDeclaration" => ConversionDeclarationNode.Create(tree,owner).Body.Index,
+            "Accessor" => AccessorNode.Create(tree,owner).Body.Index,
+            "SynchronousLocalFunction" => SynchronousLocalFunctionLocalFunctionDeclaration.Create(tree,owner).Body.Index,
+            _ => AsynchronousLocalFunctionLocalFunctionDeclaration.Create(tree,owner).Body.Index,
+        };
+
+        int UnsafeModifier(int owner)
+        {
+            if (Kind(owner) is "SynchronousLocalFunction" or "AsynchronousLocalFunction")
+                return CSharp5ContextPolicy.UnsafeLocalModifier(tree,owner);
+            int member = CSharp5ContextPolicy.ContainingMember(tree,owner);
+            if (member >= 0)
+                foreach (var modifier in MemberDeclarationNode.Create(tree,member).Modifiers)
+                    if (Kind(modifier.Index) == "UnsafeModifier") return modifier.Index;
+            return SyntaxTree.NoNode;
+        }
+
         var iterators=new HashSet<int>();
         for(int node=0;node<tree.NodeCount;node++)
         {
             string kind=Kind(node);
             if(kind is not ("YieldReturnStatement" or "YieldBreakStatement"))continue;
             int owner=Owner(node);
-            if(owner<0 || Kind(owner) is not ("MethodDeclaration" or "OperatorDeclaration" or "ConversionDeclaration" or "Accessor"))
-            {Error(node,"A yield statement requires a method, operator or accessor body and cannot occur in an anonymous method.");continue;}
-            iterators.Add(owner);
+            if(owner<0 || Kind(owner) is not ("MethodDeclaration" or "OperatorDeclaration" or "ConversionDeclaration" or "Accessor" or
+                "SynchronousLocalFunction" or "AsynchronousLocalFunction"))
+            {
+                Error(node, version.Major < 7
+                    ? "A yield statement requires a method, operator or accessor body and cannot occur in an anonymous method."
+                    : "A yield statement requires a method, local function, operator or accessor body.");
+                continue;
+            }
+
+            if (iterators.Add(owner))
+            {
+                if (safeBodies is not null && IteratorBody(owner) is var body && body >= 0)
+                    safeBodies.Add(body);
+                if (version.Major is >= 7 and < 13 && UnsafeModifier(owner) is var modifier && modifier >= 0)
+                    issues.Add(UnavailableFeature("The unsafe modifier on an iterator declaration requires C# 13.",tree.Span(modifier)));
+            }
+
+            bool unsafeYieldReturn = false;
             for(int parent=tree.Parent(node);parent>=0&&parent!=owner;parent=tree.Parent(parent))
             {
                 if(Kind(parent)=="FinallyClause")Error(node,"A yield statement cannot occur in a finally clause.");
+                if(version.Major>=13 && kind=="YieldReturnStatement" && Kind(parent)=="UnsafeBlock")
+                    unsafeYieldReturn = true;
                 if(kind=="YieldReturnStatement" && Kind(parent)=="TryStatement")
                 {
                     var statement=SyntaxView.Cast<TryStatementNode>(tree,parent);
@@ -258,29 +307,35 @@ public static class CSharpSyntaxPolicy
                     if(hasCatch)Error(node,"A yield return statement cannot occur in a try statement containing catches.");
                 }
             }
+            if (unsafeYieldReturn) Error(node,"A yield return statement cannot occur in an unsafe block.");
         }
+        if (iterators.Count == 0) return;
         for(int node=0;node<tree.NodeCount;node++)
         {
-            if(!iterators.Contains(Owner(node)))continue;
             string kind=Kind(node);
+            if(kind is not ("FixedParameter" or "JumpStatement" or "RefReturnStatement" or "UnsafeBlock"))continue;
+            // Before C# 13 anonymous functions inherit their enclosing iterator's unsafe restriction.
+            bool inheritAnonymousUnsafeContext=kind=="UnsafeBlock" && version.Major is >=7 and <13;
+            int owner=Owner(node,inheritAnonymousUnsafeContext);
+            if(!iterators.Contains(owner))continue;
             if(kind=="FixedParameter")
             {
                 var parameter=SyntaxView.Cast<FixedParameterNode>(tree,node);
-                if(parameter.Mode.HasValue)Error(node,"An iterator member cannot declare ref or out parameters.");
+                if(parameter.Mode.HasValue && (version.Major<7 ||
+                    (!CSharp7RefPolicy.IsInputParameter(tree,node) && !CSharp5ContextPolicy.IsAsyncFunction(tree,owner))))
+                    Error(node,"An iterator member cannot declare ref or out parameters.");
             }
             if(kind=="JumpStatement")
             {
                 int first=node;while(first!=SyntaxTree.NoNode && tree.ChildCount(first)>0)first=tree.Child(first,0);
                 if(first!=SyntaxTree.NoNode && Text(first)=="return")Error(node,"An iterator block cannot contain an ordinary return statement.");
             }
-            if(kind=="UnsafeBlock")Error(node,"An iterator block cannot contain an unsafe context.");
+            if(kind=="RefReturnStatement")Error(node,"An iterator block cannot contain an ordinary return statement.");
+            if(kind=="UnsafeBlock" && version.Major<13)Error(node,"An iterator block cannot contain an unsafe context.");
         }
     }
     internal static ParseIssue UnavailableFeature(string message, TextSpan span) =>
         new("CSN2003", message, span, IssueCategory.UnavailableFeature);
-
-    internal static ParseIssue IteratorSyntaxIssue(string message, TextSpan span) =>
-        new("CSN2022", message, span, IssueCategory.Syntax);
 
     internal static bool IsAssignmentKind(string kind) =>
         kind is "AssignmentExpression" or "RefAssignmentExpression" or "NullCoalescingAssignmentExpression";

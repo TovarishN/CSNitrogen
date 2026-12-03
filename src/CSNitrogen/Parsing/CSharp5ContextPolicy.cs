@@ -5,7 +5,51 @@ namespace CSNitrogen.Parsing;
 /// <summary>Source-local async/await restrictions; no task typing, binding or execution.</summary>
 internal static class CSharp5ContextPolicy
 {
- internal static IReadOnlyList<ParseIssue> Check(SyntaxTree tree,Version version)
+ internal static int ContainingMember(SyntaxTree tree,int node)
+ {
+  for(int parent=tree.Parent(node);parent>=0;parent=tree.Parent(parent))
+   if(MemberDeclarationNode.Is(tree,parent))return parent;
+  return SyntaxTree.NoNode;
+ }
+
+ internal static bool IsAsyncFunction(SyntaxTree tree,int owner)
+ {
+  if(owner<0)return false;
+  if(AsynchronousLocalFunctionLocalFunctionDeclaration.Is(tree,owner))return true;
+  if(LambdaExpressionExpression.Is(tree,owner))return LambdaExpressionExpression.Create(tree,owner).Async.HasValue;
+  if(AnonymousMethodExpressionExpression.Is(tree,owner))return AnonymousMethodExpressionExpression.Create(tree,owner).Async.HasValue;
+  if(!MethodDeclarationNode.Is(tree,owner))return false;
+  int member=ContainingMember(tree,owner);
+  if(member<0)return false;
+  foreach(var modifier in MemberDeclarationNode.Create(tree,member).Modifiers)
+   if(AsyncModifierModifier.Is(tree,modifier.Index))return true;
+  return false;
+ }
+
+ internal static int UnsafeLocalModifier(SyntaxTree tree,int owner)
+ {
+  int UnsafePart(Optional<LocalFunctionModifierNode> modifier)
+  {
+   if(!modifier.HasValue)return SyntaxTree.NoNode;
+   int node=modifier.Value.Index;
+   if(StaticThenUnsafeLocalFunctionModifierLocalFunctionModifier.Is(tree,node))
+    return StaticThenUnsafeLocalFunctionModifierLocalFunctionModifier.Create(tree,node).Unsafe.Index;
+   if(UnsafeThenStaticLocalFunctionModifierLocalFunctionModifier.Is(tree,node))
+    return UnsafeThenStaticLocalFunctionModifierLocalFunctionModifier.Create(tree,node).Unsafe.Index;
+   return UnsafeLocalFunctionModifierLocalFunctionModifier.Is(tree,node)?node:SyntaxTree.NoNode;
+  }
+
+  if(SynchronousLocalFunctionLocalFunctionDeclaration.Is(tree,owner))
+   return UnsafePart(SynchronousLocalFunctionLocalFunctionDeclaration.Create(tree,owner).Modifier);
+  if(!AsynchronousLocalFunctionLocalFunctionDeclaration.Is(tree,owner))return SyntaxTree.NoNode;
+  int modifiers=AsynchronousLocalFunctionLocalFunctionDeclaration.Create(tree,owner).Modifiers.Index;
+  if(modifiers<0||tree.ChildCount(modifiers)<3)return SyntaxTree.NoNode;
+  var local=AsyncLocalFunctionModifiersNode.Create(tree,modifiers);
+  int leading=UnsafePart(local.Leading);
+  return leading>=0?leading:UnsafePart(local.Trailing);
+ }
+
+ internal static IReadOnlyList<ParseIssue> Check(SyntaxTree tree,Version version,IReadOnlySet<int>? safeIteratorBodies=null)
  {
   if(version.Major<5)return Array.Empty<ParseIssue>();
   var issues=new List<ParseIssue>();
@@ -21,18 +65,10 @@ internal static class CSharp5ContextPolicy
     if(IsFunction(Kind(p)))return p;
    return -1;
   }
-  int Member(int n)
-  {for(int p=tree.Parent(n);p>=0;p=tree.Parent(p))if(Kind(p)=="MemberDeclaration")return p;return -1;}
+  int Member(int n)=>ContainingMember(tree,n);
   bool Has(SyntaxList<ModifierNode> modifiers,string kind)
   {foreach(var modifier in modifiers)if(Kind(modifier.Index)==kind)return true;return false;}
-  bool Async(int owner)=>owner>=0&&Kind(owner) switch
-  {
-   "MethodDeclaration"=>Member(owner) is var member&&member>=0&&Has(SyntaxView.Cast<MemberDeclarationNode>(tree,member).Modifiers,"AsyncModifier"),
-   "LambdaExpression"=>SyntaxView.Cast<LambdaExpressionExpression>(tree,owner).Async.HasValue,
-   "AnonymousMethodExpression"=>SyntaxView.Cast<AnonymousMethodExpressionExpression>(tree,owner).Async.HasValue,
-   "AsynchronousLocalFunction"=>true,
-   _=>false,
-  };
+  bool Async(int owner)=>IsAsyncFunction(tree,owner);
   int Body(int owner)=>Kind(owner) switch
   {
    "MethodDeclaration"=>SyntaxView.Cast<MethodDeclarationNode>(tree,owner).Body.Index,
@@ -60,19 +96,11 @@ internal static class CSharp5ContextPolicy
    }
    return false;
   }
-  bool IsUnsafeLocalModifier(Optional<LocalFunctionModifierNode> modifier)=>
-   modifier.HasValue && Kind(modifier.Value.Index) is ("UnsafeLocalFunctionModifier" or
-    "StaticThenUnsafeLocalFunctionModifier" or "UnsafeThenStaticLocalFunctionModifier");
-  bool HasUnsafeLocalModifier(int modifiers)
-  {
-   if(modifiers<0||tree.ChildCount(modifiers)<3)return false;
-   var local=AsyncLocalFunctionModifiersNode.Create(tree,modifiers);
-   return IsUnsafeLocalModifier(local.Leading)||IsUnsafeLocalModifier(local.Trailing);
-  }
   bool Unsafe(int n)
   {
    for(int p=tree.Parent(n);p>=0;p=tree.Parent(p))
    {
+    if(safeIteratorBodies?.Contains(p)==true)return false;
     bool marked=Kind(p) switch
     {
      "UnsafeBlock"=>true,
@@ -81,8 +109,7 @@ internal static class CSharp5ContextPolicy
      "StructDeclaration"=>Has(SyntaxView.Cast<StructDeclarationNode>(tree,p).Modifiers,"UnsafeModifier"),
      "InterfaceDeclaration"=>Has(SyntaxView.Cast<InterfaceDeclarationNode>(tree,p).Modifiers,"UnsafeModifier"),
      "DelegateDeclaration"=>Has(SyntaxView.Cast<DelegateDeclarationNode>(tree,p).Modifiers,"UnsafeModifier"),
-     "SynchronousLocalFunction"=>IsUnsafeLocalModifier(SynchronousLocalFunctionLocalFunctionDeclaration.Create(tree,p).Modifier),
-     "AsynchronousLocalFunction"=>HasUnsafeLocalModifier(AsynchronousLocalFunctionLocalFunctionDeclaration.Create(tree,p).Modifiers.Index),
+     "SynchronousLocalFunction" or "AsynchronousLocalFunction"=>UnsafeLocalModifier(tree,p)>=0,
      _=>false,
     };
     if(marked)return true;
@@ -129,17 +156,10 @@ internal static class CSharp5ContextPolicy
      }
     if(reason is not null)Error("CSN2050",keyword,reason);
    }
-   else if(kind is "YieldReturnStatement" or "YieldBreakStatement")
+   else if(version.Major<8 && kind is ("YieldReturnStatement" or "YieldBreakStatement"))
    {
     owner=Function(n);
-    if(owner<0)continue;
-    if(Kind(owner) is "LambdaExpression" or "AnonymousMethodExpression")
-    {
-     // C# 5 and 6 already check anonymous iterator ownership in CheckIterators.
-     if(version.Major>=7)
-      issues.Add(CSharpSyntaxPolicy.IteratorSyntaxIssue("A yield statement cannot occur in an anonymous function.",tree.Span(n)));
-    }
-    else if(version.Major<8 && Async(owner))
+    if(owner>=0 && Kind(owner) is ("MethodDeclaration" or "AsynchronousLocalFunction") && Async(owner))
      issues.Add(CSharpSyntaxPolicy.UnavailableFeature("Async iterators require C# 8.",tree.Span(n)));
    }
    else if(kind=="Identifier"&&RawAwait(n))

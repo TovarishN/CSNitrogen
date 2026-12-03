@@ -2018,8 +2018,12 @@
       "conflicts": [],
       "grammars": [],
       "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/ModernIteratorContextTests.cs",
+        "tests/CSNitrogen.Oracle.Tests/ModernIteratorContextObservationTests.cs"
+      ],
+      "status": "unimplemented",
+      "scopeNote": "The iterator body starts a safe context. Explicit unsafe regions and yield placement are checked. The broader ref and unsafe capability remains incomplete."
     },
     {
       "id": "csharp-14.0.extension-methods-and-properties",
@@ -3994,7 +3998,9 @@
       ],
       "fixtures": [
         "tests/CSNitrogen.Tests/Syntax/CSharp8AsyncStreamTests.cs",
-        "tests/CSNitrogen.Oracle.Tests/CSharp8AsyncStreamObservationTests.cs"
+        "tests/CSNitrogen.Oracle.Tests/CSharp8AsyncStreamObservationTests.cs",
+        "tests/CSNitrogen.Tests/Syntax/ModernIteratorContextTests.cs",
+        "tests/CSNitrogen.Oracle.Tests/ModernIteratorContextObservationTests.cs"
       ],
       "status": "implemented",
       "coverage": {
