@@ -66,6 +66,7 @@ language CSharp14
   grammar ../../Grammars/IndexFromEnd.ngr;
   grammar ../../Grammars/RangeExpressions.ngr;
   grammar ../../Grammars/ReadonlyAccessorModifiers.ngr;
+  grammar ../../Grammars/DefaultInterfaceMembers.ngr;
   grammar ../../Grammars/AlternateVerbatimInterpolation.ngr;
   grammar ../../Grammars/StaticLocalFunctions.ngr;
   grammar ../../Grammars/StaticUnsafeLocalFunctions.ngr;
