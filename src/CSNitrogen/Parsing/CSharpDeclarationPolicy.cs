@@ -39,7 +39,7 @@ internal static class CSharpDeclarationPolicy
             var pending=new Stack<int>();pending.Push(root);
             while(pending.TryPop(out int node))
             {
-                if(Kind(node) is "FixedParameter" or "ParameterArray")return true;
+                if(Kind(node) is "FixedParameter" or "ParameterArray" or "AnnotatedParameterArray")return true;
                 for(int child=0;child<tree.ChildCount(node);child++){int c=tree.Child(node,child);if(c!=SyntaxTree.NoNode)pending.Push(c);}
             }
             return false;
@@ -193,7 +193,7 @@ internal static class CSharpDeclarationPolicy
                         Error(node,"The partial modifier must occur once after the ordinary type modifiers.");
                 }
             }
-            if (version.Major < 9 && kind is ("FixedParameter" or "ParameterArray" or "TypeParameter") &&
+            if (version.Major < 9 && kind is ("FixedParameter" or "ParameterArray" or "AnnotatedParameterArray" or "TypeParameter") &&
                 tree.ChildCount(node) > 0 &&
                 Ancestor(node, "LocalFunctionHeader", "MethodDeclaration", "LambdaExpression", "AnonymousMethodExpression") is var header &&
                 header >= 0 && Kind(header) == "LocalFunctionHeader")
@@ -202,6 +202,7 @@ internal static class CSharpDeclarationPolicy
                 {
                     "FixedParameter" => FixedParameterNode.Create(tree, node).Attributes,
                     "ParameterArray" => ParameterArrayNode.Create(tree, node).Attributes,
+                    "AnnotatedParameterArray" => AnnotatedParameterArrayAdditionalParameterArray.Create(tree, node).Attributes,
                     _ => TypeParameterNode.Create(tree, node).Attributes,
                 };
                 if (attributes.Count > 0) Error(attributes[0].Index, "Attributes on local function parameters require C# 9.");
@@ -312,10 +313,26 @@ internal static class CSharpDeclarationPolicy
                     var pending=new Stack<int>();pending.Push(items[i].Index);
                     while(pending.TryPop(out int part))
                     {
-                        if(Kind(part)=="TypeSyntax")
+                        string constraintKind = Kind(part);
+                        if (constraintKind is ("NullableClassConstraint" or "NotNullConstraint" or "UnmanagedConstraintCandidate"))
+                        {
+                            if (version.Major >= 8 && i != 0)
+                                Error(items[i].Index, "A primary constraint must be first.");
+                            break;
+                        }
+                        if (CSharp8NullablePolicy.IsAnnotatedArray(tree, part))
+                        {
+                            Error(part, "A named constraint cannot use an array type.");
+                            break;
+                        }
+                        if(constraintKind=="TypeSyntax")
                         {
                             var type=SyntaxView.Cast<TypeSyntaxTypeReference>(tree,part);
-                            if(type.Ranks.Count>0 || Kind(type.Element.Index) is "NullableTypeName" or "PointerTypeName" or "VoidPointerTypeName" ||
+                            if (type.Element.Index < 0) break;
+                            string element = Kind(type.Element.Index);
+                            if(type.Ranks.Count>0 || element is "PointerTypeName" or "VoidPointerTypeName" ||
+                                element == "NullableTypeName" && (version.Major < 8 ||
+                                    !CSharp8NullablePolicy.AllowsNullableNamedConstraint(tree, type.Element.Index)) ||
                                 Kind(type.Element.Index)=="BuiltinTypeName" && Text(type.Element.Index) is not ("object" or "string"))
                                 Error(part,"A named constraint requires a class/interface/type-parameter name, not a value, nullable, pointer or array type.");
                             break;

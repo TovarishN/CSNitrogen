@@ -12,11 +12,13 @@ syntax module CSharp.PatternMatching
  // A type-looking prefix becomes an expression when a shift-level operator or primary suffix follows it.
  syntax ConstantContinuation = CSharp.Expressions.LeftShiftOp / CSharp.Expressions.RightShiftOp /
    CSharp.Expressions.PlusOp / CSharp.Expressions.MinusOp / CSharp.Expressions.MultiplyOp /
-   CSharp.Expressions.DivideOp / CSharp.Expressions.RemainderOp / "(" / "[" / "." / "++" / "--";
+   CSharp.Expressions.DivideOp / CSharp.Expressions.RemainderOp / "(" / "[" / "." / "++" / "--" /
+   CSharp.Expressions.AdditionalPatternConstantContinuation;
  // A pointer type can otherwise consume the multiplication token after a named constant.
  syntax NamedMultiplicationPattern = CSharp.NamesTypes.TypeNamePrefix? CSharp.NamesTypes.QualifiedName
    CSharp.NamesTypes.TypeNameSuffix? CSharp.Expressions.MultiplyOp &CSharp.Expressions.Expression;
- syntax IsBindingPattern = !CSharp.Expressions.ConditionalTypeOperand !NamedMultiplicationPattern BindingPattern;
+ syntax IsBindingPattern = !CSharp.Expressions.ConditionalTypeOperand !CSharp.Expressions.AdditionalArrayConditionalPrefix
+   !NamedMultiplicationPattern BindingPattern;
  extend syntax CSharp.Expressions.IsPatternStart
  {
   | BoundPatternStart = Value:IsBindingPattern

@@ -25,7 +25,13 @@ internal sealed class DirectiveEffects(Version version,List<ParseIssue> issues)
                 if(d.Active)issues.Add(new(d.Kind=="error"?"CSN1202":"CSN1203",d.Argument.Trim(),d.Span,IssueCategory.Preprocessing,
                     d.Kind=="error"?DiagnosticSeverity.Error:DiagnosticSeverity.Warning));break;
             case "line":if(d.Active||version.Major<=6)ApplyLine(d,argument);break;
-            case "nullable":if(d.Active||version.Major<=6)Later(d,8);break;
+            case "nullable":
+                if (version.Major < 8)
+                {
+                    if (d.Active || version.Major <= 6) Later(d, 8);
+                }
+                else if (d.Active) CheckNullable(d, argument);
+                break;
             case "pragma":
                 if(version<new Version(2,0)){if(d.Active||version.Major<=6)Later(d,2);}
                 else if(d.Active)issues.Add(new("CSN1203","Pragma payload preserved as implementation-defined compiler information; compiler effects are not applied.",d.Span,IssueCategory.Preprocessing,DiagnosticSeverity.Warning));
@@ -39,6 +45,16 @@ internal sealed class DirectiveEffects(Version version,List<ParseIssue> issues)
         if(version<new Version(minimum,0))Error("CSN1205",$"Directive requires C# {minimum}.",d,IssueCategory.UnavailableFeature);
         else Error("CSN1206","This later-version directive is not implemented.",d,IssueCategory.UnsupportedCoverage);
     }
+    private void CheckNullable(DirectiveRecord directive, string argument)
+    {
+        int end = 0;
+        while (end < argument.Length && !UnicodePolicy.IsWhiteSpace(argument[end], version)) end++;
+        string action = argument[..end];
+        string target = UnicodePolicy.Trim(argument[end..], version);
+        if (action is not ("enable" or "disable" or "restore") || target is not ("" or "annotations" or "warnings"))
+            Error("CSN1209", "Expected enable, disable or restore, optionally followed by annotations or warnings.", directive);
+    }
+
     private void ApplyLine(DirectiveRecord d,string argument)
     {
         bool fourth=version==new Version(2,0);

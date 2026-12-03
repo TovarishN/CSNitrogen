@@ -166,7 +166,9 @@
         "alternative:Expression.TypeOfExpression",
         "alternative:Expression.UnaryExpression",
         "alternative:Expression.UncheckedExpression",
+        "rule:AdditionalArrayConditionalPrefix",
         "rule:AdditionalCastFollower",
+        "rule:AdditionalPatternConstantContinuation",
         "rule:AfterNamedCast",
         "rule:Argument",
         "rule:ArgumentName",
@@ -282,6 +284,7 @@
       "grammar": "Grammars/Attributes.ngr",
       "module": "CSharp.Attributes",
       "productions": [
+        "rule:AdditionalParameterArray",
         "rule:Attribute",
         "rule:AttributeArgument",
         "rule:AttributeFragment",
@@ -566,7 +569,8 @@
         "CSN2073",
         "CSN2074",
         "CSN2075",
-        "CSN2076"
+        "CSN2076",
+        "CSN2077"
       ],
       "status": "verified",
       "reference": "https://ecma-international.org/wp-content/uploads/ECMA-334_1st_edition_december_2001.pdf",
@@ -655,7 +659,8 @@
         "CSN1205",
         "CSN1206",
         "CSN1207",
-        "CSN1208"
+        "CSN1208",
+        "CSN1209"
       ],
       "status": "verified",
       "reference": "https://ecma-international.org/wp-content/uploads/ECMA-334_1st_edition_december_2001.pdf",

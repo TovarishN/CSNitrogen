@@ -24,8 +24,33 @@ public class DirectiveEffectsTests
     [Theory][InlineData("#nullable enable")][InlineData("#pragma warning disable 0168")][InlineData("#:property value")]
     public void Later_directives_are_unavailable_under_CSharp1(string source)
     { Assert.Contains(Process(source).Issues,i=>i.Category==CSNitrogen.Parsing.IssueCategory.UnavailableFeature); }
-    [Fact] public void Unimplemented_later_directives_are_not_silently_admitted()
-    { Assert.Contains(Process("#nullable enable",new(8,0)).Issues,i=>i.Category==CSNitrogen.Parsing.IssueCategory.UnsupportedCoverage); }
+    [Theory]
+    [InlineData("#nullable enable")]
+    [InlineData("#nullable disable warnings")]
+    [InlineData("#nullable restore annotations // comment")]
+    [InlineData("#nullable\tenable\twarnings")]
+    public void CSharp8_preserves_nullable_directives(string source)
+    {
+        var result = Process(source, new(8, 0));
+        Assert.False(result.HasErrors);
+        var directive = Assert.Single(result.Directives);
+        Assert.Equal("nullable", directive.Kind);
+        Assert.True(directive.Active);
+        Assert.Equal(source.Length, result.MaskedText.Length);
+        Assert.Contains(Process(source, new(7, 3)).Issues, issue => issue.Code == "CSN1205");
+    }
+
+    [Theory]
+    [InlineData("#nullable")]
+    [InlineData("#nullable warning")]
+    [InlineData("#nullable enable warnings annotations")]
+    [InlineData("#nullable disable /* comment */")]
+    [InlineData("#nullable enable all")]
+    public void Active_malformed_nullable_directives_are_rejected(string source)
+    {
+        Assert.Contains(Process(source, new(8, 0)).Issues, issue => issue.Code == "CSN1209");
+        Assert.False(Process("#if false\n" + source + "\n#endif", new(8, 0)).HasErrors);
+    }
     [Theory][InlineData("#warning123")][InlineData("#line100")]
     public void Directive_keywords_require_a_token_boundary(string source)
     { Assert.True(Process(source).HasErrors); }

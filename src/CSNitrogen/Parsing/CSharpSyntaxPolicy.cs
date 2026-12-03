@@ -51,6 +51,30 @@ public static class CSharpSyntaxPolicy
                 previous=n;
             }
             if (kind == "ThrowExpression") CSharp7ThrowExpressionPolicy.Check(tree, n, issues);
+            if (kind == "NullForgivingExpression" && tree.ChildCount(n) >= 2)
+            {
+                var suppression = NullForgivingExpressionExpression.Create(tree, n);
+                int target = CSharp8NullablePolicy.WithoutParentheses(tree, suppression.Value.Index);
+                if (suppression.Operator.Index >= 0 && NullForgivingExpressionExpression.Is(tree, target))
+                    issues.Add(new("CSN2077", "The null-forgiving operator cannot be applied twice to the same expression.",
+                        tree.Span(suppression.Operator.Index), IssueCategory.Syntax));
+            }
+            if (kind is ("AnnotatedSizedArrayExpression" or "AnnotatedInitializedArrayExpression") && tree.ChildCount(n) >= 3)
+            {
+                bool sized = kind == "AnnotatedSizedArrayExpression";
+                var arrayType = sized
+                    ? AnnotatedSizedArrayExpressionExpression.Create(tree, n).Element
+                    : AnnotatedInitializedArrayExpressionExpression.Create(tree, n).Type;
+                if (arrayType.Index >= 0 && sized != CSharp8NullablePolicy.LastRankIsAnnotated(tree, arrayType))
+                    issues.Add(new("CSN2077", "An allocated array rank cannot be annotated and must precede any further unannotated ranks.",
+                        arrayType.Span, IssueCategory.Syntax));
+                int parent = tree.Parent(n);
+                if (sized && parent >= 0 && NullConditionalElementAccessExpression.Is(tree, parent) &&
+                    NullConditionalElementAccessExpression.Create(tree, parent).Target.Index == n &&
+                    !AnnotatedSizedArrayExpressionExpression.Create(tree, n).Initializer.HasValue)
+                    issues.Add(new("CSN2005", "Parenthesize a sized array creation before conditional element access.",
+                        tree.Span(parent), IssueCategory.Syntax));
+            }
             if (kind == "IndexFromEndExpression")
                 CheckRangeOrIndexOperand(IndexFromEndExpressionExpression.Create(tree, n).Value.Index,
                     "A from-end index requires a unary operand.");
@@ -122,6 +146,9 @@ public static class CSharpSyntaxPolicy
                 if(target.Index<0)continue;
                 bool simpleAssignment=valueAssignment&&assignment.Operator.Index>=0&&tree.GetText(assignment.Operator.Index).SequenceEqual("=");
                 string targetKind = Kind(target.Index);
+                if (NullForgivingExpressionExpression.Is(tree, CSharp8NullablePolicy.WithoutParentheses(tree, target.Index)))
+                    issues.Add(new("CSN2077", "The null-forgiving operator cannot be applied to an assignment target.",
+                        target.Span, IssueCategory.Syntax));
                 bool unary = (targetKind != "TupleExpression" || simpleAssignment) &&
                     IsUnaryOperand(target.Index, targetKind);
                 if(!unary)issues.Add(new("CSN2013","An assignment target must be a unary expression; writability is a separate semantic check.",tree.Span(target.Index),IssueCategory.Syntax));
@@ -135,9 +162,29 @@ public static class CSharpSyntaxPolicy
                 int type = kind == "ObjectCreationExpression"
                     ? ObjectCreationExpressionExpression.Create(tree, n).Type.Index
                     : InitializedObjectExpressionExpression.Create(tree, n).Type.Index;
+                if (CSharp8NullablePolicy.IsAnnotatedReference(tree, type))
+                    issues.Add(new("CSN2077", "An object creation expression cannot construct a nullable reference type.",
+                        tree.Span(type), IssueCategory.Syntax));
                 if (type >= 0 && Kind(type) == "TupleTypeName")
                     issues.Add(new("CSN2073", "An object creation expression cannot construct a tuple type directly.",
                         tree.Span(type), IssueCategory.Syntax));
+            }
+            if (kind == "TypeOfExpression" && tree.ChildCount(n) >= 3)
+            {
+                int type = TypeOfExpressionExpression.Create(tree, n).Type.Index;
+                if (CSharp8NullablePolicy.IsAnnotatedReference(tree, type))
+                    issues.Add(new("CSN2077", "A typeof expression cannot use an annotated reference type directly.",
+                        tree.Span(type), IssueCategory.Syntax));
+            }
+            if (kind is ("IsExpression" or "AsExpression") && tree.ChildCount(n) >= 3)
+            {
+                var type = kind == "IsExpression"
+                    ? IsExpressionExpression.Create(tree, n).Type
+                    : AsExpressionExpression.Create(tree, n).Type;
+                int operand = type.Index >= 0 && tree.ChildCount(type.Index) > 0 ? type.Value.Index : SyntaxTree.NoNode;
+                if (CSharp8NullablePolicy.IsAnnotatedReference(tree, operand))
+                    issues.Add(new("CSN2077", "An is or as expression cannot use an annotated reference type directly.",
+                        tree.Span(operand), IssueCategory.Syntax));
             }
             if (version.Major >= 7 && kind == "IsExpression")
             {
@@ -147,6 +194,7 @@ public static class CSharpSyntaxPolicy
                 {
                     bool tupleArray = SyntaxView.TryCast<TypeSyntaxTypeReference>(tree, operand, out var type) &&
                         type.Ranks.Count > 0 && type.Element.Index >= 0 && Kind(type.Element.Index) == "TupleTypeName";
+                    tupleArray |= CSharp8NullablePolicy.IsAnnotatedArray(tree, operand);
                     if (!tupleArray)
                         issues.Add(new("CSN2073", "An is expression cannot use a tuple type directly.",
                             tree.Span(operand), IssueCategory.Syntax));
@@ -155,7 +203,10 @@ public static class CSharpSyntaxPolicy
             if (version.Major >= 7 && kind == "Bases")
             {
                 foreach (var type in BasesNode.Create(tree, n).Types)
-                    if (type.Index >= 0 && tree.GetText(type.Index).StartsWith("(", StringComparison.Ordinal))
+                    if (CSharp8NullablePolicy.IsAnnotatedReference(tree, type.Index))
+                        issues.Add(new("CSN2077", "A base list cannot name an annotated reference type directly.",
+                            type.Span, IssueCategory.Syntax));
+                    else if (type.Index >= 0 && tree.GetText(type.Index).StartsWith("(", StringComparison.Ordinal))
                         issues.Add(new("CSN2073", "A base list cannot name a tuple type directly.",
                             type.Span, IssueCategory.Syntax));
             }
@@ -176,7 +227,7 @@ public static class CSharpSyntaxPolicy
                     issues.Add(new("CSN2016","A type-operator result requires parentheses before an operator at this tighter precedence.",tree.Span(n),IssueCategory.Syntax));
             }
             if(tree.ChildCount(n)>0 && kind is "MemberExpression" or "InvocationExpression" or "ElementExpression" or "NamedElementExpression" or "MixedNamedElementExpression" or "InElementExpression" or
-                "PostfixIncrementExpression" or "PostfixDecrementExpression" or "PointerMemberExpression" or "GenericPointerMemberExpression" or "GenericMemberExpression")
+                "PostfixIncrementExpression" or "PostfixDecrementExpression" or "PointerMemberExpression" or "GenericPointerMemberExpression" or "GenericMemberExpression" or "NullForgivingExpression")
             {
                 // A Pratt type operand (is/as) is not an expression recursion and can
                 // leave a following suffix for the outer loop. Such a suffix still
@@ -192,12 +243,15 @@ public static class CSharpSyntaxPolicy
                     "PostfixIncrementExpression" => SyntaxView.Cast<PostfixIncrementExpressionExpression>(tree,n).Value,
                     "PostfixDecrementExpression" => SyntaxView.Cast<PostfixDecrementExpressionExpression>(tree,n).Value,
                     "GenericMemberExpression" => SyntaxView.Cast<GenericMemberExpressionExpression>(tree,n).Target,
+                    "NullForgivingExpression" => NullForgivingExpressionExpression.Create(tree,n).Value,
                     "GenericPointerMemberExpression" => SyntaxView.Cast<GenericPointerMemberExpressionExpression>(tree,n).Target,
                     _ => SyntaxView.Cast<PointerMemberExpressionExpression>(tree,n).Target
                 };
                 if(!IsPrimaryKind(Kind(target.Index), version)&&!CSharp6ContextPolicy.SanctionedAmbiguity(tree,target.Index))issues.Add(new("CSN2015","A primary suffix requires a primary expression target; parenthesize a type-operator result.",tree.Span(n),IssueCategory.Syntax));
                 if (kind is ("ElementExpression" or "NamedElementExpression" or "MixedNamedElementExpression" or "InElementExpression") &&
-                    Kind(target.Index) is ("SizedArrayExpression" or "InitializedArrayExpression" or "ImplicitArrayExpression"))
+                    (Kind(target.Index) is ("SizedArrayExpression" or "InitializedArrayExpression" or "ImplicitArrayExpression") ||
+                        AnnotatedSizedArrayExpressionExpression.Is(tree, target.Index) &&
+                        !AnnotatedSizedArrayExpressionExpression.Create(tree, target.Index).Initializer.HasValue))
                     issues.Add(new("CSN2005","Direct array creation requires parentheses before element access.",tree.Span(n),IssueCategory.Syntax));
             }
             if(kind=="SwitchStatement" && tree.ChildCount(n)>5)
@@ -388,6 +442,7 @@ public static class CSharpSyntaxPolicy
         "InvocationExpression" or "ElementExpression" or "NamedElementExpression" or "MixedNamedElementExpression" or "InElementExpression" or "PostfixIncrementExpression" or "PostfixDecrementExpression" or
         "NullConditionalAccess" or "NullConditionalElementAccess" or "NameofExpression" or "NameofInvocation" or "InterpolatedRegularText" or "InterpolatedRegularString" or "InterpolatedVerbatimText" or "InterpolatedVerbatimString" or
         "AlternateInterpolatedVerbatimText" or "AlternateInterpolatedVerbatimString" or
+        "AnnotatedSizedArrayExpression" or "AnnotatedInitializedArrayExpression" or "NullForgivingExpression" or
         "PointerMemberExpression" or "SizeOfExtendedExpression";
     private static bool IsIdentifierPartAt(string text,int index,Version version)
     {

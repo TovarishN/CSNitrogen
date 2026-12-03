@@ -186,7 +186,8 @@ internal static class CSharp8InterfacePolicy
         pending.Push(items);
         while (pending.TryPop(out int node))
         {
-            if (ParameterArrayNode.Is(tree, node)) return false;
+            if (ParameterArrayNode.Is(tree, node) ||
+                AnnotatedParameterArrayAdditionalParameterArray.Is(tree, node)) return false;
             if (FixedParameterNode.Is(tree, node))
             {
                 count++;
