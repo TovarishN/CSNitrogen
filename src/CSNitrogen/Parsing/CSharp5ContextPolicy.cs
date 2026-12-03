@@ -105,9 +105,15 @@ internal static class CSharp5ContextPolicy
   for(int n=0;n<tree.NodeCount;n++)
   {
    string kind=Kind(n);int owner;
-   if(kind=="AwaitExpression")
+   if(kind is "AwaitExpression" or "AwaitUsingDeclaration" or "AwaitUsingStatement")
    {
-    var awaited=SyntaxView.Cast<AwaitExpressionExpression>(tree,n);owner=Function(n);string? reason=null;
+    int keyword=kind switch
+    {
+     "AwaitUsingDeclaration"=>AwaitUsingDeclarationStatement.Create(tree,n).Await.Index,
+     "AwaitUsingStatement"=>AwaitUsingStatementEmbeddedStatement.Create(tree,n).Await.Index,
+     _=>AwaitExpressionExpression.Create(tree,n).Keyword.Index,
+    };
+    owner=Function(n);string? reason=null;
     if(!Async(owner)||!Within(n,Body(owner)))reason="An await expression requires the body of an async function, including within nested anonymous functions.";
     else if(Unsafe(n))reason="An await expression is not permitted in an unsafe context in this supported source profile.";
     else
@@ -118,7 +124,7 @@ internal static class CSharp5ContextPolicy
       else if(ForbiddenQueryPosition(n,p))reason="This query position is translated into a non-async anonymous function and cannot contain await.";
       if(reason is not null)break;
      }
-    if(reason is not null)Error("CSN2050",awaited.Keyword.Index,reason);
+    if(reason is not null)Error("CSN2050",keyword,reason);
    }
    else if(kind=="Identifier"&&RawAwait(n))
    {

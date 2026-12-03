@@ -4014,10 +4014,30 @@
       "inventoryLine": 108,
       "requires": [],
       "conflicts": [],
-      "grammars": [],
-      "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "grammars": [
+        "Grammars/UsingDeclarations.ngr",
+        "Grammars/AwaitUsing.ngr"
+      ],
+      "policies": [
+        "generated-syntax-context-checks",
+        "csharp5.source-context-checks"
+      ],
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/CSharp8UsingDeclarationTests.cs",
+        "tests/CSNitrogen.Oracle.Tests/CSharp8UsingObservationTests.cs"
+      ],
+      "status": "implemented",
+      "coverage": {
+        "capabilities": [
+          "csharp8.using-declarations",
+          "csharp8.await-using"
+        ],
+        "policies": [
+          "generated-syntax-context-checks",
+          "csharp5.source-context-checks"
+        ]
+      },
+      "scopeNote": "Covers using declarations and both await using forms. Declaration placement and await context are checked. Pattern-based and asynchronous disposal, lifetimes, and control flow require semantics."
     },
     {
       "id": "csharp-8.0.null-coalescing-assignment",
