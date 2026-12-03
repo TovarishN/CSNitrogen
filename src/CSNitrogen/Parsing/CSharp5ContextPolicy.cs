@@ -61,7 +61,8 @@ internal static class CSharp5ContextPolicy
    return false;
   }
   bool IsUnsafeLocalModifier(Optional<LocalFunctionModifierNode> modifier)=>
-   modifier.HasValue && Kind(modifier.Value.Index)=="UnsafeLocalFunctionModifier";
+   modifier.HasValue && Kind(modifier.Value.Index) is ("UnsafeLocalFunctionModifier" or
+    "StaticThenUnsafeLocalFunctionModifier" or "UnsafeThenStaticLocalFunctionModifier");
   bool HasUnsafeLocalModifier(int modifiers)
   {
    if(modifiers<0||tree.ChildCount(modifiers)<3)return false;
