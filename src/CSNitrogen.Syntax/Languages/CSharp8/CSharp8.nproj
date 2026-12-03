@@ -65,6 +65,7 @@ language CSharp8
   grammar ../../Grammars/NullCoalescingAssignment.ngr;
   grammar ../../Grammars/IndexFromEnd.ngr;
   grammar ../../Grammars/RangeExpressions.ngr;
+  grammar ../../Grammars/ReadonlyAccessorModifiers.ngr;
   grammar ../../Grammars/AlternateVerbatimInterpolation.ngr;
   grammar ../../Grammars/StaticLocalFunctions.ngr;
   grammar ../../Grammars/StaticUnsafeLocalFunctions.ngr;

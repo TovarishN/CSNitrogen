@@ -87,6 +87,42 @@ internal static class CSharpDeclarationPolicy
                     tree.Span(Math.Max(privateModifier, protectedModifier)), IssueCategory.UnavailableFeature));
         }
 
+        void CheckReadonlyDeclaration(int node, string kind)
+        {
+            if (DeclarationModifiers(node, kind) is not { } modifiers) return;
+            int keyword = SyntaxTree.NoNode;
+            bool isStatic = false;
+            bool isProtected = false;
+            foreach (var modifier in modifiers)
+            {
+                var text = tree.GetText(modifier.Index);
+                isStatic |= text.SequenceEqual("static");
+                isProtected |= text.SequenceEqual("protected");
+                if (!text.SequenceEqual("readonly")) continue;
+                if (keyword >= 0) Error(modifier.Index, "The readonly modifier can occur only once.");
+                else keyword = modifier.Index;
+            }
+            if (keyword < 0) return;
+            if (kind != "MemberDeclaration")
+            {
+                Error(keyword, "The readonly modifier is permitted on fields, structs and eligible struct instance members.");
+                return;
+            }
+            int body = MemberDeclarationNode.Create(tree, node).Body.Index;
+            if (body < 0) return;
+            string bodyKind = Kind(body);
+            if (bodyKind == "FieldDeclaration") return;
+            if (isStatic || !InStruct(node) || bodyKind is not ("MethodDeclaration" or
+                "PropertyDeclaration" or "IndexerDeclaration" or "ExpressionBodiedProperty" or
+                "ExpressionBodiedIndexer" or "EventPropertyDeclaration" or "ExpressionBodiedEventProperty"))
+                Error(keyword, "The readonly member modifier requires an instance method, property, indexer or custom event in a struct.");
+            else if (isProtected)
+                Error(keyword, "A readonly struct member cannot declare protected accessibility.");
+            else if (version.Major < 8)
+                issues.Add(new("CSN2011", "Readonly instance members require C# 8.",
+                    tree.Span(keyword), IssueCategory.UnavailableFeature));
+        }
+
         for(int node=0;node<tree.NodeCount;node++)
         {
             string kind=Kind(node);
@@ -95,6 +131,9 @@ internal static class CSharpDeclarationPolicy
                 (kind is "MemberDeclaration" or "FixedBufferMember" ||
                     Ancestor(node, "ClassDeclaration", "StructDeclaration", "InterfaceDeclaration") >= 0))
                 RequirePrivateProtectedVersion(declarationModifiers);
+            if (tree.ChildCount(node) >= 3 && kind is ("MemberDeclaration" or "FixedBufferMember" or
+                "ClassDeclaration" or "InterfaceDeclaration" or "EnumDeclaration" or "NamedBaseEnumDeclaration" or "DelegateDeclaration"))
+                CheckReadonlyDeclaration(node, kind);
             if (kind == "StructDeclaration" && tree.ChildCount(node) >= 2 && version.Major < 13)
             {
                 var declaration = StructDeclarationNode.Create(tree, node);
@@ -162,13 +201,59 @@ internal static class CSharpDeclarationPolicy
             if(kind is "PropertyDeclaration" or "IndexerDeclaration")
             {
                 var items=kind=="PropertyDeclaration"?SyntaxView.Cast<PropertyDeclarationNode>(tree,node).Accessors:SyntaxView.Cast<IndexerDeclarationNode>(tree,node).Accessors;
-                int count=0;
-                foreach(var item in items)if(item.Modifiers.HasValue)count++;
-                bool overriding=false;
-                int member=Ancestor(node,"MemberDeclaration");
-                if(member>=0)
-                    foreach(var modifier in SyntaxView.Cast<MemberDeclarationNode>(tree,member).Modifiers)
-                        overriding |= Text(modifier.Index)=="override";
+                int count = 0;
+                bool overriding = false;
+                bool isStatic = false;
+                bool isExtern = false;
+                bool memberReadonly = false;
+                int member = Ancestor(node, "MemberDeclaration");
+                if (member >= 0)
+                    foreach (var modifier in MemberDeclarationNode.Create(tree, member).Modifiers)
+                    {
+                        string text = Text(modifier.Index);
+                        overriding |= text == "override";
+                        isStatic |= text == "static";
+                        isExtern |= text == "extern";
+                        memberReadonly |= text == "readonly";
+                    }
+
+                int readonlyAccessorCount = 0;
+                foreach (var item in items)
+                {
+                    int readonlyKeyword = SyntaxTree.NoNode;
+                    bool hasAccessibility = item.Modifiers.HasValue;
+                    if (item.Modifiers.HasValue)
+                    {
+                        int modifiers = item.Modifiers.Value.Index;
+                        if (ReadonlyAccessorModifierAccessorModifiers.Is(tree, modifiers))
+                        {
+                            var view = ReadonlyAccessorModifierAccessorModifiers.Create(tree, modifiers);
+                            readonlyKeyword = view.Keyword.Index;
+                            hasAccessibility = view.Accessibility.HasValue;
+                        }
+                        else if (AccessibilityBeforeReadonlyAccessorModifierAccessorModifiers.Is(tree, modifiers))
+                            readonlyKeyword = AccessibilityBeforeReadonlyAccessorModifierAccessorModifiers.Create(tree, modifiers).Keyword.Index;
+                    }
+                    if (hasAccessibility) count++;
+                    if (readonlyKeyword >= 0)
+                    {
+                        readonlyAccessorCount++;
+                        if (version.Major < 8)
+                            issues.Add(new("CSN2011", "Readonly accessors require C# 8.",
+                                tree.Span(readonlyKeyword), IssueCategory.UnavailableFeature));
+                        else if (!InStruct(node) || isStatic)
+                            Error(readonlyKeyword, "A readonly accessor requires an instance property or indexer in a struct.");
+                        else if (memberReadonly)
+                            Error(readonlyKeyword, "A readonly member cannot also declare a readonly accessor.");
+                        else if (items.Count != 2 || readonlyAccessorCount > 1)
+                            Error(readonlyKeyword, "Apply readonly to the member when all accessors are readonly.");
+                    }
+                    if (!isExtern && (memberReadonly || readonlyKeyword >= 0) &&
+                        item.Keyword.Index >= 0 && Kind(item.Keyword.Index) == "ContextualSet" &&
+                        Text(item.Body.Index) == ";")
+                        Error(readonlyKeyword >= 0 ? readonlyKeyword : item.Keyword.Index,
+                            "An automatically implemented set accessor cannot be readonly.");
+                }
                 if(count>1 || count==1 && items.Count!=2 && !overriding)Error(node,"Accessor accessibility requires two accessors unless overriding, and may appear on only one.");
                 if(count>0 && kind=="PropertyDeclaration")
                 {
