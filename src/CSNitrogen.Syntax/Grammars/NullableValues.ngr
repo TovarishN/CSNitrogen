@@ -21,6 +21,6 @@ syntax module CSharp.NullableValues
  }
  extend syntax CSharp.Expressions.Expression
  {
-  | NullCoalescingExpression = Left:Expression "??" Right:Expression precedence 65 right
+  | NullCoalescingExpression = Left:Expression !context(CSharp.Expressions.InRelationalPatternOperand) "??" Right:Expression precedence 65 right
  }
 }

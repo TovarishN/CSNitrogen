@@ -4,7 +4,7 @@ syntax module CSharp.NonTrailingNamedIndexArguments
  syntax MixedNamedIndexArguments =
    &(CSharp.NamedArguments.PositionalIndexArgument* (CSharp.NamedArguments.NamedIndexArgument ",")+
      !(CSharp.Lexical.Identifier ":" !":"))
-   Items:((CSharp.NamedArguments.NamedIndexArgument / with(CSharp.Expressions.BeforeSwitchArmArrow = false) CSharp.Expressions.Expression); ",")+;
+   Items:((CSharp.NamedArguments.NamedIndexArgument / with(CSharp.Expressions.BeforeSwitchArmArrow = false) with(CSharp.Expressions.InRelationalPatternOperand = false) CSharp.Expressions.Expression); ",")+;
 
  extend syntax CSharp.Expressions.Expression
  {

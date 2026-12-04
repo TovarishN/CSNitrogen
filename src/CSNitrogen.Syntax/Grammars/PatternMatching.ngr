@@ -27,8 +27,8 @@ syntax module CSharp.PatternMatching
  }
  extend syntax CSharp.Expressions.Expression
  {
-  | IsPatternExpression = Value:CSharp.Expressions.Expression "is" Pattern:IsBindingPattern precedence 130 left
-  | IsConstantPatternExpression = Value:CSharp.Expressions.Expression "is"
+  | IsPatternExpression = Value:CSharp.Expressions.Expression !context(CSharp.Expressions.InRelationalPatternOperand) "is" Pattern:IsBindingPattern precedence 130 left
+  | IsConstantPatternExpression = Value:CSharp.Expressions.Expression !context(CSharp.Expressions.InRelationalPatternOperand) "is"
     !RecursivePatternStart !(!NamedMultiplicationPattern CSharp.Expressions.TypeOperatorOperand !ConstantContinuation)
     Pattern:CSharp.Expressions.Expression precedence 130 left
  }

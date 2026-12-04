@@ -9,6 +9,6 @@ syntax module CSharp.Lambdas
  syntax LambdaBody = CSharp.Statements.Block / CSharp.Expressions.Expression / LambdaBodyExtension;
  extend syntax CSharp.Expressions.Expression
  {
-  | LambdaExpression = (!context(CSharp.Expressions.BeforeSwitchArmArrow) &CSharp.AnonymousMethods.AsyncMarker with(CSharp.Core.Await = true) (Async:CSharp.AnonymousMethods.AsyncMarker? Parameters:LambdaSignature "=>" Body:LambdaBody)) / (!context(CSharp.Expressions.BeforeSwitchArmArrow) !CSharp.AnonymousMethods.AsyncMarker (Async:CSharp.AnonymousMethods.AsyncMarker? Parameters:LambdaSignature "=>" Body:LambdaBody)) precedence 10 right
+  | LambdaExpression = (!context(CSharp.Expressions.InRelationalPatternOperand) !context(CSharp.Expressions.BeforeSwitchArmArrow) &CSharp.AnonymousMethods.AsyncMarker with(CSharp.Core.Await = true) (Async:CSharp.AnonymousMethods.AsyncMarker? Parameters:LambdaSignature "=>" Body:LambdaBody)) / (!context(CSharp.Expressions.InRelationalPatternOperand) !context(CSharp.Expressions.BeforeSwitchArmArrow) !CSharp.AnonymousMethods.AsyncMarker (Async:CSharp.AnonymousMethods.AsyncMarker? Parameters:LambdaSignature "=>" Body:LambdaBody)) precedence 10 right
  }
 }
