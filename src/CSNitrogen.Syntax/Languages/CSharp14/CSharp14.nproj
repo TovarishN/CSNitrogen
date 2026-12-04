@@ -26,6 +26,7 @@ language CSharp14
   grammar ../../Grammars/Queries.ngr;
   grammar ../../Grammars/TargetTypedNew.ngr;
   grammar ../../Grammars/InitAccessors.ngr;
+  grammar ../../Grammars/LocalFunctionAttributes.ngr;
   grammar ../../Grammars/ObjectInitializers.ngr;
   grammar ../../Grammars/AnonymousTypes.ngr;
   grammar ../../Grammars/ImplicitArrays.ngr;
