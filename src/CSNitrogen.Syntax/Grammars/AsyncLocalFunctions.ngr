@@ -5,6 +5,10 @@ syntax module CSharp.AsyncLocalFunctions
      CSharp.LocalFunctions.LocalFunctionModifier CSharp.AsyncFunctions.AsyncKeyword CSharp.LocalFunctions.LocalFunctionModifier)
    Leading:CSharp.LocalFunctions.LocalFunctionModifier? Keyword:CSharp.AsyncFunctions.AsyncKeyword
    Trailing:CSharp.LocalFunctions.LocalFunctionModifier?;
+ extend syntax CSharp.LocalFunctions.ExternalAsyncModifier
+ {
+  | ExternalAsyncKeyword = Keyword:CSharp.AsyncFunctions.AsyncKeyword
+ }
  extend syntax CSharp.LocalFunctions.LocalFunctionDeclaration
  {
   | AsynchronousLocalFunction = Modifiers:AsyncLocalFunctionModifiers Return:CSharp.NamesTypes.ReturnType

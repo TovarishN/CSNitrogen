@@ -4417,11 +4417,28 @@
       "inventoryLine": 97,
       "requires": [],
       "conflicts": [],
-      "grammars": [],
-      "policies": [],
-      "fixtures": [],
-      "status": "unimplemented",
-      "scopeNote": "The proposal also adds the static extern modifier combination and a semicolon body for local functions."
+      "grammars": [
+        "Grammars/ExternLocalFunctions.ngr"
+      ],
+      "policies": [
+        "generated-syntax-context-checks",
+        "csharp5.source-context-checks"
+      ],
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/CSharp9ExternLocalFunctionTests.cs",
+        "tests/CSNitrogen.Oracle.Tests/CSharp9ExternLocalFunctionObservationTests.cs"
+      ],
+      "status": "implemented",
+      "scopeNote": "External local functions require static and extern modifiers and a semicolon. Existing async and unsafe modules supply optional modifiers. Native binding and async return types require the compiler.",
+      "coverage": {
+        "capabilities": [
+          "csharp9.extern-local-functions"
+        ],
+        "policies": [
+          "generated-syntax-context-checks",
+          "csharp5.source-context-checks"
+        ]
+      }
     },
     {
       "id": "csharp-9.0.covariant-return-types",

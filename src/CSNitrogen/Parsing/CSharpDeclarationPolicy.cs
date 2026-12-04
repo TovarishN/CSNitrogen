@@ -193,6 +193,21 @@ internal static class CSharpDeclarationPolicy
                         Error(node,"The partial modifier must occur once after the ordinary type modifiers.");
                 }
             }
+            if (kind == "ExternLocalFunction")
+            {
+                var function = ExternLocalFunctionLocalFunctionDeclaration.Create(tree, node);
+                if (function.Modifiers.Index >= 0)
+                {
+                    var names = new HashSet<string>(StringComparer.Ordinal);
+                    foreach (var modifier in function.Modifiers.Items)
+                    {
+                        if (modifier.Index >= 0 && !names.Add(Text(modifier.Index)))
+                            Error(modifier.Index, "An external local function modifier can occur only once.");
+                    }
+                    if (function.Ref.HasValue && names.Contains("async"))
+                        Error(function.Ref.Value.Index, "An async external local function cannot return by reference.");
+                }
+            }
             if (version.Major < 9 && kind is ("FixedParameter" or "ParameterArray" or "AnnotatedParameterArray" or "TypeParameter") &&
                 tree.ChildCount(node) > 0 &&
                 Ancestor(node, "LocalFunctionHeader", "MethodDeclaration", "LambdaExpression", "AnonymousMethodExpression") is var header &&
