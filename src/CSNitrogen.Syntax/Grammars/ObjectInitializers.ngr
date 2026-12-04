@@ -8,9 +8,10 @@ syntax module CSharp.ObjectInitializers
  syntax CollectionElement = BracedElement / ScalarElement;
  syntax CollectionInitializer = "{" Items:(CollectionElement; ",")+ Trailing:","? "}";
  extensible syntax InitializerExtension { }
+ extensible syntax ImplicitCreationWithInitializer { }
  syntax Initializer = ObjectInitializer / CollectionInitializer / InitializerExtension;
  extend syntax CSharp.Expressions.Expression
  {
-  | InitializedObjectExpression = "new" Type:CSharp.NamesTypes.TypeBase Arguments:CSharp.Expressions.Arguments? Initializer:with(CSharp.Expressions.BeforeSwitchArmArrow = false) Initializer
+  | InitializedObjectExpression = "new" !ImplicitCreationWithInitializer Type:CSharp.NamesTypes.TypeBase Arguments:CSharp.Expressions.Arguments? Initializer:with(CSharp.Expressions.BeforeSwitchArmArrow = false) Initializer
  }
 }

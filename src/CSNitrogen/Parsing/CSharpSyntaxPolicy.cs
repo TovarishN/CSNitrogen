@@ -337,7 +337,7 @@ public static class CSharpSyntaxPolicy
             if(kind!="StatementExpression"||tree.ChildCount(n)==0)continue;
             int value=tree.Child(n,0);string expression=Kind(value);
             bool allowed=IsAssignmentKind(expression) || expression is "InvocationExpression" or "InitializedObjectExpression" or
-                "ObjectCreationExpression" or "PostfixIncrementExpression" or "PostfixDecrementExpression";
+                "ObjectCreationExpression" or "TargetTypedNewExpression" or "PostfixIncrementExpression" or "PostfixDecrementExpression";
             allowed |= version.Major>=5&&expression=="AwaitExpression";
             allowed |= CSharp6ContextPolicy.SanctionedAmbiguity(tree,value);
             if(expression=="UnaryExpression")
@@ -474,7 +474,7 @@ public static class CSharpSyntaxPolicy
 
     private static bool IsPrimaryKind(string kind, Version version) => (version.Major >= 8 && IsStackAllocation(kind)) || kind is "GenericNameExpression" or "GenericBaseMemberExpression" or "GenericPredefinedMemberExpression" or "GenericMemberExpression" or "UnboundTypeOfExpression" or "AnonymousMethodExpression" or "DefaultValueExpression" or "DefaultLiteralExpression" or "AliasNameExpression" or "GenericPointerMemberExpression" or "NameExpression" or "LiteralExpression" or
         "NumericLiteralExpression" or "LeadingSeparatorNumericLiteralExpression" or "TupleExpression" or "ThisExpression" or
-        "BaseMemberExpression" or "BaseIndexExpression" or "NamedBaseIndexExpression" or "MixedNamedBaseIndexExpression" or "InBaseIndexExpression" or "ParenthesizedExpression" or "ObjectCreationExpression" or "InitializedObjectExpression" or "AnonymousObjectExpression" or "ImplicitArrayExpression" or
+        "BaseMemberExpression" or "BaseIndexExpression" or "NamedBaseIndexExpression" or "MixedNamedBaseIndexExpression" or "InBaseIndexExpression" or "ParenthesizedExpression" or "ObjectCreationExpression" or "TargetTypedNewExpression" or "InitializedObjectExpression" or "AnonymousObjectExpression" or "ImplicitArrayExpression" or
         "SizedArrayExpression" or "InitializedArrayExpression" or "SizeOfBuiltinExpression" or "TypeOfExpression" or
         "CheckedExpression" or "UncheckedExpression" or "PredefinedMemberExpression" or "MemberExpression" or
         "InvocationExpression" or "ElementExpression" or "NamedElementExpression" or "MixedNamedElementExpression" or "InElementExpression" or "PostfixIncrementExpression" or "PostfixDecrementExpression" or

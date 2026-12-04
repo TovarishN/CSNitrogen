@@ -24,6 +24,7 @@ language CSharp9
   grammar ../../Grammars/FixedBuffers.ngr;
   grammar ../../Grammars/Lambdas.ngr;
   grammar ../../Grammars/Queries.ngr;
+  grammar ../../Grammars/TargetTypedNew.ngr;
   grammar ../../Grammars/ObjectInitializers.ngr;
   grammar ../../Grammars/AnonymousTypes.ngr;
   grammar ../../Grammars/ImplicitArrays.ngr;

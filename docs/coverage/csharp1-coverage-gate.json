@@ -187,6 +187,7 @@
         "rule:ConditionalTypeOperand",
         "rule:DefiniteCastType",
         "rule:DivideOp",
+        "rule:ExplicitTupleCreationPrefix",
         "rule:Expression",
         "rule:ExpressionFragment",
         "rule:GreaterOp",

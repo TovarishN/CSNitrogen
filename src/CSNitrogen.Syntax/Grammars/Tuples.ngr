@@ -9,6 +9,12 @@ syntax module CSharp.Tuples
  {
   | TupleTypeName = Value:TupleType
  }
+ // A single question mark can begin a nullable tuple type. A coalescing operator cannot.
+ token TupleCreationNullableMark = "?" !"?";
+ extend syntax CSharp.Expressions.ExplicitTupleCreationPrefix
+ {
+  | TupleCreationPrefix = TupleType (TupleCreationNullableMark / "[" / "(")
+ }
  extend syntax CSharp.Expressions.CastHead
  {
   | TupleArrayCast = "(" Type:TupleType Ranks:CSharp.NamesTypes.ArrayRank+ ")"

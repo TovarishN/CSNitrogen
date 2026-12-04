@@ -4615,10 +4615,26 @@
       "inventoryLine": 92,
       "requires": [],
       "conflicts": [],
-      "grammars": [],
-      "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "grammars": [
+        "Grammars/TargetTypedNew.ngr"
+      ],
+      "policies": [
+        "generated-syntax-context-checks"
+      ],
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/CSharp9TargetTypedNewTests.cs",
+        "tests/CSNitrogen.Oracle.Tests/CSharp9TargetTypedNewObservationTests.cs"
+      ],
+      "status": "implemented",
+      "scopeNote": "Target-typed object creation retains its arguments and optional initializer. The target type, constructor, and conversions require binding.",
+      "coverage": {
+        "capabilities": [
+          "csharp9.target-typed-new"
+        ],
+        "policies": [
+          "generated-syntax-context-checks"
+        ]
+      }
     },
     {
       "id": "csharp-9.0.top-level-statements",
