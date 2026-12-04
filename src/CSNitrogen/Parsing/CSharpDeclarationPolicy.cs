@@ -214,6 +214,7 @@ internal static class CSharpDeclarationPolicy
                 bool overriding = false;
                 bool isStatic = false;
                 bool isExtern = false;
+                bool isAbstract = false;
                 bool memberReadonly = false;
                 int member = Ancestor(node, "MemberDeclaration");
                 if (member >= 0)
@@ -223,13 +224,23 @@ internal static class CSharpDeclarationPolicy
                         overriding |= text == "override";
                         isStatic |= text == "static";
                         isExtern |= text == "extern";
+                        isAbstract |= text == "abstract";
                         memberReadonly |= text == "readonly";
                     }
 
                 int readonlyAccessorCount = 0;
+                bool hasInitAccessor = false;
+                bool hasAccessorBody = false;
+                int bodylessAccessor = SyntaxTree.NoNode;
                 foreach (var item in items)
                 {
                     int readonlyKeyword = SyntaxTree.NoNode;
+                    bool isInit = item.Keyword.Index >= 0 && Kind(item.Keyword.Index) == "InitAccessorKeyword";
+                    bool semicolon = Text(item.Body.Index) == ";";
+                    hasInitAccessor |= isInit;
+                    hasAccessorBody |= !semicolon;
+                    if (semicolon && bodylessAccessor == SyntaxTree.NoNode)
+                        bodylessAccessor = item.Keyword.Index;
                     bool hasAccessibility = item.Modifiers.HasValue;
                     if (item.Modifiers.HasValue)
                     {
@@ -250,6 +261,8 @@ internal static class CSharpDeclarationPolicy
                         if (version.Major < 8)
                             issues.Add(new("CSN2011", "Readonly accessors require C# 8.",
                                 tree.Span(readonlyKeyword), IssueCategory.UnavailableFeature));
+                        else if (isInit)
+                            Error(readonlyKeyword, "An init accessor cannot be marked readonly.");
                         else if (!InStruct(node) || isStatic)
                             Error(readonlyKeyword, "A readonly accessor requires an instance property or indexer in a struct.");
                         else if (memberReadonly)
@@ -259,9 +272,21 @@ internal static class CSharpDeclarationPolicy
                     }
                     if (!isExtern && (memberReadonly || readonlyKeyword >= 0) &&
                         item.Keyword.Index >= 0 && Kind(item.Keyword.Index) == "ContextualSet" &&
-                        Text(item.Body.Index) == ";")
+                        semicolon)
                         Error(readonlyKeyword >= 0 ? readonlyKeyword : item.Keyword.Index,
                             "An automatically implemented set accessor cannot be readonly.");
+                }
+                if (hasInitAccessor && bodylessAccessor >= 0 && !isAbstract && !isExtern)
+                {
+                    int containingType = Ancestor(node, "ClassDeclaration", "StructDeclaration", "InterfaceDeclaration");
+                    bool inInterface = containingType >= 0 && Kind(containingType) == "InterfaceDeclaration";
+                    if (kind == "IndexerDeclaration")
+                    {
+                        if (!inInterface || hasAccessorBody)
+                            Error(bodylessAccessor, "A concrete indexer accessor requires a body.");
+                    }
+                    else if (hasAccessorBody && inInterface)
+                        Error(bodylessAccessor, "An interface property with accessor bodies cannot have a field-backed accessor.");
                 }
                 if(count>1 || count==1 && items.Count!=2 && !overriding)Error(node,"Accessor accessibility requires two accessors unless overriding, and may appear on only one.");
                 if(count>0 && kind=="PropertyDeclaration")
@@ -357,7 +382,25 @@ internal static class CSharpDeclarationPolicy
                     if(!accessors.TryGetValue(owner,out var names))accessors[owner]=names=new(StringComparer.Ordinal);
                     string keywordName=Text(keyword);
                     if(UnicodePolicy.TryNormalize(keywordName,version,true,out var normalizedKeyword))keywordName=normalizedKeyword;
-                    if(!names.Add(keywordName))Error(keyword,"An accessor kind can occur only once in this declaration.");
+                    if (!names.Add(keywordName))
+                        Error(keyword, "An accessor kind can occur only once in this declaration.");
+                    else if ((keywordName == "init" && names.Contains("set")) || (keywordName == "set" && names.Contains("init")))
+                        Error(keyword, "A declaration cannot contain both set and init accessors.");
+                    if (keywordName == "init")
+                    {
+                        if (Static(owner))
+                            Error(keyword, "An init accessor requires an instance property or indexer.");
+                        bool returnsByReference = Kind(owner) switch
+                        {
+                            "PropertyDeclaration" => PropertyDeclarationNode.Create(tree, owner).Ref.HasValue,
+                            "IndexerDeclaration" => IndexerDeclarationNode.Create(tree, owner).Ref.HasValue,
+                            "InterfaceProperty" => InterfacePropertyNode.Create(tree, owner).Ref.HasValue,
+                            "InterfaceIndexer" => InterfaceIndexerNode.Create(tree, owner).Ref.HasValue,
+                            _ => false
+                        };
+                        if (returnsByReference)
+                            Error(keyword, "A ref-returning property or indexer cannot have an init accessor.");
+                    }
                 }
             }
             if(kind=="DestructorDeclaration" && InStruct(node))

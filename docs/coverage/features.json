@@ -4450,10 +4450,26 @@
       "inventoryLine": 86,
       "requires": [],
       "conflicts": [],
-      "grammars": [],
-      "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "grammars": [
+        "Grammars/InitAccessors.ngr"
+      ],
+      "policies": [
+        "generated-syntax-context-checks"
+      ],
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/CSharp9InitAccessorTests.cs",
+        "tests/CSNitrogen.Oracle.Tests/CSharp9InitAccessorObservationTests.cs"
+      ],
+      "status": "implemented",
+      "scopeNote": "Init accessors reuse property and indexer nodes. Assignment during construction, override matching, and metadata require binding.",
+      "coverage": {
+        "capabilities": [
+          "csharp9.init-accessors"
+        ],
+        "policies": [
+          "generated-syntax-context-checks"
+        ]
+      }
     },
     {
       "id": "csharp-9.0.lambda-discard-parameters",

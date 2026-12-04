@@ -6,6 +6,7 @@ syntax module CSharp.Declarations
  extensible syntax TypeConstraints { }
  extensible syntax MemberNameSuffix { }
  extensible syntax AccessorModifiers { }
+ extensible syntax AdditionalAccessorKeyword { }
  syntax Bases = ":" Types:(CSharp.NamesTypes.TypeReference; ",")+;
  syntax ClassDeclaration = Attributes:CSharp.Attributes.AttributeSection* Modifiers:Modifier* "class" Name:CSharp.Lexical.Identifier TypeParameters:TypeParameters? Bases:Bases? Constraints:TypeConstraints? "{" Members:ClassMember* "}" ";"?;
  syntax StructDeclaration = Attributes:CSharp.Attributes.AttributeSection* Modifiers:with(CSharp.Declarations.StructModifiers = true) Modifier* "struct" Name:CSharp.Lexical.Identifier TypeParameters:TypeParameters? Bases:Bases? Constraints:TypeConstraints? "{" Members:ClassMember* "}" ";"?;
@@ -28,7 +29,7 @@ syntax module CSharp.Declarations
  syntax ConstructorDeclaration = Name:CSharp.Lexical.Identifier Parameters:CSharp.Attributes.ParameterList Initializer:(":" ("base" / "this") CSharp.Expressions.Arguments)? Body:MethodBody;
  syntax DestructorDeclaration = "~" Name:CSharp.Lexical.Identifier "(" ")" Body:MethodBody;
  syntax MethodDeclaration = (context(CSharp.Core.AsyncMethod) Ref:CSharp.NamesTypes.ReferenceModifier? Return:CSharp.NamesTypes.ReturnType NamePrefix:CSharp.NamesTypes.TypeNamePrefix? Name:CSharp.NamesTypes.QualifiedName NameExtension:MemberNameSuffix? TypeParameters:TypeParameters? Parameters:CSharp.Attributes.ParameterList Constraints:TypeConstraints? Body:with(CSharp.Core.Await = true) MethodBody) / (!context(CSharp.Core.AsyncMethod) Ref:CSharp.NamesTypes.ReferenceModifier? Return:CSharp.NamesTypes.ReturnType NamePrefix:CSharp.NamesTypes.TypeNamePrefix? Name:CSharp.NamesTypes.QualifiedName NameExtension:MemberNameSuffix? TypeParameters:TypeParameters? Parameters:CSharp.Attributes.ParameterList Constraints:TypeConstraints? Body:MethodBody);
- syntax Accessor = Attributes:CSharp.Attributes.AttributeSection* Modifiers:AccessorModifiers? Keyword:(CSharp.Lexical.ContextualGet / CSharp.Lexical.ContextualSet) Body:MethodBody;
+ syntax Accessor = Attributes:CSharp.Attributes.AttributeSection* Modifiers:AccessorModifiers? Keyword:(CSharp.Lexical.ContextualGet / CSharp.Lexical.ContextualSet / AdditionalAccessorKeyword) Body:MethodBody;
  syntax PropertyDeclaration = Ref:CSharp.NamesTypes.ReferenceModifier? Type:CSharp.NamesTypes.TypeReference NamePrefix:CSharp.NamesTypes.TypeNamePrefix? Name:CSharp.NamesTypes.QualifiedName NameExtension:MemberNameSuffix? "{" Accessors:Accessor+ "}" Initializer:PropertyInitializerSeam?;
  syntax IndexerName = (CSharp.NamesTypes.TypeNamePrefix? CSharp.NamesTypes.QualifiedName CSharp.NamesTypes.TypeNameSuffix? ".")? "this";
  syntax IndexerDeclaration = Ref:CSharp.NamesTypes.ReferenceModifier? Type:CSharp.NamesTypes.TypeReference Name:IndexerName Parameters:CSharp.Attributes.IndexerParameterList "{" Accessors:Accessor+ "}";
@@ -43,7 +44,7 @@ syntax module CSharp.Declarations
  extensible syntax AsyncMemberStart {}
  syntax MemberDeclaration = (&AsyncMemberStart with(CSharp.Core.AsyncMethod = true) (Attributes:CSharp.Attributes.AttributeSection* Modifiers:Modifier* Body:(ConversionDeclaration / DestructorDeclaration / ConstructorDeclaration / OperatorDeclaration / MethodDeclaration / IndexerDeclaration / PropertyDeclaration / EventPropertyDeclaration / EventFieldDeclaration / ConstantMember / FieldDeclaration / MemberDeclarationExtension))) / (!AsyncMemberStart (Attributes:CSharp.Attributes.AttributeSection* Modifiers:Modifier* Body:(ConversionDeclaration / DestructorDeclaration / ConstructorDeclaration / OperatorDeclaration / MethodDeclaration / IndexerDeclaration / PropertyDeclaration / EventPropertyDeclaration / EventFieldDeclaration / ConstantMember / FieldDeclaration / MemberDeclarationExtension)));
  extensible syntax ClassMember { | transparent StandardClassMember = Value:(TypeDeclaration / MemberDeclaration) }
- syntax InterfaceAccessor = Attributes:CSharp.Attributes.AttributeSection* Keyword:(CSharp.Lexical.ContextualGet / CSharp.Lexical.ContextualSet) ";";
+ syntax InterfaceAccessor = Attributes:CSharp.Attributes.AttributeSection* Keyword:(CSharp.Lexical.ContextualGet / CSharp.Lexical.ContextualSet / AdditionalAccessorKeyword) ";";
  syntax InterfaceMethod = Ref:CSharp.NamesTypes.ReferenceModifier? Return:CSharp.NamesTypes.ReturnType Name:CSharp.Lexical.Identifier TypeParameters:TypeParameters? Parameters:CSharp.Attributes.ParameterList Constraints:TypeConstraints? ";";
  syntax InterfaceProperty = Ref:CSharp.NamesTypes.ReferenceModifier? Type:CSharp.NamesTypes.TypeReference Name:CSharp.Lexical.Identifier "{" Accessors:InterfaceAccessor+ "}";
  syntax InterfaceIndexer = Ref:CSharp.NamesTypes.ReferenceModifier? Type:CSharp.NamesTypes.TypeReference "this" Parameters:CSharp.Attributes.IndexerParameterList "{" Accessors:InterfaceAccessor+ "}";
