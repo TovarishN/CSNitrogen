@@ -4631,10 +4631,28 @@
       "inventoryLine": 93,
       "requires": [],
       "conflicts": [],
-      "grammars": [],
-      "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "grammars": [
+        "Grammars/StaticAnonymousFunctions.ngr"
+      ],
+      "policies": [
+        "generated-syntax-context-checks",
+        "csharp5.source-context-checks"
+      ],
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/CSharp9StaticAnonymousFunctionTests.cs",
+        "tests/CSNitrogen.Oracle.Tests/CSharp9StaticAnonymousFunctionObservationTests.cs"
+      ],
+      "status": "implemented",
+      "scopeNote": "Selectable static lambdas and anonymous methods reuse existing signatures and bodies. Async support composes independently. Capture checks and emitted method identity require binding.",
+      "coverage": {
+        "capabilities": [
+          "csharp9.static-anonymous-functions"
+        ],
+        "policies": [
+          "generated-syntax-context-checks",
+          "csharp5.source-context-checks"
+        ]
+      }
     },
     {
       "id": "csharp-9.0.suppress-emitting-localsinit-flag",

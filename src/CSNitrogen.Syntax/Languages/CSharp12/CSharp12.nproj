@@ -28,6 +28,7 @@ language CSharp12
   grammar ../../Grammars/InitAccessors.ngr;
   grammar ../../Grammars/LocalFunctionAttributes.ngr;
   grammar ../../Grammars/ExternLocalFunctions.ngr;
+  grammar ../../Grammars/StaticAnonymousFunctions.ngr;
   grammar ../../Grammars/ObjectInitializers.ngr;
   grammar ../../Grammars/AnonymousTypes.ngr;
   grammar ../../Grammars/ImplicitArrays.ngr;

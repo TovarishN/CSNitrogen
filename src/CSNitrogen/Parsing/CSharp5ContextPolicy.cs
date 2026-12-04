@@ -19,6 +19,10 @@ internal static class CSharp5ContextPolicy
   if(ExternLocalFunctionLocalFunctionDeclaration.Is(tree,owner))return ExternModifier(tree,owner,"async")>=0;
   if(LambdaExpressionExpression.Is(tree,owner))return LambdaExpressionExpression.Create(tree,owner).Async.HasValue;
   if(AnonymousMethodExpressionExpression.Is(tree,owner))return AnonymousMethodExpressionExpression.Create(tree,owner).Async.HasValue;
+  if(StaticLambdaExpressionExpression.Is(tree,owner))
+   return HasAsync(StaticLambdaExpressionExpression.Create(tree,owner).Modifiers);
+  if(StaticAnonymousMethodExpressionExpression.Is(tree,owner))
+   return HasAsync(StaticAnonymousMethodExpressionExpression.Create(tree,owner).Modifiers);
   if(!MethodDeclarationNode.Is(tree,owner))return false;
   int member=ContainingMember(tree,owner);
   if(member<0)return false;
@@ -26,6 +30,9 @@ internal static class CSharp5ContextPolicy
    if(AsyncModifierModifier.Is(tree,modifier.Index))return true;
   return false;
  }
+
+ private static bool HasAsync(StaticAnonymousModifiersNode modifiers) =>
+  modifiers.Index>=0&&(modifiers.Leading.HasValue||modifiers.Trailing.HasValue);
 
  internal static int ExternModifier(SyntaxTree tree,int owner,string spelling)
  {
@@ -69,6 +76,7 @@ internal static class CSharp5ContextPolicy
   void Error(string code,int n,string message)=>issues.Add(new(code,message,tree.Span(n),IssueCategory.Syntax));
   bool Within(int n,int owner){for(int p=n;p>=0;p=tree.Parent(p))if(p==owner)return true;return false;}
   bool IsFunction(string kind)=>kind is "MethodDeclaration" or "LambdaExpression" or "AnonymousMethodExpression" or
+   "StaticLambdaExpression" or "StaticAnonymousMethodExpression" or
    "SynchronousLocalFunction" or "AsynchronousLocalFunction" or "ExternLocalFunction";
   int Function(int n)
   {
@@ -85,6 +93,8 @@ internal static class CSharp5ContextPolicy
    "MethodDeclaration"=>SyntaxView.Cast<MethodDeclarationNode>(tree,owner).Body.Index,
    "LambdaExpression"=>SyntaxView.Cast<LambdaExpressionExpression>(tree,owner).Body.Index,
    "AnonymousMethodExpression"=>SyntaxView.Cast<AnonymousMethodExpressionExpression>(tree,owner).Body.Index,
+   "StaticLambdaExpression"=>StaticLambdaExpressionExpression.Create(tree,owner).Body.Index,
+   "StaticAnonymousMethodExpression"=>StaticAnonymousMethodExpressionExpression.Create(tree,owner).Body.Index,
    "SynchronousLocalFunction"=>SynchronousLocalFunctionLocalFunctionDeclaration.Create(tree,owner).Body.Index,
    "AsynchronousLocalFunction"=>AsynchronousLocalFunctionLocalFunctionDeclaration.Create(tree,owner).Body.Index,
    _=>SyntaxTree.NoNode,
