@@ -369,7 +369,7 @@
     ]
   },
   "reviewInputs": {
-    "CSNitrogen.coverage.json": "cf901656ee985e930947ff12208c95c3345fa1b4a6031487e81ae08509446f28",
+    "CSNitrogen.coverage.json": "a713fad2c283f895a2559a14993b8c6b1de58d7e65a2b31ee08a922c717a230e",
     "CSNitrogen.csharp3-evidence.declaration-production-cases.json": "3d6e84dc39f5d36e5f1b0c2aeefb816a63dda56e262a0065835f4c62ed0c117d",
     "CSNitrogen.csharp3-evidence.expression-production-cases.json": "ed5ec61b89a1af6db35e771742dc11c4d0ff38a803db790bfa7ef108920d00ef",
     "CSNitrogen.csharp3-evidence.finite-alternative-cases.json": "1f57a55da4a3e8e6deb9d879137c5f169eb180a23b9bb65930d7fda44615425c",
@@ -519,7 +519,7 @@
     "CSNitrogen.source.Preprocessing/InterpolatedStringBoundary.cs": "3721d2e8a1123cf406b5ca97ce06cce00e1e7cfb67f6e87ba01bac5ec841330f",
     "CSNitrogen.source.Preprocessing/PreprocessRequest.cs": "c08dd55af7403cd37d269b6000489137878630db6fcaf9e26e827131763e9862",
     "CSNitrogen.source.Preprocessing/PreprocessResult.cs": "1c6c2734f410774aa26226747df928135d65b259a689ca46badb8a15bb61836a",
-    "CSNitrogen.source.Profiles/CSharp6CoverageContract.cs": "e1e7d98ef57c2dcfcd622a856e6e4d7d86296cd7f188f8aa98df68e603758af0",
+    "CSNitrogen.source.Profiles/CSharp6CoverageContract.cs": "6edd0a36733be8ebe4f5267aca160850d0f5dac473a6f6c5ec07fdca9b5d8c0c",
     "CSNitrogen.source.Profiles/ContractJson.cs": "45f174833c6a0354a328df29d600cfdce97cbd9f870d1f7cf43143b35dfd22cd",
     "CSNitrogen.source.Profiles/CoverageContract.cs": "500657ca8422479f783c9137bbc3c6cef9f37b043c421792233d727564a6a948",
     "CSNitrogen.source.Profiles/CoverageHash.cs": "9701a4e33ba66b6f87a01fe604b24e4935ad7731ba91c62312d72df47ffdd686",

@@ -4445,30 +4445,36 @@
       "title": "Covariant return types",
       "introduced": "9.0",
       "classification": "semantic-or-tooling",
-      "reviewed": false,
-      "reference": "https://github.com/dotnet/csharplang/blob/main/proposals/csharp-9.0/covariant-returns.md",
+      "reviewed": true,
+      "reference": "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/override",
       "inventoryLine": 95,
       "requires": [],
       "conflicts": [],
       "grammars": [],
       "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "fixtures": [
+        "tests/CSNitrogen.Oracle.Tests/CSharp9BindingObservationTests.cs"
+      ],
+      "status": "unimplemented",
+      "scopeNote": "Existing override syntax accepts the declared return type. Validating covariance in an overriding method, read-only property, or read-only indexer requires symbol lookup and type compatibility."
     },
     {
       "id": "csharp-9.0.extension-getenumerator",
       "title": "Extension GetEnumerator",
       "introduced": "9.0",
-      "classification": "syntax-or-policy",
-      "reviewed": false,
+      "classification": "semantic-or-tooling",
+      "reviewed": true,
       "reference": "https://github.com/dotnet/csharplang/blob/main/proposals/csharp-9.0/extension-getenumerator.md",
       "inventoryLine": 99,
       "requires": [],
       "conflicts": [],
       "grammars": [],
       "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "fixtures": [
+        "tests/CSNitrogen.Oracle.Tests/CSharp9BindingObservationTests.cs"
+      ],
+      "status": "unimplemented",
+      "scopeNote": "Existing foreach, await foreach, and extension method syntax is unchanged. Finding an applicable GetEnumerator or GetAsyncEnumerator extension and honoring earlier lookup steps require binding."
     },
     {
       "id": "csharp-9.0.function-pointers",
@@ -4520,16 +4526,19 @@
       "id": "csharp-9.0.lambda-discard-parameters",
       "title": "Lambda discard parameters",
       "introduced": "9.0",
-      "classification": "syntax-or-policy",
-      "reviewed": false,
+      "classification": "semantic-or-tooling",
+      "reviewed": true,
       "reference": "https://github.com/dotnet/csharplang/blob/main/proposals/csharp-9.0/lambda-discard-parameters.md",
       "inventoryLine": 96,
       "requires": [],
       "conflicts": [],
       "grammars": [],
       "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "fixtures": [
+        "tests/CSNitrogen.Oracle.Tests/CSharp9BindingObservationTests.cs"
+      ],
+      "status": "unimplemented",
+      "scopeNote": "Existing anonymous-function parameter syntax already accepts underscores. In C# 9, two or more bare underscores in the same list bind as discards. A single bare underscore or an escaped spelling retains ordinary name binding."
     },
     {
       "id": "csharp-9.0.module-initializers",
@@ -4674,15 +4683,18 @@
       "title": "Target-typed conditional expressions",
       "introduced": "9.0",
       "classification": "semantic-or-tooling",
-      "reviewed": false,
+      "reviewed": true,
       "reference": "https://github.com/dotnet/csharplang/blob/main/proposals/csharp-9.0/target-typed-conditional-expression.md",
       "inventoryLine": 94,
       "requires": [],
       "conflicts": [],
       "grammars": [],
       "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "fixtures": [
+        "tests/CSNitrogen.Oracle.Tests/CSharp9BindingObservationTests.cs"
+      ],
+      "status": "unimplemented",
+      "scopeNote": "The conditional expression syntax is shared with earlier versions. Finding a common type, applying a conditional conversion to a target type, and comparing conversions during overload resolution require binding."
     },
     {
       "id": "csharp-9.0.target-typed-new-expressions",
