@@ -30,6 +30,7 @@ language CSharp14
   grammar ../../Grammars/ExternLocalFunctions.ngr;
   grammar ../../Grammars/StaticAnonymousFunctions.ngr;
   grammar ../../Grammars/TopLevelStatements.ngr;
+  grammar ../../Grammars/TypePatterns.ngr;
   grammar ../../Grammars/ObjectInitializers.ngr;
   grammar ../../Grammars/AnonymousTypes.ngr;
   grammar ../../Grammars/ImplicitArrays.ngr;

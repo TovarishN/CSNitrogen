@@ -12,7 +12,8 @@ syntax module CSharp.RecursivePatterns
 
  syntax ConstantSubpattern = Value:CSharp.Expressions.Expression;
  syntax DiscardSubpattern = Value:CSharp.PatternMatching.PatternDiscard;
- syntax Pattern = DiscardSubpattern / CSharp.PatternMatching.RecursivePatternStart /
+ extensible syntax DesignationFreePatternStart { }
+ syntax Pattern = DiscardSubpattern / DesignationFreePatternStart / CSharp.PatternMatching.RecursivePatternStart /
    CSharp.PatternMatching.BindingPattern / ConstantSubpattern;
  syntax PropertySubpattern = Name:PropertyName Value:with(InCasePattern = false) Pattern;
  syntax PropertySubpatterns = Items:(PropertySubpattern; ",")+ ","?;
@@ -26,7 +27,9 @@ syntax module CSharp.RecursivePatterns
  // unless a type, property clause or designation disambiguates it.
  syntax PositionalStart = CSharp.NamesTypes.TypeReference "(" /
    "(" (")" / PropertyName / (PositionalSubpattern ",") / (PositionalSubpattern ")" ("{" / PatternDesignation)));
- syntax PositionalPattern = !((NameofSpelling / CSharp.PatternMatching.VarKeyword /
+ // Once bare element types are available, a tuple array also starts like a positional pattern.
+ syntax PositionalPattern = !(CSharp.Tuples.TupleType CSharp.Tuples.TupleCreationNullableMark? CSharp.NamesTypes.ArrayRank)
+   !((NameofSpelling / CSharp.PatternMatching.VarKeyword /
    CSharp.PatternMatching.PatternDiscard) "(") &PositionalStart Type:PatternType?
    Positions:PositionalClause Members:PropertyClause? Designation:PatternDesignation?;
  syntax RecursivePattern = VarTuplePattern / PropertyPattern / PositionalPattern;
