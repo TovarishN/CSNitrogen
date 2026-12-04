@@ -335,6 +335,7 @@
         "alternative:TypeDeclaration.StructTypeDeclaration",
         "rule:Accessor",
         "rule:AccessorModifiers",
+        "rule:AdditionalAccessorKeyword",
         "rule:AsyncMemberStart",
         "rule:Bases",
         "rule:ClassDeclaration",

@@ -75,10 +75,27 @@ internal static class CSharp3DeclarationPolicy
     if(member<0)continue;var modifiers=SyntaxView.Cast<MemberDeclarationNode>(tree,member).Modifiers;
     if(Has(modifiers,"abstract")||Has(modifiers,"extern"))continue;
     if(ExtendedInterfaceMemberInterfaceMemberExtension.Is(tree,tree.Parent(member))&&!Has(modifiers,"static"))continue;
-    int semicolons=0;foreach(var accessor in property.Accessors)if(Text(accessor.Body.Index)==";")semicolons++;
+    int semicolons = 0;
+    bool hasInitAccessor = false;
+    foreach (var accessor in property.Accessors)
+    {
+     if (Text(accessor.Body.Index) == ";") semicolons++;
+     hasInitAccessor |= Text(accessor.Keyword.Index) == "init";
+    }
+    if (hasInitAccessor && semicolons > 0 && semicolons < property.Accessors.Count)
+    {
+     if (version.Major < 14) Error(n, "Mixing an accessor body with a field-backed accessor requires C# 14.");
+     continue;
+    }
     // ECMA-334 6 §14.7.4 adds read-only automatic properties: a lone get accessor with a semicolon body.
     bool readOnly=version.Major>=6&&semicolons==1&&property.Accessors.Count==1&&Text(property.Accessors[0].Keyword.Index)=="get";
-    if(semicolons>0&&!readOnly&&(semicolons!=2||property.Accessors.Count!=2))Error(n,version.Major>=6?"An automatic property requires a get accessor alone or get and set accessors, each with a semicolon body.":"A historical automatic property requires both get and set accessors, each with a semicolon body.");
+    if (semicolons > 0 && !readOnly && (semicolons != 2 || property.Accessors.Count != 2))
+    {
+     if (hasInitAccessor) Error(n, "An automatically implemented property must have a get accessor.");
+     else Error(n, version.Major >= 6
+      ? "An automatic property requires a get accessor alone or get and set accessors, each with a semicolon body."
+      : "A historical automatic property requires both get and set accessors, each with a semicolon body.");
+    }
    }
   }
   return issues;
