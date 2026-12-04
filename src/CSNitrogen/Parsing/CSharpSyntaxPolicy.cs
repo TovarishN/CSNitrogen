@@ -117,7 +117,8 @@ public static class CSharpSyntaxPolicy
                     issues.Add(new("CSN2003", "Newlines in regular string interpolation holes require C# 11.",
                         new(tree.Span(n).Start + newline, 1), IssueCategory.UnavailableFeature));
             }
-            if (version.Major >= 7 && kind is ("DeclarationPattern" or "IsConstantPatternExpression" or "GuardedConstantSwitchLabel" or "SwitchLabel"))
+            if (version.Major >= 7 && kind is ("DeclarationPattern" or "IsConstantPatternExpression" or "GuardedConstantSwitchLabel" or "SwitchLabel" or
+                "PropertyPattern" or "PositionalPattern" or "ConstantSubpattern"))
             {
                 string? error = CSharp7PatternPolicy.Check(tree, n, kind);
                 if (error is not null) issues.Add(new("CSN2075", error, tree.Span(n), IssueCategory.Syntax));
@@ -223,7 +224,7 @@ public static class CSharpSyntaxPolicy
                     "ShiftLeftExpression" => SyntaxView.Cast<ShiftLeftExpressionExpression>(tree,n).Left,
                     _ => SyntaxView.Cast<ShiftRightExpressionExpression>(tree,n).Left
                 };
-                if(Kind(left.Index) is "IsExpression" or "AsExpression" or "IsPatternExpression" or "IsConstantPatternExpression")
+                if(Kind(left.Index) is "IsExpression" or "AsExpression" or "IsPatternExpression" or "IsConstantPatternExpression" or "IsRecursivePatternExpression")
                     issues.Add(new("CSN2016","A type-operator result requires parentheses before an operator at this tighter precedence.",tree.Span(n),IssueCategory.Syntax));
             }
             if(tree.ChildCount(n)>0 && kind is "MemberExpression" or "InvocationExpression" or "ElementExpression" or "NamedElementExpression" or "MixedNamedElementExpression" or "InElementExpression" or
@@ -254,10 +255,13 @@ public static class CSharpSyntaxPolicy
                         !AnnotatedSizedArrayExpressionExpression.Create(tree, target.Index).Initializer.HasValue))
                     issues.Add(new("CSN2005","Direct array creation requires parentheses before element access.",tree.Span(n),IssueCategory.Syntax));
             }
-            if(kind=="SwitchStatement" && tree.ChildCount(n)>5)
+            if(kind is ("SwitchStatement" or "TupleSwitchStatement") && tree.ChildCount(n)>=5)
             {
                 bool sawDefault=false;
-                foreach(var section in SyntaxView.Cast<SwitchStatementNode>(tree,n).Sections)
+                var sections = kind == "SwitchStatement"
+                    ? SwitchStatementNode.Create(tree, n).Sections
+                    : TupleSwitchStatementEmbeddedStatementExtension.Create(tree, n).Sections;
+                foreach(var section in sections)
                     if(tree.ChildCount(section.Index)>0)
                         foreach(var label in section.Labels)
                             if(tree.ChildCount(label.Index)>0)

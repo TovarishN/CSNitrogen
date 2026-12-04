@@ -8,27 +8,22 @@ internal static class CSharp7PatternPolicy
     internal static string? Check(SyntaxTree tree, int node, string kind)
     {
         if (kind == "DeclarationPattern")
+            return tree.ChildCount(node) > 0 ? CheckType(tree, DeclarationPatternNode.Create(tree, node).Type.Index, declaration: true) : null;
+
+        if (kind is ("PropertyPattern" or "PositionalPattern"))
         {
-            int operand = DeclarationPatternNode.Create(tree, node).Type.Index;
-            if (CSharp8NullablePolicy.IsAnnotatedArray(tree, operand))
-                return CSharp8NullablePolicy.IsAnnotatedReference(tree, operand)
-                    ? "A declaration pattern cannot test a nullable type."
-                    : null;
-            if (!SyntaxView.TryCast<TypeSyntaxTypeReference>(tree, operand, out var type) || type.Element.Index < 0)
-                return null;
-            string element = tree.Language!.GetKindName(tree.Kind(type.Element.Index));
-            if (element == "NullableTypeName" && type.Ranks.Count == 0)
-                return "A declaration pattern cannot test a nullable type.";
-            if (element is ("PointerTypeName" or "VoidPointerTypeName") && type.Ranks.Count == 0)
-                return "A declaration pattern cannot test a pointer type.";
-            if (tree.GetText(operand).StartsWith("(", StringComparison.Ordinal) &&
-                (element != "TupleTypeName" || type.Ranks.Count == 0))
-                return "A declaration pattern cannot use a tuple type directly.";
-            return null;
+            if (tree.ChildCount(node) == 0) return null;
+            var type = kind == "PropertyPattern"
+                ? PropertyPatternNode.Create(tree, node).Type
+                : PositionalPatternNode.Create(tree, node).Type;
+            if (!type.HasValue || tree.ChildCount(type.Value.Index) == 0) return null;
+            return CheckType(tree, type.Value.Value.Index);
         }
 
+        if (tree.ChildCount(node) == 0) return null;
         int value = kind switch
         {
+            "ConstantSubpattern" => ConstantSubpatternNode.Create(tree, node).Value.Index,
             "IsConstantPatternExpression" => IsConstantPatternExpressionExpression.Create(tree, node).Pattern.Index,
             "GuardedConstantSwitchLabel" => GuardedConstantSwitchLabelSwitchLabelExtension.Create(tree, node).Value.Index,
             _ => LegacyCaseValue(tree, node),
@@ -44,6 +39,27 @@ internal static class CSharp7PatternPolicy
             return "A constant pattern cannot use the null-forgiving operator.";
         if (DefaultLiteralExpressionExpression.Is(tree, value))
             return "A default literal cannot be used as a constant pattern.";
+        return null;
+    }
+
+    private static string? CheckType(SyntaxTree tree, int operand, bool declaration = false)
+    {
+        if (CSharp8NullablePolicy.IsAnnotatedArray(tree, operand))
+            return CSharp8NullablePolicy.IsAnnotatedReference(tree, operand)
+                ? (declaration ? "A declaration pattern cannot test a nullable type." : "A pattern cannot test a nullable type.")
+                : null;
+        if (!SyntaxView.TryCast<TypeSyntaxTypeReference>(tree, operand, out var type) ||
+            tree.ChildCount(type.Index) < 2 || type.Element.Index < 0)
+            return null;
+        string element = tree.Language!.GetKindName(tree.Kind(type.Element.Index));
+        string subject = declaration ? "A declaration pattern" : "A pattern";
+        if (element == "NullableTypeName" && type.Ranks.Count == 0)
+            return $"{subject} cannot test a nullable type.";
+        if (element is ("PointerTypeName" or "VoidPointerTypeName") && type.Ranks.Count == 0)
+            return $"{subject} cannot test a pointer type.";
+        if (tree.GetText(operand).StartsWith("(", StringComparison.Ordinal) &&
+            (element != "TupleTypeName" || type.Ranks.Count == 0))
+            return $"{subject} cannot use a tuple type directly.";
         return null;
     }
 
