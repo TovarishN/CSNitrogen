@@ -4761,6 +4761,37 @@
       }
     },
     {
+      "id": "csharp-9.0.parenthesized-patterns",
+      "title": "Parenthesized patterns",
+      "introduced": "9.0",
+      "classification": "syntax-or-policy",
+      "reviewed": false,
+      "reference": "https://github.com/dotnet/csharplang/blob/main/proposals/csharp-9.0/patterns3.md#parenthesized-patterns",
+      "inventoryLine": 88,
+      "requires": [],
+      "conflicts": [],
+      "grammars": [
+        "Grammars/ParenthesizedPatterns.ngr"
+      ],
+      "policies": [
+        "generated-syntax-context-checks"
+      ],
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/CSharp9ParenthesizedPatternTests.cs",
+        "tests/CSNitrogen.Oracle.Tests/CSharp9ParenthesizedPatternObservationTests.cs"
+      ],
+      "status": "implemented",
+      "scopeNote": "The grouping node wraps definite patterns. Parenthesized constants and casts retain expression syntax, while positional-pattern suffixes retain their existing owner.",
+      "coverage": {
+        "capabilities": [
+          "csharp9.parenthesized-patterns"
+        ],
+        "policies": [
+          "generated-syntax-context-checks"
+        ]
+      }
+    },
+    {
       "id": "csharp-9.0.relational-patterns",
       "title": "Relational patterns",
       "introduced": "9.0",

@@ -27,8 +27,10 @@ syntax module CSharp.RecursivePatterns
  // unless a type, property clause or designation disambiguates it.
  syntax PositionalStart = CSharp.NamesTypes.TypeReference "(" /
    "(" (")" / PropertyName / (PositionalSubpattern ",") / (PositionalSubpattern ")" ("{" / PatternDesignation)));
- // Once bare element types are available, a tuple array also starts like a positional pattern.
- syntax PositionalPattern = !(CSharp.Tuples.TupleType CSharp.Tuples.TupleCreationNullableMark? CSharp.NamesTypes.ArrayRank)
+ syntax CastPatternPrefix = CSharp.Expressions.CastHead &CSharp.Expressions.Expression;
+ // Bare element types can make a cast or tuple-array type look like a positional pattern.
+ syntax PositionalPattern = !(&("(" DesignationFreePatternStart ")") CastPatternPrefix)
+   !(CSharp.Tuples.TupleType CSharp.Tuples.TupleCreationNullableMark? CSharp.NamesTypes.ArrayRank)
    !((NameofSpelling / CSharp.PatternMatching.VarKeyword /
    CSharp.PatternMatching.PatternDiscard) "(") &PositionalStart Type:PatternType?
    Positions:PositionalClause Members:PropertyClause? Designation:PatternDesignation?;
