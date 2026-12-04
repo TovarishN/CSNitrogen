@@ -75,6 +75,40 @@ public static class CSharpSyntaxPolicy
                     issues.Add(new("CSN2005", "Parenthesize a sized array creation before conditional element access.",
                         tree.Span(parent), IssueCategory.Syntax));
             }
+            if (kind == "SwitchExpression" && tree.ChildCount(n) > 0)
+            {
+                var switchExpression = SwitchExpressionExpression.Create(tree, n);
+                int governing = switchExpression.Governing.Index;
+                if (governing >= 0)
+                {
+                    string governingKind = Kind(governing);
+                    if (governingKind != "SwitchExpression" && !IsRangeKind(governingKind) &&
+                        !IsUnaryOperand(governing, governingKind))
+                        issues.Add(new("CSN2078", "Parenthesize the governing expression before switch.",
+                            tree.Span(governing), IssueCategory.Syntax));
+                }
+                int parent = tree.Parent(n);
+                if (parent >= 0 && Kind(parent) is ("NullConditionalAccess" or "NullConditionalElementAccess") &&
+                    tree.Child(parent, 0) == n)
+                    issues.Add(new("CSN2078", "Parenthesize a switch expression before conditional access.",
+                        tree.Span(n), IssueCategory.Syntax));
+            }
+            if (kind == "SwitchExpressionArm" && tree.ChildCount(n) >= 2)
+            {
+                var guard = SwitchExpressionArmNode.Create(tree, n).Guard;
+                if (guard.HasValue && tree.ChildCount(guard.Value.Index) >= 2)
+                {
+                    var condition = guard.Value.Condition;
+                    if (condition.Index >= 0)
+                    {
+                        string guardKind = Kind(condition.Index);
+                        if (IsAssignmentKind(guardKind) || guardKind is ("ConditionalExpression" or
+                            "RefConditionalExpression" or "QueryExpression" or "LambdaExpression"))
+                            issues.Add(new("CSN2078", "Parenthesize this expression in a switch arm guard.",
+                                condition.Span, IssueCategory.Syntax));
+                    }
+                }
+            }
             if (kind == "IndexFromEndExpression")
                 CheckRangeOrIndexOperand(IndexFromEndExpressionExpression.Create(tree, n).Value.Index,
                     "A from-end index requires a unary operand.");
@@ -120,7 +154,7 @@ public static class CSharpSyntaxPolicy
             if (version.Major >= 7 && kind is ("DeclarationPattern" or "IsConstantPatternExpression" or "GuardedConstantSwitchLabel" or "SwitchLabel" or
                 "PropertyPattern" or "PositionalPattern" or "ConstantSubpattern"))
             {
-                string? error = CSharp7PatternPolicy.Check(tree, n, kind);
+                string? error = CSharp7PatternPolicy.Check(tree, n, kind, version);
                 if (error is not null) issues.Add(new("CSN2075", error, tree.Span(n), IssueCategory.Syntax));
             }
             if (version.Major == 7 && version.Minor < 3 && kind == "Argument" && CSharp7OutVariablePolicy.RequiresCSharp73(tree, n))

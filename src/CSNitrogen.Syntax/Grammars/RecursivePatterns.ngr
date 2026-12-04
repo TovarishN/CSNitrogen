@@ -1,6 +1,7 @@
 syntax module CSharp.RecursivePatterns
 {
  context InCasePattern;
+ token NameofSpelling = "nameof" !(CSharp.Lexical.IdPart / CSharp.Lexical.ScalarPart / CSharp.Lexical.UnicodePart);
 
  syntax PropertyName = Name:CSharp.Lexical.Identifier ":" !":";
  syntax PatternDesignation = !(context(InCasePattern) CSharp.PatternMatching.WhenKeyword)
@@ -11,11 +12,12 @@ syntax module CSharp.RecursivePatterns
 
  syntax ConstantSubpattern = Value:CSharp.Expressions.Expression;
  syntax DiscardSubpattern = Value:CSharp.PatternMatching.PatternDiscard;
- syntax Pattern = CSharp.PatternMatching.RecursivePatternStart / CSharp.PatternMatching.BindingPattern / DiscardSubpattern / ConstantSubpattern;
+ syntax Pattern = DiscardSubpattern / CSharp.PatternMatching.RecursivePatternStart /
+   CSharp.PatternMatching.BindingPattern / ConstantSubpattern;
  syntax PropertySubpattern = Name:PropertyName Value:with(InCasePattern = false) Pattern;
  syntax PropertySubpatterns = Items:(PropertySubpattern; ",")+ ","?;
  syntax PropertyClause = "{" Entries:PropertySubpatterns? "}";
- syntax PatternType = Value:CSharp.NamesTypes.TypeReference &("{" / "(");
+ syntax PatternType = !CSharp.PatternMatching.PatternDiscard Value:CSharp.NamesTypes.TypeReference &("{" / "(");
  syntax PropertyPattern = Type:PatternType? Members:PropertyClause Designation:PatternDesignation?;
 
  syntax PositionalSubpattern = Name:PropertyName? Value:with(InCasePattern = false) Pattern;
@@ -24,7 +26,8 @@ syntax module CSharp.RecursivePatterns
  // unless a type, property clause or designation disambiguates it.
  syntax PositionalStart = CSharp.NamesTypes.TypeReference "(" /
    "(" (")" / PropertyName / (PositionalSubpattern ",") / (PositionalSubpattern ")" ("{" / PatternDesignation)));
- syntax PositionalPattern = &PositionalStart Type:PatternType?
+ syntax PositionalPattern = !((NameofSpelling / CSharp.PatternMatching.VarKeyword /
+   CSharp.PatternMatching.PatternDiscard) "(") &PositionalStart Type:PatternType?
    Positions:PositionalClause Members:PropertyClause? Designation:PatternDesignation?;
  syntax RecursivePattern = VarTuplePattern / PropertyPattern / PositionalPattern;
 

@@ -3,7 +3,7 @@ syntax module CSharp.Tuples
  syntax TupleTypeElement = Type:CSharp.NamesTypes.TypeReference Name:CSharp.Lexical.Identifier?;
  syntax TupleType = "(" &(TupleTypeElement ",") Items:(TupleTypeElement; ",")+ ")";
  syntax TupleElementName = Name:CSharp.Lexical.Identifier ":" !":";
- syntax TupleElement = Name:TupleElementName? Value:CSharp.Expressions.Expression;
+ syntax TupleElement = Name:TupleElementName? Value:with(CSharp.Expressions.BeforeSwitchArmArrow = false) CSharp.Expressions.Expression;
 
  extend syntax CSharp.NamesTypes.TypeBase
  {
@@ -16,6 +16,6 @@ syntax module CSharp.Tuples
  }
  extend syntax CSharp.Expressions.Expression
  {
-  | TupleExpression = "(" &(TupleElement ",") Items:(TupleElement; ",")+ ")" !"=>"
+  | TupleExpression = "(" &(TupleElement ",") Items:(TupleElement; ",")+ ")" !(!context(CSharp.Expressions.BeforeSwitchArmArrow) "=>")
  }
 }

@@ -4285,10 +4285,27 @@
         "csharp-8.0.recursive-patterns"
       ],
       "conflicts": [],
-      "grammars": [],
-      "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "grammars": [
+        "Grammars/SwitchExpressions.ngr"
+      ],
+      "policies": [
+        "generated-syntax-context-checks",
+        "csharp7.throw-expression-contexts"
+      ],
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/CSharp8SwitchExpressionTests.cs",
+        "tests/CSNitrogen.Oracle.Tests/CSharp8SwitchExpressionObservationTests.cs"
+      ],
+      "status": "implemented",
+      "coverage": {
+        "capabilities": [
+          "csharp8.switch-expressions"
+        ],
+        "policies": [
+          "generated-syntax-context-checks",
+          "csharp7.throw-expression-contexts"
+        ]
+      }
     },
     {
       "id": "csharp-8.0.stackalloc-in-nested-contexts",

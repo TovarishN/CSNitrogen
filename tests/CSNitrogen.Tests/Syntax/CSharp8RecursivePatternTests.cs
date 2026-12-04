@@ -106,12 +106,11 @@ public class CSharp8RecursivePatternTests
     }
 
     [Fact]
-    public void Profile_coverage_distinguishes_recursive_patterns_and_switch_expressions()
+    public void The_profile_exposes_recursive_patterns_as_a_separate_capability()
     {
         var profile = Assert.IsType<LanguageProfile>(ProfileResolver.Resolve("CSharp8").Profile);
         Assert.Contains("csharp8.recursive-patterns", profile.Features);
         Assert.DoesNotContain("csharp-8.0.recursive-patterns", profile.MissingFeatures);
-        Assert.Contains("csharp-8.0.switch-expressions", profile.MissingFeatures);
     }
 
     [Theory]

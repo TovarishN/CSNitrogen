@@ -5,7 +5,7 @@ syntax module CSharp.PatternMatching
  token PatternDiscard = "_" !(CSharp.Lexical.IdPart / CSharp.Lexical.ScalarPart / CSharp.Lexical.UnicodePart);
  syntax PatternDesignation = PatternDiscard / CSharp.Lexical.Identifier;
  syntax VarPattern = Keyword:VarKeyword Designation:PatternDesignation;
- syntax DeclarationPattern = Type:CSharp.NamesTypes.TypeReference Designation:PatternDesignation;
+ syntax DeclarationPattern = !NamedMultiplicationPattern Type:CSharp.NamesTypes.TypeReference Designation:PatternDesignation;
  syntax BindingPattern = VarPattern / DeclarationPattern;
  syntax WhenClause = Keyword:WhenKeyword Condition:CSharp.Expressions.Expression;
 

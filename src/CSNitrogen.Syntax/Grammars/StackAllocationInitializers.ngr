@@ -1,9 +1,9 @@
 syntax module CSharp.StackAllocationInitializers
 {
- syntax StackAllocationInitializer = "{" Items:(CSharp.Expressions.Expression; ",")+ ","? "}";
+ syntax StackAllocationInitializer = "{" Items:with(CSharp.Expressions.BeforeSwitchArmArrow = false) (CSharp.Expressions.Expression; ",")+ ","? "}";
  extend syntax CSharp.Expressions.Expression
  {
   | InitializedStackAllocExpression = "stackalloc" Type:CSharp.NamesTypes.TypeBase?
-    "[" Size:CSharp.Expressions.Expression? "]" Initializer:StackAllocationInitializer
+    "[" Size:with(CSharp.Expressions.BeforeSwitchArmArrow = false) CSharp.Expressions.Expression? "]" Initializer:StackAllocationInitializer
  }
 }
