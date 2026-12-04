@@ -4761,6 +4761,37 @@
       }
     },
     {
+      "id": "csharp-9.0.type-patterns",
+      "title": "Designation-free type patterns",
+      "introduced": "9.0",
+      "classification": "syntax-or-policy",
+      "reviewed": false,
+      "reference": "https://github.com/dotnet/csharplang/blob/main/proposals/csharp-9.0/patterns3.md#type-patterns",
+      "inventoryLine": 88,
+      "requires": [],
+      "conflicts": [],
+      "grammars": [
+        "Grammars/TypePatterns.ngr"
+      ],
+      "policies": [
+        "generated-syntax-context-checks"
+      ],
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/CSharp9TypePatternTests.cs",
+        "tests/CSNitrogen.Oracle.Tests/CSharp9TypePatternObservationTests.cs"
+      ],
+      "status": "implemented",
+      "scopeNote": "Definite designation-free types get a typed pattern node in switch labels, switch arms, and nested patterns. Ordinary terminal names retain expression-shaped syntax and require binding. Bare is type tests keep the existing syntax view.",
+      "coverage": {
+        "capabilities": [
+          "csharp9.type-patterns"
+        ],
+        "policies": [
+          "generated-syntax-context-checks"
+        ]
+      }
+    },
+    {
       "id": "foundation.empty-classes",
       "title": "Empty classes with ASCII names",
       "introduced": "1.0",

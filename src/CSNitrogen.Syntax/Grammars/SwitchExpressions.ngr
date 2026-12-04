@@ -4,6 +4,7 @@ syntax module CSharp.SwitchExpressions
  syntax ArmBindingStart = (CSharp.PatternMatching.VarKeyword ArmDesignation) /
    (CSharp.NamesTypes.TypeReference ArmDesignation);
  syntax ArmPattern = CSharp.RecursivePatterns.DiscardSubpattern /
+   with(CSharp.RecursivePatterns.InCasePattern = true) CSharp.RecursivePatterns.DesignationFreePatternStart /
    with(CSharp.RecursivePatterns.InCasePattern = true) CSharp.PatternMatching.RecursivePatternStart /
    (&ArmBindingStart CSharp.PatternMatching.BindingPattern) /
    CSharp.RecursivePatterns.ConstantSubpattern;

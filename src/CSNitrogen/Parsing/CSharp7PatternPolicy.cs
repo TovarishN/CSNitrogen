@@ -10,6 +10,9 @@ internal static class CSharp7PatternPolicy
         if (kind == "DeclarationPattern")
             return tree.ChildCount(node) > 0 ? CheckType(tree, DeclarationPatternNode.Create(tree, node).Type.Index, declaration: true) : null;
 
+        if (kind == "DesignationFreeTypePattern")
+            return tree.ChildCount(node) > 0 ? CheckType(tree, DesignationFreeTypePatternNode.Create(tree, node).Type.Index) : null;
+
         if (kind is ("PropertyPattern" or "PositionalPattern"))
         {
             if (tree.ChildCount(node) == 0) return null;
