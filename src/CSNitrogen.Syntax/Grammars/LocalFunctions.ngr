@@ -2,6 +2,8 @@ syntax module CSharp.LocalFunctions
 {
  extensible syntax LocalFunctionModifier {}
  extensible syntax SplitLocalFunctionModifiers {}
+ extensible syntax ExternalAsyncModifier {}
+ extensible syntax ExternalUnsafeModifier {}
  syntax GenericLocalFunctionSignature = TypeParameters:CSharp.Declarations.TypeParameters
    Parameters:CSharp.Attributes.ParameterList Constraints:CSharp.Declarations.TypeConstraints?;
  syntax LocalFunctionHeader = Name:CSharp.Lexical.Identifier

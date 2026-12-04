@@ -77,7 +77,6 @@ public class CSharp9LocalFunctionAttributeTests
         var profile = Assert.IsType<LanguageProfile>(ProfileResolver.Resolve("CSharp9").Profile);
         Assert.Contains("csharp9.local-function-attributes", profile.Features);
         Assert.DoesNotContain("csharp-9.0.attributes-on-local-functions", profile.MissingFeatures);
-        Assert.Contains("csharp-9.0.extern-local-functions", profile.MissingFeatures);
     }
 
     private static ParseDocument Parse(string source, string profile) =>

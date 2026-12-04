@@ -16,6 +16,7 @@ internal static class CSharp5ContextPolicy
  {
   if(owner<0)return false;
   if(AsynchronousLocalFunctionLocalFunctionDeclaration.Is(tree,owner))return true;
+  if(ExternLocalFunctionLocalFunctionDeclaration.Is(tree,owner))return ExternModifier(tree,owner,"async")>=0;
   if(LambdaExpressionExpression.Is(tree,owner))return LambdaExpressionExpression.Create(tree,owner).Async.HasValue;
   if(AnonymousMethodExpressionExpression.Is(tree,owner))return AnonymousMethodExpressionExpression.Create(tree,owner).Async.HasValue;
   if(!MethodDeclarationNode.Is(tree,owner))return false;
@@ -24,6 +25,15 @@ internal static class CSharp5ContextPolicy
   foreach(var modifier in MemberDeclarationNode.Create(tree,member).Modifiers)
    if(AsyncModifierModifier.Is(tree,modifier.Index))return true;
   return false;
+ }
+
+ internal static int ExternModifier(SyntaxTree tree,int owner,string spelling)
+ {
+  var modifiers=ExternLocalFunctionLocalFunctionDeclaration.Create(tree,owner).Modifiers;
+  if(modifiers.Index>=0)
+   foreach(var modifier in modifiers.Items)
+    if(modifier.Index>=0&&tree.GetText(modifier.Index).SequenceEqual(spelling))return modifier.Index;
+  return SyntaxTree.NoNode;
  }
 
  internal static int UnsafeLocalModifier(SyntaxTree tree,int owner)
@@ -41,6 +51,7 @@ internal static class CSharp5ContextPolicy
 
   if(SynchronousLocalFunctionLocalFunctionDeclaration.Is(tree,owner))
    return UnsafePart(SynchronousLocalFunctionLocalFunctionDeclaration.Create(tree,owner).Modifier);
+  if(ExternLocalFunctionLocalFunctionDeclaration.Is(tree,owner))return ExternModifier(tree,owner,"unsafe");
   if(!AsynchronousLocalFunctionLocalFunctionDeclaration.Is(tree,owner))return SyntaxTree.NoNode;
   int modifiers=AsynchronousLocalFunctionLocalFunctionDeclaration.Create(tree,owner).Modifiers.Index;
   if(modifiers<0||tree.ChildCount(modifiers)<3)return SyntaxTree.NoNode;
@@ -58,7 +69,7 @@ internal static class CSharp5ContextPolicy
   void Error(string code,int n,string message)=>issues.Add(new(code,message,tree.Span(n),IssueCategory.Syntax));
   bool Within(int n,int owner){for(int p=n;p>=0;p=tree.Parent(p))if(p==owner)return true;return false;}
   bool IsFunction(string kind)=>kind is "MethodDeclaration" or "LambdaExpression" or "AnonymousMethodExpression" or
-   "SynchronousLocalFunction" or "AsynchronousLocalFunction";
+   "SynchronousLocalFunction" or "AsynchronousLocalFunction" or "ExternLocalFunction";
   int Function(int n)
   {
    for(int p=tree.Parent(n);p>=0;p=tree.Parent(p))
@@ -92,6 +103,12 @@ internal static class CSharp5ContextPolicy
      if(Within(n,signature)||Within(n,Body(p)))return async;
      continue;
     }
+    if(kind=="ExternLocalFunction")
+    {
+     var signature=ExternLocalFunctionLocalFunctionDeclaration.Create(tree,p).Header.Signature;
+     if(Within(n,signature.Index))return Async(p);
+     continue;
+    }
     if(IsFunction(kind)&&Async(p)&&(kind!="MethodDeclaration"||Within(n,Body(p))))return true;
    }
    return false;
@@ -109,7 +126,7 @@ internal static class CSharp5ContextPolicy
      "StructDeclaration"=>Has(SyntaxView.Cast<StructDeclarationNode>(tree,p).Modifiers,"UnsafeModifier"),
      "InterfaceDeclaration"=>Has(SyntaxView.Cast<InterfaceDeclarationNode>(tree,p).Modifiers,"UnsafeModifier"),
      "DelegateDeclaration"=>Has(SyntaxView.Cast<DelegateDeclarationNode>(tree,p).Modifiers,"UnsafeModifier"),
-     "SynchronousLocalFunction" or "AsynchronousLocalFunction"=>UnsafeLocalModifier(tree,p)>=0,
+     "SynchronousLocalFunction" or "AsynchronousLocalFunction" or "ExternLocalFunction"=>UnsafeLocalModifier(tree,p)>=0,
      _=>false,
     };
     if(marked)return true;
@@ -180,6 +197,14 @@ internal static class CSharp5ContextPolicy
     if(mode.HasValue)Error("CSN2052",mode.Value.Index,Kind(mode.Value.Index) is "InParameter" or "InThisParameter"
      ?"The formal parameter list of an async function cannot contain in parameters."
      :"The formal parameter list of an async function cannot contain ref or out parameters.");
+    if(ExternLocalFunctionLocalFunctionDeclaration.Is(tree,owner)&&kind=="FixedParameter")
+    {
+     var parameter=FixedParameterNode.Create(tree,n);
+     if(SyntaxView.TryCast<TypeSyntaxTypeReference>(tree,parameter.Type.Index,out var type)&&
+      tree.ChildCount(type.Index)>=2&&type.Element.Index>=0&&type.Ranks.Count==0&&
+      Kind(type.Element.Index) is ("PointerTypeName" or "VoidPointerTypeName"))
+      Error("CSN2052",type.Index,"The formal parameter list of an async function cannot contain pointer parameters.");
+    }
    }
   }
   return issues.AsReadOnly();

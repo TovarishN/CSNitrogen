@@ -41,7 +41,7 @@ internal static class CSharp7RefPolicy
         int Property(int accessor) => Ancestor(accessor, "PropertyDeclaration", "IndexerDeclaration", "InterfaceProperty", "InterfaceIndexer",
             "EventPropertyDeclaration", "ExpressionBodiedEventProperty");
 
-        bool FunctionBoundary(string name) => name is "MethodDeclaration" or "SynchronousLocalFunction" or "AsynchronousLocalFunction" or
+        bool FunctionBoundary(string name) => name is "MethodDeclaration" or "SynchronousLocalFunction" or "AsynchronousLocalFunction" or "ExternLocalFunction" or
             "LambdaExpression" or "AnonymousMethodExpression" or "Accessor" or "IndexerDeclaration" or "EventAccessor" or "ArrowEventAccessor" or
             "ConstructorDeclaration" or "DestructorDeclaration" or "OperatorDeclaration" or "ConversionDeclaration" or
             "ExpressionBodiedProperty" or "ExpressionBodiedIndexer";

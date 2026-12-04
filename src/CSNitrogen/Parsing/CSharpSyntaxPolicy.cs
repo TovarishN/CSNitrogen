@@ -355,7 +355,7 @@ public static class CSharpSyntaxPolicy
         string Text(int node){var span=tree.Span(node);return tree.Text.Substring(span.Start,span.Length);}
         bool Boundary(int node)=>Kind(node) is "MethodDeclaration" or "OperatorDeclaration" or "ConversionDeclaration" or
             "Accessor" or "EventAccessor" or "ConstructorDeclaration" or "DestructorDeclaration" or "AnonymousMethodExpression" or "LambdaExpression" or
-            "SynchronousLocalFunction" or "AsynchronousLocalFunction";
+            "SynchronousLocalFunction" or "AsynchronousLocalFunction" or "ExternLocalFunction";
         int Owner(int node,bool inheritAnonymousUnsafeContext=false)
         {
             for(int parent=tree.Parent(node);parent>=0;parent=tree.Parent(parent))
