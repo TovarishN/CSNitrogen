@@ -67,6 +67,9 @@ internal static class CSharp5ContextPolicy
   return leading>=0?leading:UnsafePart(local.Trailing);
  }
 
+ internal static bool IsAwaitOperation(string kind) => kind is "AwaitExpression" or "AwaitUsingDeclaration" or
+  "AwaitUsingStatement" or "AwaitForeachStatement" or "AwaitDeconstructingForeachStatement";
+
  internal static IReadOnlyList<ParseIssue> Check(SyntaxTree tree,Version version,IReadOnlySet<int>? safeIteratorBodies=null)
  {
   if(version.Major<5)return Array.Empty<ParseIssue>();
@@ -77,7 +80,7 @@ internal static class CSharp5ContextPolicy
   bool Within(int n,int owner){for(int p=n;p>=0;p=tree.Parent(p))if(p==owner)return true;return false;}
   bool IsFunction(string kind)=>kind is "MethodDeclaration" or "LambdaExpression" or "AnonymousMethodExpression" or
    "StaticLambdaExpression" or "StaticAnonymousMethodExpression" or
-   "SynchronousLocalFunction" or "AsynchronousLocalFunction" or "ExternLocalFunction";
+   "SynchronousLocalFunction" or "AsynchronousLocalFunction" or "ExternLocalFunction" or "TopLevelStatementSequence";
   int Function(int n)
   {
    for(int p=tree.Parent(n);p>=0;p=tree.Parent(p))
@@ -87,10 +90,11 @@ internal static class CSharp5ContextPolicy
   int Member(int n)=>ContainingMember(tree,n);
   bool Has(SyntaxList<ModifierNode> modifiers,string kind)
   {foreach(var modifier in modifiers)if(Kind(modifier.Index)==kind)return true;return false;}
-  bool Async(int owner)=>IsAsyncFunction(tree,owner);
+  bool Async(int owner)=>owner>=0&&(Kind(owner)=="TopLevelStatementSequence"||IsAsyncFunction(tree,owner));
   int Body(int owner)=>Kind(owner) switch
   {
    "MethodDeclaration"=>SyntaxView.Cast<MethodDeclarationNode>(tree,owner).Body.Index,
+   "TopLevelStatementSequence"=>owner,
    "LambdaExpression"=>SyntaxView.Cast<LambdaExpressionExpression>(tree,owner).Body.Index,
    "AnonymousMethodExpression"=>SyntaxView.Cast<AnonymousMethodExpressionExpression>(tree,owner).Body.Index,
    "StaticLambdaExpression"=>StaticLambdaExpressionExpression.Create(tree,owner).Body.Index,
@@ -159,8 +163,7 @@ internal static class CSharp5ContextPolicy
   for(int n=0;n<tree.NodeCount;n++)
   {
    string kind=Kind(n);int owner;
-   if(kind is "AwaitExpression" or "AwaitUsingDeclaration" or "AwaitUsingStatement" or
-    "AwaitForeachStatement" or "AwaitDeconstructingForeachStatement")
+   if(IsAwaitOperation(kind))
    {
     int keyword=kind switch
     {

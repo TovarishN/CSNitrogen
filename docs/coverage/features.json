@@ -4737,10 +4737,28 @@
       "inventoryLine": 87,
       "requires": [],
       "conflicts": [],
-      "grammars": [],
-      "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "grammars": [
+        "Grammars/TopLevelStatements.ngr"
+      ],
+      "policies": [
+        "generated-syntax-context-checks",
+        "csharp5.source-context-checks"
+      ],
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/CSharp9TopLevelStatementTests.cs",
+        "tests/CSNitrogen.Oracle.Tests/CSharp9TopLevelStatementObservationTests.cs"
+      ],
+      "status": "implemented",
+      "scopeNote": "Top-level statements preserve the compilation-unit root and reuse statement syntax. Placement and await scope are checked per file. Entry-point generation, the implicit args parameter, and multi-file constraints require binding.",
+      "coverage": {
+        "capabilities": [
+          "csharp9.top-level-statements"
+        ],
+        "policies": [
+          "generated-syntax-context-checks",
+          "csharp5.source-context-checks"
+        ]
+      }
     },
     {
       "id": "foundation.empty-classes",

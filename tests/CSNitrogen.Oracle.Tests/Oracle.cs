@@ -11,11 +11,11 @@ internal static class Oracle
         return Directory.GetFiles(referencePath,"*.dll").Order(StringComparer.Ordinal)
             .Select(path => (MetadataReference)MetadataReference.CreateFromFile(path)).ToArray();
     });
-    public static Observation Observe(string source, LanguageVersion version)
+    public static Observation Observe(string source, LanguageVersion version, OutputKind outputKind = OutputKind.DynamicallyLinkedLibrary)
     {
         var tree=CSharpSyntaxTree.ParseText(source,new CSharpParseOptions(version,kind:SourceCodeKind.Regular));
         var compilation=CSharpCompilation.Create("OracleInput",[tree],References.Value,
-            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary,allowUnsafe:true));
+            new CSharpCompilationOptions(outputKind,allowUnsafe:true));
         return new(tree,tree.GetDiagnostics().ToArray(),compilation.GetDiagnostics().ToArray());
     }
 }

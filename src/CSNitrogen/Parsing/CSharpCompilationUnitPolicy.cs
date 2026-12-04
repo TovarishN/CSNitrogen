@@ -3,12 +3,14 @@ using Nitrogen;
 
 namespace CSNitrogen.Parsing;
 
-/// <summary>Source placement constraints that distinguish global attributes from type attributes.</summary>
+/// <summary>Source-local checks for compilation-unit placement and global attributes.</summary>
 internal static class CSharpCompilationUnitPolicy
 {
     internal static IReadOnlyList<ParseIssue> Check(SyntaxTree tree, Version version)
     {
         var issues = new List<ParseIssue>();
+        if (CompilationUnitNode.Is(tree, tree.Root) && tree.ChildCount(tree.Root) >= 4)
+            CheckTopLevelStatements(CompilationUnitNode.Create(tree, tree.Root));
         for (int index = 0; index < tree.NodeCount; index++)
         {
             // NamespaceMemberBody is transparent: a namespace member slot holds the
@@ -49,6 +51,42 @@ internal static class CSharpCompilationUnitPolicy
                     && name is "assembly" or "module")
                     issues.Add(new("CSN2012", "Global assembly/module attributes must appear at compilation-unit scope before namespace and type declarations.",
                         target.Span, IssueCategory.Syntax));
+            }
+        }
+
+        void CheckTopLevelStatements(CompilationUnitNode unit)
+        {
+            bool sawDeclaration = false;
+            foreach (var member in unit.Members)
+            {
+                if (member.Index < 0) continue;
+                if (!TopLevelStatementSequenceNamespaceMember.Is(tree, member.Index))
+                {
+                    sawDeclaration = true;
+                    continue;
+                }
+
+                var sequence = TopLevelStatementSequenceNamespaceMember.Create(tree, member.Index);
+                if (sawDeclaration)
+                {
+                    issues.Add(new("CSN2012", "Top-level statements must precede namespace and type declarations.",
+                        sequence.Span, IssueCategory.Syntax));
+                    continue;
+                }
+
+                bool onlyEmpty = sequence.Statements.Count > 0;
+                foreach (var statement in sequence.Statements)
+                {
+                    onlyEmpty &= statement.Index >= 0 && tree.GetText(statement.Index).SequenceEqual(";");
+                    if (AttributedLocalFunctionStatementStatement.Is(tree, statement.Index))
+                        CheckSections(AttributedLocalFunctionStatementStatement.Create(tree, statement.Index).Attributes);
+                }
+                if (onlyEmpty)
+                    issues.Add(new("CSN2012", "At least one top-level statement must be non-empty.",
+                        sequence.Span, IssueCategory.Syntax));
+
+                if (version.Major < 13)
+                    CSharp7RefPolicy.CheckRefLocalsInAsyncTopLevelStatements(tree, sequence.Index, issues);
             }
         }
     }

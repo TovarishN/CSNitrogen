@@ -140,4 +140,34 @@ internal static class CSharp7RefPolicy
         if (refReturn != RefFunction(owner, ownerKind))
             Error(refReturn ? "A ref return requires a ref-returning declaration." : "A ref-returning declaration requires a ref return.");
     }
+
+    internal static void CheckRefLocalsInAsyncTopLevelStatements(SyntaxTree tree, int sequence, List<ParseIssue> issues)
+    {
+        bool hasAwait = false;
+        List<int>? refLocals = null;
+        var pending = new Stack<int>();
+        pending.Push(sequence);
+        while (pending.TryPop(out int node))
+        {
+            string kind = tree.Language!.GetKindName(tree.Kind(node));
+            if (kind is "SynchronousLocalFunction" or "AsynchronousLocalFunction" or "ExternLocalFunction" or
+                "LambdaExpression" or "AnonymousMethodExpression" or "StaticLambdaExpression" or "StaticAnonymousMethodExpression")
+                continue;
+
+            hasAwait |= CSharp5ContextPolicy.IsAwaitOperation(kind);
+            if (IsRefLocal(kind))
+                (refLocals ??= []).Add(node);
+            for (int child = tree.ChildCount(node) - 1; child >= 0; child--)
+            {
+                int index = tree.Child(node, child);
+                if (index >= 0)
+                    pending.Push(index);
+            }
+        }
+
+        if (hasAwait && refLocals is not null)
+            foreach (int node in refLocals)
+                issues.Add(new("CSN2072", "Ref local declarations in async top-level statements require C# 13.",
+                    tree.Span(node), IssueCategory.Syntax));
+    }
 }
