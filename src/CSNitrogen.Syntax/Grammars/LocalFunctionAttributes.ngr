@@ -1,0 +1,7 @@
+syntax module CSharp.LocalFunctionAttributes
+{
+ extend syntax CSharp.Statements.Statement
+ {
+  | AttributedLocalFunctionStatement = Attributes:CSharp.Attributes.AttributeSection+ Value:CSharp.LocalFunctions.LocalFunctionDeclaration
+ }
+}

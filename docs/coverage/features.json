@@ -4390,10 +4390,38 @@
       "inventoryLine": 97,
       "requires": [],
       "conflicts": [],
+      "grammars": [
+        "Grammars/LocalFunctionAttributes.ngr"
+      ],
+      "policies": [],
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/CSharp9LocalFunctionAttributeTests.cs",
+        "tests/CSNitrogen.Oracle.Tests/CSharp9LocalFunctionAttributeObservationTests.cs"
+      ],
+      "status": "implemented",
+      "scopeNote": "Declaration attributes wrap existing local function syntax. Parameter and type parameter attributes reuse the existing version gate. Attribute effects require binding. The same proposal specifies external local functions separately.",
+      "coverage": {
+        "capabilities": [
+          "csharp9.local-function-attributes"
+        ],
+        "policies": []
+      }
+    },
+    {
+      "id": "csharp-9.0.extern-local-functions",
+      "title": "External local functions",
+      "introduced": "9.0",
+      "classification": "syntax-or-policy",
+      "reviewed": false,
+      "reference": "https://github.com/dotnet/csharplang/blob/main/proposals/csharp-9.0/local-function-attributes.md",
+      "inventoryLine": 97,
+      "requires": [],
+      "conflicts": [],
       "grammars": [],
       "policies": [],
       "fixtures": [],
-      "status": "unimplemented"
+      "status": "unimplemented",
+      "scopeNote": "The proposal also adds the static extern modifier combination and a semicolon body for local functions."
     },
     {
       "id": "csharp-9.0.covariant-return-types",
