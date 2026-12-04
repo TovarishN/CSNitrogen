@@ -4155,31 +4155,37 @@
       "id": "csharp-8.0.obsolete-on-property-accessors",
       "title": "Obsolete on property accessors",
       "introduced": "8.0",
-      "classification": "syntax-or-policy",
-      "reviewed": false,
+      "classification": "semantic-or-tooling",
+      "reviewed": true,
       "reference": "https://github.com/dotnet/csharplang/issues/2152",
       "inventoryLine": 116,
       "requires": [],
       "conflicts": [],
       "grammars": [],
       "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "fixtures": [
+        "tests/CSNitrogen.Oracle.Tests/CSharp8BindingObservationTests.cs"
+      ],
+      "status": "unimplemented",
+      "scopeNote": "Existing accessor declarations already accept attribute lists. Binding System.Obsolete to a specific accessor and warning at usages of that accessor require semantic analysis."
     },
     {
       "id": "csharp-8.0.permit-t-is-null-on-unconstrained-type-parameter",
       "title": "Permit t is null on unconstrained type parameter",
       "introduced": "8.0",
-      "classification": "syntax-or-policy",
-      "reviewed": false,
+      "classification": "semantic-or-tooling",
+      "reviewed": true,
       "reference": "https://github.com/dotnet/csharplang/issues/1284",
       "inventoryLine": 117,
       "requires": [],
       "conflicts": [],
       "grammars": [],
       "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "fixtures": [
+        "tests/CSNitrogen.Oracle.Tests/CSharp8BindingObservationTests.cs"
+      ],
+      "status": "unimplemented",
+      "scopeNote": "Existing constant pattern syntax accepts null. Matching an unconstrained type parameter requires binding the operand type."
     },
     {
       "id": "csharp-8.0.ranges-and-indexes",
@@ -4360,16 +4366,19 @@
       "id": "csharp-8.0.unmanaged-generic-structs",
       "title": "Unmanaged generic structs",
       "introduced": "8.0",
-      "classification": "syntax-or-policy",
-      "reviewed": false,
+      "classification": "semantic-or-tooling",
+      "reviewed": true,
       "reference": "https://github.com/dotnet/csharplang/issues/1744",
       "inventoryLine": 112,
       "requires": [],
       "conflicts": [],
       "grammars": [],
       "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "fixtures": [
+        "tests/CSNitrogen.Oracle.Tests/CSharp8BindingObservationTests.cs"
+      ],
+      "status": "unimplemented",
+      "scopeNote": "Constructed type syntax and unmanaged constraints already exist. Determining whether the fields of a constructed struct satisfy the unmanaged constraint requires semantic analysis."
     },
     {
       "id": "csharp-9.0.attributes-on-local-functions",
