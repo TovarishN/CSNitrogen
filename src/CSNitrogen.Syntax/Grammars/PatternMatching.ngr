@@ -18,7 +18,7 @@ syntax module CSharp.PatternMatching
  syntax NamedMultiplicationPattern = CSharp.NamesTypes.TypeNamePrefix? CSharp.NamesTypes.QualifiedName
    CSharp.NamesTypes.TypeNameSuffix? CSharp.Expressions.MultiplyOp &CSharp.Expressions.Expression;
  syntax IsBindingPattern = !CSharp.Expressions.ConditionalTypeOperand !CSharp.Expressions.AdditionalArrayConditionalPrefix
-   !NamedMultiplicationPattern BindingPattern;
+   !NamedMultiplicationPattern !RecursivePatternStart BindingPattern;
  extend syntax CSharp.Expressions.IsPatternStart
  {
   | BoundPatternStart = Value:IsBindingPattern
@@ -29,13 +29,15 @@ syntax module CSharp.PatternMatching
  {
   | IsPatternExpression = Value:CSharp.Expressions.Expression "is" Pattern:IsBindingPattern precedence 130 left
   | IsConstantPatternExpression = Value:CSharp.Expressions.Expression "is"
-    !(!NamedMultiplicationPattern CSharp.Expressions.TypeOperatorOperand !ConstantContinuation)
+    !RecursivePatternStart !(!NamedMultiplicationPattern CSharp.Expressions.TypeOperatorOperand !ConstantContinuation)
     Pattern:CSharp.Expressions.Expression precedence 130 left
  }
  extend syntax CSharp.Statements.SwitchLabelExtension
  {
-  | PatternSwitchLabel = "case" !(CSharp.NamesTypes.TypeReference WhenKeyword) !NamedMultiplicationPattern
+  | PatternSwitchLabel = "case" !RecursiveSwitchPatternStart !(CSharp.NamesTypes.TypeReference WhenKeyword) !NamedMultiplicationPattern
     Pattern:BindingPattern Guard:WhenClause? ":"
-  | GuardedConstantSwitchLabel = "case" Value:CSharp.Expressions.Expression Guard:WhenClause ":"
+  | GuardedConstantSwitchLabel = "case" !RecursiveSwitchPatternStart Value:CSharp.Expressions.Expression Guard:WhenClause ":"
  }
+ extensible syntax RecursivePatternStart { }
+ extensible syntax RecursiveSwitchPatternStart { }
 }

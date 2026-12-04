@@ -71,6 +71,7 @@ language CSharp13
   grammar ../../Grammars/NullableReferenceUnsafe.ngr;
   grammar ../../Grammars/NullableReferenceConstraints.ngr;
   grammar ../../Grammars/NullForgiving.ngr;
+  grammar ../../Grammars/RecursivePatterns.ngr;
   grammar ../../Grammars/AlternateVerbatimInterpolation.ngr;
   grammar ../../Grammars/StaticLocalFunctions.ngr;
   grammar ../../Grammars/StaticUnsafeLocalFunctions.ngr;

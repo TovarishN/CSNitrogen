@@ -4253,6 +4253,38 @@
       "inventoryLine": 106,
       "requires": [],
       "conflicts": [],
+      "grammars": [
+        "Grammars/RecursivePatterns.ngr"
+      ],
+      "policies": [
+        "generated-syntax-context-checks"
+      ],
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/CSharp8RecursivePatternTests.cs",
+        "tests/CSNitrogen.Oracle.Tests/CSharp8RecursivePatternObservationTests.cs"
+      ],
+      "status": "implemented",
+      "coverage": {
+        "capabilities": [
+          "csharp8.recursive-patterns"
+        ],
+        "policies": [
+          "generated-syntax-context-checks"
+        ]
+      }
+    },
+    {
+      "id": "csharp-8.0.switch-expressions",
+      "title": "Switch expressions",
+      "introduced": "8.0",
+      "classification": "syntax-or-policy",
+      "reviewed": false,
+      "reference": "https://github.com/dotnet/csharplang/blob/main/proposals/csharp-8.0/patterns.md#switch-expression",
+      "inventoryLine": 106,
+      "requires": [
+        "csharp-8.0.recursive-patterns"
+      ],
+      "conflicts": [],
       "grammars": [],
       "policies": [],
       "fixtures": [],
