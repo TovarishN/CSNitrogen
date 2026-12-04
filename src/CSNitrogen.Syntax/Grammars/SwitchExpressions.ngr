@@ -15,7 +15,7 @@ syntax module CSharp.SwitchExpressions
 
  extend syntax CSharp.Expressions.Expression
  {
-  | SwitchExpression = Governing:CSharp.Expressions.Expression "switch" "{" Arms:SwitchExpressionArms? "}"
+  | SwitchExpression = Governing:CSharp.Expressions.Expression "switch" "{" Arms:(with(CSharp.Expressions.InRelationalPatternOperand = false) SwitchExpressionArms)? "}"
     precedence 163 left
  }
 }

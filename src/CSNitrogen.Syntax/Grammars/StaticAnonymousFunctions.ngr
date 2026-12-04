@@ -11,19 +11,19 @@ syntax module CSharp.StaticAnonymousFunctions
  extend syntax CSharp.Expressions.Expression
  {
   | StaticLambdaExpression =
-    (!context(CSharp.Expressions.BeforeSwitchArmArrow) &StaticAsyncPrefix with(CSharp.Core.Await = true)
+    (!context(CSharp.Expressions.InRelationalPatternOperand) !context(CSharp.Expressions.BeforeSwitchArmArrow) &StaticAsyncPrefix with(CSharp.Core.Await = true)
       (Modifiers:StaticAnonymousModifiers Parameters:CSharp.Lambdas.LambdaSignature "=>" Body:CSharp.Lambdas.LambdaBody)) /
-    (!context(CSharp.Expressions.BeforeSwitchArmArrow) !StaticAsyncPrefix
+    (!context(CSharp.Expressions.InRelationalPatternOperand) !context(CSharp.Expressions.BeforeSwitchArmArrow) !StaticAsyncPrefix
       (Modifiers:StaticAnonymousModifiers Parameters:CSharp.Lambdas.LambdaSignature "=>" Body:CSharp.Lambdas.LambdaBody))
     precedence 10 right
 
   | StaticAnonymousMethodExpression =
     (&StaticAsyncPrefix with(CSharp.Core.Await = true)
       (Modifiers:StaticAnonymousModifiers "delegate" Parameters:CSharp.AnonymousMethods.AnonymousParameters?
-       Body:with(CSharp.Expressions.BeforeSwitchArmArrow = false) CSharp.Statements.Block)) /
+       Body:with(CSharp.Expressions.BeforeSwitchArmArrow = false) with(CSharp.Expressions.InRelationalPatternOperand = false) CSharp.Statements.Block)) /
     (!StaticAsyncPrefix
       (Modifiers:StaticAnonymousModifiers "delegate" Parameters:CSharp.AnonymousMethods.AnonymousParameters?
-       Body:with(CSharp.Expressions.BeforeSwitchArmArrow = false) CSharp.Statements.Block))
+       Body:with(CSharp.Expressions.BeforeSwitchArmArrow = false) with(CSharp.Expressions.InRelationalPatternOperand = false) CSharp.Statements.Block))
  }
 
  extend syntax CSharp.Expressions.AdditionalCastFollower

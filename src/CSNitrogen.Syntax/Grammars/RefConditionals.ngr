@@ -6,7 +6,7 @@ syntax module CSharp.RefConditionals
  }
  extend syntax CSharp.Expressions.Expression
  {
-  | RefConditionalExpression = Condition:CSharp.Expressions.Expression "?" True:CSharp.RefReturns.RefOperand
+  | RefConditionalExpression = Condition:CSharp.Expressions.Expression !context(CSharp.Expressions.InRelationalPatternOperand) "?" True:CSharp.RefReturns.RefOperand
     ":" False:CSharp.RefReturns.RefOperand precedence 60 right
  }
 }

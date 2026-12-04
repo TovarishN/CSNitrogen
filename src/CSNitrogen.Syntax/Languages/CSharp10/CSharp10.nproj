@@ -31,6 +31,7 @@ language CSharp10
   grammar ../../Grammars/StaticAnonymousFunctions.ngr;
   grammar ../../Grammars/TopLevelStatements.ngr;
   grammar ../../Grammars/TypePatterns.ngr;
+  grammar ../../Grammars/RelationalPatterns.ngr;
   grammar ../../Grammars/ObjectInitializers.ngr;
   grammar ../../Grammars/AnonymousTypes.ngr;
   grammar ../../Grammars/ImplicitArrays.ngr;

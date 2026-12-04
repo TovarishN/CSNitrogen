@@ -48,7 +48,7 @@ syntax module CSharp.RecursivePatterns
  }
  extend syntax CSharp.Expressions.Expression
  {
-  | IsRecursivePatternExpression = Value:CSharp.Expressions.Expression "is"
+  | IsRecursivePatternExpression = Value:CSharp.Expressions.Expression !context(CSharp.Expressions.InRelationalPatternOperand) "is"
     Pattern:CSharp.PatternMatching.RecursivePatternStart precedence 130 left
  }
  extend syntax CSharp.Statements.SwitchLabelExtension

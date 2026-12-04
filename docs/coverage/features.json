@@ -4761,6 +4761,37 @@
       }
     },
     {
+      "id": "csharp-9.0.relational-patterns",
+      "title": "Relational patterns",
+      "introduced": "9.0",
+      "classification": "syntax-or-policy",
+      "reviewed": false,
+      "reference": "https://github.com/dotnet/csharplang/blob/main/proposals/csharp-9.0/patterns3.md#relational-patterns",
+      "inventoryLine": 88,
+      "requires": [],
+      "conflicts": [],
+      "grammars": [
+        "Grammars/RelationalPatterns.ngr"
+      ],
+      "policies": [
+        "generated-syntax-context-checks"
+      ],
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/CSharp9RelationalPatternTests.cs",
+        "tests/CSNitrogen.Oracle.Tests/CSharp9RelationalPatternObservationTests.cs"
+      ],
+      "status": "implemented",
+      "scopeNote": "The typed operator and operand are shared by is, switch labels, switch arms, and nested patterns. Outer comparison and weaker operators remain outside the operand. Constantness and comparison validity require binding.",
+      "coverage": {
+        "capabilities": [
+          "csharp9.relational-patterns"
+        ],
+        "policies": [
+          "generated-syntax-context-checks"
+        ]
+      }
+    },
+    {
       "id": "csharp-9.0.type-patterns",
       "title": "Designation-free type patterns",
       "introduced": "9.0",
