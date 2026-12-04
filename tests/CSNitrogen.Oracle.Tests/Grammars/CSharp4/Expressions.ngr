@@ -1,5 +1,6 @@
 syntax module CSharp.Expressions
 {
+ context BeforeSwitchArmArrow;
  extensible syntax ConditionalTypeOperand {}
  extensible syntax ConditionalBranchStart {}
  syntax TypeOperatorOperand = Value:(ConditionalTypeOperand / CSharp.NamesTypes.TypeReference);

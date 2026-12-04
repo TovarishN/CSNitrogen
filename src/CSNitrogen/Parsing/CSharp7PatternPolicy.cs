@@ -5,7 +5,7 @@ namespace CSNitrogen.Parsing;
 
 internal static class CSharp7PatternPolicy
 {
-    internal static string? Check(SyntaxTree tree, int node, string kind)
+    internal static string? Check(SyntaxTree tree, int node, string kind, Version version)
     {
         if (kind == "DeclarationPattern")
             return tree.ChildCount(node) > 0 ? CheckType(tree, DeclarationPatternNode.Create(tree, node).Type.Index, declaration: true) : null;
@@ -30,8 +30,15 @@ internal static class CSharp7PatternPolicy
         };
         while (ParenthesizedExpressionExpression.Is(tree, value))
             value = ParenthesizedExpressionExpression.Create(tree, value).Value.Index;
-        if (TupleExpressionExpression.Is(tree, value) || InvocationExpressionExpression.Is(tree, value))
+        if (TupleExpressionExpression.Is(tree, value))
             return "This pattern requires positional-pattern support.";
+        if (InvocationExpressionExpression.Is(tree, value))
+        {
+            int target = InvocationExpressionExpression.Create(tree, value).Target.Index;
+            if (version.Major < 8 || !NameExpressionExpression.Is(tree, target) ||
+                !tree.GetText(target).SequenceEqual("nameof"))
+                return "This pattern requires positional-pattern support.";
+        }
         if (AssignmentExpressionExpression.Is(tree, value) || RefAssignmentExpressionExpression.Is(tree, value) ||
             NullCoalescingAssignmentExpressionExpression.Is(tree, value) || LambdaExpressionExpression.Is(tree, value))
             return "A constant pattern cannot be an assignment or lambda expression.";

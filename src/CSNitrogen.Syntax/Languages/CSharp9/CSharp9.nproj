@@ -72,6 +72,7 @@ language CSharp9
   grammar ../../Grammars/NullableReferenceConstraints.ngr;
   grammar ../../Grammars/NullForgiving.ngr;
   grammar ../../Grammars/RecursivePatterns.ngr;
+  grammar ../../Grammars/SwitchExpressions.ngr;
   grammar ../../Grammars/AlternateVerbatimInterpolation.ngr;
   grammar ../../Grammars/StaticLocalFunctions.ngr;
   grammar ../../Grammars/StaticUnsafeLocalFunctions.ngr;

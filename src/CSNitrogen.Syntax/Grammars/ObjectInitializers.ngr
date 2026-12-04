@@ -11,6 +11,6 @@ syntax module CSharp.ObjectInitializers
  syntax Initializer = ObjectInitializer / CollectionInitializer / InitializerExtension;
  extend syntax CSharp.Expressions.Expression
  {
-  | InitializedObjectExpression = "new" Type:CSharp.NamesTypes.TypeBase Arguments:CSharp.Expressions.Arguments? Initializer:Initializer
+  | InitializedObjectExpression = "new" Type:CSharp.NamesTypes.TypeBase Arguments:CSharp.Expressions.Arguments? Initializer:with(CSharp.Expressions.BeforeSwitchArmArrow = false) Initializer
  }
 }

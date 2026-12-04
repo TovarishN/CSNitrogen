@@ -35,7 +35,7 @@ syntax module CSharp.NullableReferenceTypes
  }
  extend syntax CSharp.Expressions.Expression
  {
-  | AnnotatedSizedArrayExpression = "new" Element:AnnotatedArrayType "[" Sizes:(CSharp.Expressions.Expression; ",")+ "]"
+  | AnnotatedSizedArrayExpression = "new" Element:AnnotatedArrayType "[" Sizes:with(CSharp.Expressions.BeforeSwitchArmArrow = false) (CSharp.Expressions.Expression; ",")+ "]"
     Ranks:CSharp.NamesTypes.ArrayRank* Initializer:CSharp.Expressions.ArrayInitializer?
   | AnnotatedInitializedArrayExpression = "new" Type:AnnotatedArrayType Initializer:CSharp.Expressions.ArrayInitializer
  }
