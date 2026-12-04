@@ -88,6 +88,7 @@ syntax module CSharp.Expressions
  syntax ExpressionFragment = Value:Expression;
  extensible syntax AdditionalPatternConstantContinuation { }
  extensible syntax AdditionalArrayConditionalPrefix { }
+ extensible syntax ExplicitTupleCreationPrefix { }
  context TypeOperatorType;
  // A switch arm reserves its outer arrow. Delimited expressions restore ordinary lambda syntax.
  context BeforeSwitchArmArrow;

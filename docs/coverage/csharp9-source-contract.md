@@ -1,0 +1,5 @@
+# CSharp9 source contract
+
+CSharp9 is a partial syntax profile.
+
+Target-typed object creation starts in C# 9. The selectable grammar exposes a typed node with a required argument list and an optional object or collection initializer. It reuses existing argument and initializer rules. A tuple-shaped argument list followed by an initializer belongs to target-typed creation. A tuple type followed by a nullable marker, array brackets or an argument list keeps the existing explicit syntax. The coalescing operator leaves the preceding creation implicit. The syntax profile accepts statement-expression and other expression positions allowed by the object-creation grammar. Target-type inference, construction conversions, and constructor binding require semantic analysis. [C# 9 proposal](https://github.com/dotnet/csharplang/blob/main/proposals/csharp-9.0/target-typed-new.md) · [Parser witnesses](../../tests/CSNitrogen.Tests/Syntax/CSharp9TargetTypedNewTests.cs) · [Compiler observations](../../tests/CSNitrogen.Oracle.Tests/CSharp9TargetTypedNewObservationTests.cs)
