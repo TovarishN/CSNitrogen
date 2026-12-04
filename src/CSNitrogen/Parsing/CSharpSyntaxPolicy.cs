@@ -103,7 +103,7 @@ public static class CSharpSyntaxPolicy
                     {
                         string guardKind = Kind(condition.Index);
                         if (IsAssignmentKind(guardKind) || guardKind is ("ConditionalExpression" or
-                            "RefConditionalExpression" or "QueryExpression" or "LambdaExpression"))
+                            "RefConditionalExpression" or "QueryExpression" or "LambdaExpression" or "StaticLambdaExpression"))
                             issues.Add(new("CSN2078", "Parenthesize this expression in a switch arm guard.",
                                 condition.Span, IssueCategory.Syntax));
                     }
@@ -355,12 +355,12 @@ public static class CSharpSyntaxPolicy
         string Text(int node){var span=tree.Span(node);return tree.Text.Substring(span.Start,span.Length);}
         bool Boundary(int node)=>Kind(node) is "MethodDeclaration" or "OperatorDeclaration" or "ConversionDeclaration" or
             "Accessor" or "EventAccessor" or "ConstructorDeclaration" or "DestructorDeclaration" or "AnonymousMethodExpression" or "LambdaExpression" or
-            "SynchronousLocalFunction" or "AsynchronousLocalFunction" or "ExternLocalFunction";
+            "StaticAnonymousMethodExpression" or "StaticLambdaExpression" or "SynchronousLocalFunction" or "AsynchronousLocalFunction" or "ExternLocalFunction";
         int Owner(int node,bool inheritAnonymousUnsafeContext=false)
         {
             for(int parent=tree.Parent(node);parent>=0;parent=tree.Parent(parent))
                 if(Boundary(parent) &&
-                    !(inheritAnonymousUnsafeContext && Kind(parent) is ("AnonymousMethodExpression" or "LambdaExpression")))
+                    !(inheritAnonymousUnsafeContext && Kind(parent) is ("AnonymousMethodExpression" or "LambdaExpression" or "StaticAnonymousMethodExpression" or "StaticLambdaExpression")))
                     return parent;
             return SyntaxTree.NoNode;
         }
@@ -472,7 +472,7 @@ public static class CSharpSyntaxPolicy
 
     private static bool IsStackAllocation(string kind) => kind is "StackAllocExpression" or "InitializedStackAllocExpression";
 
-    private static bool IsPrimaryKind(string kind, Version version) => (version.Major >= 8 && IsStackAllocation(kind)) || kind is "GenericNameExpression" or "GenericBaseMemberExpression" or "GenericPredefinedMemberExpression" or "GenericMemberExpression" or "UnboundTypeOfExpression" or "AnonymousMethodExpression" or "DefaultValueExpression" or "DefaultLiteralExpression" or "AliasNameExpression" or "GenericPointerMemberExpression" or "NameExpression" or "LiteralExpression" or
+    private static bool IsPrimaryKind(string kind, Version version) => (version.Major >= 8 && IsStackAllocation(kind)) || kind is "GenericNameExpression" or "GenericBaseMemberExpression" or "GenericPredefinedMemberExpression" or "GenericMemberExpression" or "UnboundTypeOfExpression" or "AnonymousMethodExpression" or "StaticAnonymousMethodExpression" or "DefaultValueExpression" or "DefaultLiteralExpression" or "AliasNameExpression" or "GenericPointerMemberExpression" or "NameExpression" or "LiteralExpression" or
         "NumericLiteralExpression" or "LeadingSeparatorNumericLiteralExpression" or "TupleExpression" or "ThisExpression" or
         "BaseMemberExpression" or "BaseIndexExpression" or "NamedBaseIndexExpression" or "MixedNamedBaseIndexExpression" or "InBaseIndexExpression" or "ParenthesizedExpression" or "ObjectCreationExpression" or "TargetTypedNewExpression" or "InitializedObjectExpression" or "AnonymousObjectExpression" or "ImplicitArrayExpression" or
         "SizedArrayExpression" or "InitializedArrayExpression" or "SizeOfBuiltinExpression" or "TypeOfExpression" or

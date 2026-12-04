@@ -42,7 +42,7 @@ internal static class CSharp7RefPolicy
             "EventPropertyDeclaration", "ExpressionBodiedEventProperty");
 
         bool FunctionBoundary(string name) => name is "MethodDeclaration" or "SynchronousLocalFunction" or "AsynchronousLocalFunction" or "ExternLocalFunction" or
-            "LambdaExpression" or "AnonymousMethodExpression" or "Accessor" or "IndexerDeclaration" or "EventAccessor" or "ArrowEventAccessor" or
+            "LambdaExpression" or "AnonymousMethodExpression" or "StaticLambdaExpression" or "StaticAnonymousMethodExpression" or "Accessor" or "IndexerDeclaration" or "EventAccessor" or "ArrowEventAccessor" or
             "ConstructorDeclaration" or "DestructorDeclaration" or "OperatorDeclaration" or "ConversionDeclaration" or
             "ExpressionBodiedProperty" or "ExpressionBodiedIndexer";
 
@@ -132,7 +132,7 @@ internal static class CSharp7RefPolicy
             }
             return;
         }
-        if (ownerKind is "LambdaExpression" or "AnonymousMethodExpression")
+        if (ownerKind is "LambdaExpression" or "AnonymousMethodExpression" or "StaticLambdaExpression" or "StaticAnonymousMethodExpression")
         {
             if (refReturn && CSharp5ContextPolicy.IsAsyncFunction(tree, owner)) Error("An async function cannot return by reference.");
             return; // A non-async anonymous function's return mode depends on its target delegate.

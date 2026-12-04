@@ -12,6 +12,7 @@ internal static class CSharp7ThrowExpressionPolicy
             issues.Add(new("CSN2070", "A throw expression must be a conditional arm, the right operand of ??, or an expression body.",
                 throwExpression.Span, IssueCategory.Syntax));
         if (LambdaExpressionExpression.Is(tree, throwExpression.Operand.Index) ||
+            StaticLambdaExpressionExpression.Is(tree, throwExpression.Operand.Index) ||
             QueryExpressionExpression.Is(tree, throwExpression.Operand.Index))
             issues.Add(new("CSN2071", "A throw expression operand must be a null-coalescing expression.",
                 throwExpression.Operand.Span, IssueCategory.Syntax));
@@ -34,6 +35,8 @@ internal static class CSharp7ThrowExpressionPolicy
             return NullCoalescingExpressionExpression.Create(tree, parent).Right.Index == node;
         if (LambdaExpressionExpression.Is(tree, parent))
             return LambdaExpressionExpression.Create(tree, parent).Body.Index == node;
+        if (StaticLambdaExpressionExpression.Is(tree, parent))
+            return StaticLambdaExpressionExpression.Create(tree, parent).Body.Index == node;
         if (SwitchExpressionArmNode.Is(tree, parent))
             return SwitchExpressionArmNode.Create(tree, parent).Value.Index == node;
         if (!ExpressionClauseNode.Is(tree, parent)) return false;

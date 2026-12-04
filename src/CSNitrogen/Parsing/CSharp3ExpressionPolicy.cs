@@ -13,7 +13,7 @@ internal static class CSharp3ExpressionPolicy
   for(int n=0;n<tree.NodeCount;n++)
   {
    string kind=Kind(n);
-   if(kind is "LambdaExpression" or "QueryExpression")
+   if(kind is "LambdaExpression" or "StaticLambdaExpression" or "QueryExpression")
    {
     if(version.Major<3){issues.Add(new("CSN2031","This expression requires C# 3.",tree.Span(n),IssueCategory.UnavailableFeature));continue;}
     // Anonymous functions and queries are non-assignment expressions, not

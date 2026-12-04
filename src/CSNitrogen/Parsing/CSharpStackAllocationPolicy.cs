@@ -16,7 +16,7 @@ internal static class CSharpStackAllocationPolicy
         for (int ancestor = tree.Parent(node); ancestor >= 0; ancestor = tree.Parent(ancestor))
         {
             string kind = Kind(tree, ancestor);
-            if (kind is "SynchronousLocalFunction" or "AsynchronousLocalFunction" or "ExternLocalFunction" or "LambdaExpression" or "AnonymousMethodExpression")
+            if (kind is "SynchronousLocalFunction" or "AsynchronousLocalFunction" or "ExternLocalFunction" or "LambdaExpression" or "AnonymousMethodExpression" or "StaticLambdaExpression" or "StaticAnonymousMethodExpression")
                 break;
             if (kind is "CatchClause" or "FinallyClause")
                 return "Stack allocation is prohibited in a catch or finally clause.";

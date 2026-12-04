@@ -40,7 +40,8 @@ internal static class CSharp7PatternPolicy
                 return "This pattern requires positional-pattern support.";
         }
         if (AssignmentExpressionExpression.Is(tree, value) || RefAssignmentExpressionExpression.Is(tree, value) ||
-            NullCoalescingAssignmentExpressionExpression.Is(tree, value) || LambdaExpressionExpression.Is(tree, value))
+            NullCoalescingAssignmentExpressionExpression.Is(tree, value) || LambdaExpressionExpression.Is(tree, value) ||
+            StaticLambdaExpressionExpression.Is(tree, value))
             return "A constant pattern cannot be an assignment or lambda expression.";
         if (NullForgivingExpressionExpression.Is(tree, value))
             return "A constant pattern cannot use the null-forgiving operator.";
