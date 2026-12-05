@@ -194,6 +194,7 @@ public static class CSharpSyntaxPolicy
                 {
                     "AssignmentExpression" => assignment.Target,
                     "RefAssignmentExpression" => RefAssignmentExpressionExpression.Create(tree, n).Target,
+                    "UnsignedRightShiftAssignmentExpression" => UnsignedRightShiftAssignmentExpressionExpression.Create(tree, n).Target,
                     _ => NullCoalescingAssignmentExpressionExpression.Create(tree, n).Target
                 };
                 if(target.Index<0)continue;
@@ -264,7 +265,7 @@ public static class CSharpSyntaxPolicy
                             type.Span, IssueCategory.Syntax));
             }
             if(tree.ChildCount(n)>0 && kind is "MultiplyExpression" or "DivideExpression" or "RemainderExpression" or
-                "AddExpression" or "SubtractExpression" or "ShiftLeftExpression" or "ShiftRightExpression")
+                "AddExpression" or "SubtractExpression" or "ShiftLeftExpression" or "ShiftRightExpression" or "UnsignedRightShiftExpression")
             {
                 var left=kind switch
                 {
@@ -274,7 +275,8 @@ public static class CSharpSyntaxPolicy
                     "AddExpression" => SyntaxView.Cast<AddExpressionExpression>(tree,n).Left,
                     "SubtractExpression" => SyntaxView.Cast<SubtractExpressionExpression>(tree,n).Left,
                     "ShiftLeftExpression" => SyntaxView.Cast<ShiftLeftExpressionExpression>(tree,n).Left,
-                    _ => SyntaxView.Cast<ShiftRightExpressionExpression>(tree,n).Left
+                    "ShiftRightExpression" => SyntaxView.Cast<ShiftRightExpressionExpression>(tree,n).Left,
+                    _ => UnsignedRightShiftExpressionExpression.Create(tree, n).Left
                 };
                 if(Kind(left.Index) is "IsExpression" or "AsExpression" or "IsPatternExpression" or "IsConstantPatternExpression" or "IsRecursivePatternExpression")
                     issues.Add(new("CSN2016","A type-operator result requires parentheses before an operator at this tighter precedence.",tree.Span(n),IssueCategory.Syntax));
@@ -484,7 +486,7 @@ public static class CSharpSyntaxPolicy
         new("CSN2003", message, span, IssueCategory.UnavailableFeature);
 
     internal static bool IsAssignmentKind(string kind) =>
-        kind is "AssignmentExpression" or "RefAssignmentExpression" or "NullCoalescingAssignmentExpression";
+        kind is "AssignmentExpression" or "RefAssignmentExpression" or "NullCoalescingAssignmentExpression" or "UnsignedRightShiftAssignmentExpression";
 
     private static bool IsPrefixUnaryKind(string kind) =>
         kind is "UnaryExpression" or "IndexFromEndExpression" or "CastExpression" or

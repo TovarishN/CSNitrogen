@@ -39,6 +39,7 @@ language CSharp11
   grammar ../../Grammars/RecordDeclarations.ngr;
   grammar ../../Grammars/WithExpressions.ngr;
   grammar ../../Grammars/GlobalUsingDirectives.ngr;
+  grammar ../../Grammars/UnsignedRightShift.ngr;
   grammar ../../Grammars/FileLocalTypes.ngr;
   grammar ../../Grammars/FileScopedNamespaces.ngr;
   grammar ../../Grammars/ExtendedPropertyPatterns.ngr;
