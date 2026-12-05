@@ -2,9 +2,10 @@ syntax module CSharp.RecursivePatterns
 {
  context InCasePattern;
  context AfterIs;
+ context AllowExtendedPropertyName;
  token NameofSpelling = "nameof" !(CSharp.Lexical.IdPart / CSharp.Lexical.ScalarPart / CSharp.Lexical.UnicodePart);
 
- syntax PropertyName = Name:CSharp.Lexical.Identifier ":" !":";
+ syntax PropertyName = !ExtendedPropertyHeadExclusion Name:CSharp.Lexical.Identifier Tail:PropertyNameTail? ":" !":";
  syntax PatternDesignation = !(context(InCasePattern) CSharp.PatternMatching.WhenKeyword)
    !CSharp.PatternMatching.PatternDesignationExclusion Value:CSharp.PatternMatching.PatternDesignation;
  syntax RecursiveDesignation = TupleDesignation / CSharp.PatternMatching.PatternDesignation;
@@ -17,7 +18,7 @@ syntax module CSharp.RecursivePatterns
  syntax Pattern = CSharp.PatternMatching.LogicalPatternStart / DiscardSubpattern / DesignationFreePatternStart /
    CSharp.PatternMatching.RecursivePatternStart /
    CSharp.PatternMatching.BindingPattern / ConstantSubpattern;
- syntax PropertySubpattern = Name:PropertyName Value:with(InCasePattern = false) with(AfterIs = false) Pattern;
+ syntax PropertySubpattern = Name:with(AllowExtendedPropertyName = true) PropertyName Value:with(InCasePattern = false) with(AfterIs = false) Pattern;
  syntax PropertySubpatterns = Items:(PropertySubpattern; ",")+ ","?;
  syntax PropertyClause = "{" Entries:PropertySubpatterns? "}";
  extensible syntax RecursiveTypeExclusion { }
@@ -69,4 +70,6 @@ syntax module CSharp.RecursivePatterns
  {
   | TupleSwitchStatement = "switch" Value:TupleSwitchValue "{" Sections:CSharp.Statements.SwitchSection* "}"
  }
+ extensible syntax PropertyNameTail { }
+ extensible syntax ExtendedPropertyHeadExclusion { }
 }
