@@ -178,6 +178,13 @@ public static class CSharpSyntaxPolicy
                 if (inputParameter || restrictedRefLocal) refIteratorOwners ??= new();
                 CSharp7RefPolicy.Check(tree, n, kind, issues, refIteratorOwners);
             }
+            if (MixedAssignmentElementNode.Is(tree, n) && tree.ChildCount(n) > 0)
+            {
+                var mixedTarget = MixedAssignmentElementNode.Create(tree, n).Value;
+                if (mixedTarget.Index >= 0 &&
+                    CSharp7DeconstructionPolicy.CheckTarget(tree, mixedTarget.Index, directAssignmentTarget: false) is string error)
+                    issues.Add(new("CSN2074", error, mixedTarget.Span, IssueCategory.Syntax));
+            }
             if(IsAssignmentKind(kind) && tree.ChildCount(n)>=3)
             {
                 bool valueAssignment=kind=="AssignmentExpression";

@@ -1,5 +1,6 @@
 syntax module CSharp.Deconstruction
 {
+ context AllowMixedDeclarationTarget;
  token VarKeyword = "var" !(CSharp.Lexical.IdPart / CSharp.Lexical.ScalarPart / CSharp.Lexical.UnicodePart);
  token DiscardDesignation = "_" !(CSharp.Lexical.IdPart / CSharp.Lexical.ScalarPart / CSharp.Lexical.UnicodePart);
 
@@ -15,9 +16,9 @@ syntax module CSharp.Deconstruction
  syntax TypedElement = DeclaredElement / DiscardElement;
  // At least one declaration distinguishes this form from assignment to ordinary tuple operands.
  syntax TypedDeconstruction = "(" &((DiscardElement ",")* DeclaredElement) &(TypedElement ",") Items:(TypedElement; ",")+ ")";
- syntax DeconstructionTarget = ImplicitDeconstruction / TypedDeconstruction;
+ syntax DeconstructionTarget = ImplicitDeconstruction / TypedDeconstruction / DeclarationTargetExtension;
  syntax ForeachDeconstructionTarget = DeconstructionTarget / DiscardTuple;
- syntax DeconstructionDeclaration = Target:DeconstructionTarget "=" !"=" Value:CSharp.Expressions.Expression;
+ syntax DeconstructionDeclaration = Target:with(AllowMixedDeclarationTarget = true) DeconstructionTarget "=" !"=" Value:CSharp.Expressions.Expression;
  syntax DeconstructionInitializerItem = DeconstructionDeclaration / CSharp.Statements.StatementExpression;
 
  extend syntax CSharp.Statements.EmbeddedStatementExtension
@@ -31,4 +32,5 @@ syntax module CSharp.Deconstruction
   | DeconstructionForInitializer = &((!DeconstructionDeclaration CSharp.Statements.StatementExpression ",")* DeconstructionDeclaration)
     Items:(DeconstructionInitializerItem; ",")+
  }
+ extensible syntax DeclarationTargetExtension { }
 }
