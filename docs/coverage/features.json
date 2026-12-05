@@ -1340,10 +1340,24 @@
       "inventoryLine": 69,
       "requires": [],
       "conflicts": [],
-      "grammars": [],
+      "grammars": [
+        "Grammars/GlobalUsingDirectives.ngr"
+      ],
       "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/CSharp10GlobalUsingTests.cs",
+        "tests/CSNitrogen.Oracle.Tests/CSharp10GlobalUsingObservationTests.cs"
+      ],
+      "status": "implemented",
+      "scopeNote": "Global using directives have a typed file-level list after extern aliases and before ordinary using directives. Import scope and name resolution require compiler binding.",
+      "coverage": {
+        "capabilities": [
+          "csharp10.global-using-directives",
+          "csharp6.using-static",
+          "csharp2.alias-qualification"
+        ],
+        "policies": []
+      }
     },
     {
       "id": "csharp-10.0.improved-definite-assignment",

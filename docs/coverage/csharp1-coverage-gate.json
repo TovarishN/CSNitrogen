@@ -402,6 +402,7 @@
         "alternative:NamespaceMember.NamespaceMemberBody",
         "rule:CompilationUnit",
         "rule:ExternalAliasDirectives",
+        "rule:GlobalUsingDirectives",
         "rule:NamespaceDeclaration",
         "rule:NamespaceMember",
         "rule:UsingDirective",
@@ -421,7 +422,7 @@
           "method": "Invalid_or_later_source_contexts_are_rejected"
         }
       ],
-      "scope": "Historical source alternatives and normalized owners reviewed in csharp1-pending-normative-review.md; finite typed/context/span evidence and declared semantic exclusions. Public CSharp1 runtime profile contract is verified through explicit canonical mappings and factory/policy checks. Additional empty type/name, accessor and alias seams are unpopulated in CSharp1; historical typed/source gates remain required."
+      "scope": "Historical source alternatives and normalized owners reviewed in csharp1-pending-normative-review.md; finite typed/context/span evidence and declared semantic exclusions. Public CSharp1 runtime profile contract is verified through explicit canonical mappings and factory/policy checks. The optional global using extension is empty in CSharp1. Additional empty type/name, accessor and alias seams are unpopulated in CSharp1; historical typed/source gates remain required."
     },
     {
       "grammar": "Grammars/Unsafe.ngr",
