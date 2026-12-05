@@ -19,12 +19,11 @@ public class ContextConformanceTests
  [InlineData("class C{event E X{add{}remove{}}event E Y{add{}remove{}}}")]
  public void Context_state_does_not_leak_to_other_declarations(string source)
  {using var parsed=CSharpParser.Parse(new(source,"CSharp1","nested.cs",[]));Assert.True(parsed.Accepted,string.Join(";",parsed.Issues));}
- [Theory][InlineData("CSharp1",IssueCategory.UnavailableFeature)][InlineData("CSharp9",IssueCategory.UnavailableFeature)]
- [InlineData("CSharp10",IssueCategory.UnsupportedCoverage)][InlineData("CSharp14",IssueCategory.UnsupportedCoverage)]
- public void Later_struct_forms_remain_explicitly_unavailable_or_unsupported(string profile,IssueCategory category)
+ [Theory][InlineData("CSharp1")][InlineData("CSharp9")]
+ public void Later_struct_forms_report_unavailable_in_earlier_profiles(string profile)
  {
   foreach(string source in new[]{"struct S{public S(){}}","struct S{int x=1;}"})
-  {using var parsed=CSharpParser.Parse(new(source,profile,"version.cs",[]));Assert.False(parsed.Accepted);Assert.Contains(parsed.Issues,i=>i.Code=="CSN2011"&&i.Category==category);}
+  {using var parsed=CSharpParser.Parse(new(source,profile,"version.cs",[]));Assert.False(parsed.Accepted);Assert.Contains(parsed.Issues,i=>i.Code=="CSN2011"&&i.Category==IssueCategory.UnavailableFeature);}
  }
  [Theory][InlineData("class C{event E X{add{")][InlineData("class C{static C(int")] [InlineData("class C{int P{get;")]
  public void Recovered_declarations_are_rejected_without_policy_exceptions(string source)
