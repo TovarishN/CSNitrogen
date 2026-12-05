@@ -15,6 +15,6 @@ syntax module CSharp.AsyncFunctions
  }
  extend syntax CSharp.AnonymousMethods.AsyncMarker
  {
-  | AsyncFunction = Keyword:AsyncKeyword &("delegate" / (CSharp.Lambdas.LambdaSignature "=>"))
+  | AsyncFunction = Keyword:AsyncKeyword &("delegate" / (CSharp.Lambdas.LambdaReturnType? CSharp.Lambdas.LambdaSignature "=>"))
  }
 }

@@ -27,6 +27,20 @@ internal static class CSharp7RefPolicy
             return SyntaxTree.NoNode;
         }
 
+        bool? ExplicitLambdaReturnsByRef(int lambda, string lambdaKind)
+        {
+            if (lambda < 0 || tree.ChildCount(lambda) < 6) return null;
+            var returnType = lambdaKind switch
+            {
+                "LambdaExpression" => LambdaExpressionExpression.Create(tree, lambda).Return,
+                "StaticLambdaExpression" => StaticLambdaExpressionExpression.Create(tree, lambda).Return,
+                _ => default,
+            };
+            return returnType.HasValue && tree.ChildCount(returnType.Value.Index) >= 2
+                ? ExplicitLambdaReturnTypeLambdaReturnType.Create(tree, returnType.Value.Index).Ref.HasValue
+                : null;
+        }
+
         bool RefProperty(int owner) => owner >= 0 && Kind(owner) switch
         {
             "PropertyDeclaration" => PropertyDeclarationNode.Create(tree, owner).Ref.HasValue,
@@ -97,6 +111,21 @@ internal static class CSharp7RefPolicy
             return;
         }
 
+        if (kind is "LambdaExpression" or "StaticLambdaExpression")
+        {
+            if (ExplicitLambdaReturnsByRef(node, kind) != true) return;
+            if (CSharp5ContextPolicy.IsAsyncFunction(tree, node))
+                Error("An async function cannot return by reference.");
+            else
+            {
+                int body = kind == "LambdaExpression" ? LambdaExpressionExpression.Create(tree, node).Body.Index
+                    : StaticLambdaExpressionExpression.Create(tree, node).Body.Index;
+                if (body >= 0 && Kind(body) is not ("Block" or "RefLambdaBody" or "ThrowExpression"))
+                    Error("A ref-returning lambda requires a ref return.");
+            }
+            return;
+        }
+
         bool refReturn = kind is "RefReturnStatement" or "RefLambdaBody";
         bool valueReturn = kind == "JumpStatement" && tree.GetText(node).StartsWith("return", StringComparison.Ordinal);
         if (kind == "ExpressionClause")
@@ -134,8 +163,12 @@ internal static class CSharp7RefPolicy
         }
         if (ownerKind is "LambdaExpression" or "AnonymousMethodExpression" or "StaticLambdaExpression" or "StaticAnonymousMethodExpression")
         {
-            if (refReturn && CSharp5ContextPolicy.IsAsyncFunction(tree, owner)) Error("An async function cannot return by reference.");
-            return; // A non-async anonymous function's return mode depends on its target delegate.
+            bool? explicitRef = ExplicitLambdaReturnsByRef(owner, ownerKind);
+            if (explicitRef.HasValue && refReturn != explicitRef.Value)
+                Error(refReturn ? "A ref return requires a ref-returning lambda." : "A ref-returning lambda requires a ref return.");
+            else if (!explicitRef.HasValue && refReturn && CSharp5ContextPolicy.IsAsyncFunction(tree, owner))
+                Error("An async function cannot return by reference.");
+            return; // An inferred non-async lambda's return mode depends on its target delegate.
         }
         if (refReturn != RefFunction(owner, ownerKind))
             Error(refReturn ? "A ref return requires a ref-returning declaration." : "A ref-returning declaration requires a ref return.");

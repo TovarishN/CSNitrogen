@@ -1,7 +1,8 @@
 syntax module CSharp.RefReturns
 {
  token RefKeyword = "ref" !(CSharp.Lexical.IdPart / CSharp.Lexical.ScalarPart / CSharp.Lexical.UnicodePart);
- syntax RefOperand = Ref:RefKeyword Value:CSharp.Expressions.Expression;
+ extensible syntax RefLambdaHead { }
+ syntax RefOperand = !RefLambdaHead Ref:RefKeyword Value:CSharp.Expressions.Expression;
  syntax RefLocalDeclarator = Name:CSharp.Lexical.Identifier "=" Initializer:RefOperand;
 
  extend syntax CSharp.NamesTypes.ReferenceModifier
@@ -18,7 +19,7 @@ syntax module CSharp.RefReturns
  }
  extend syntax CSharp.ExpressionBodies.ExpressionReferenceMarker
  {
-  | RefExpressionMarker = Keyword:RefKeyword
+  | RefExpressionMarker = !RefLambdaHead Keyword:RefKeyword
  }
  extend syntax CSharp.Lambdas.LambdaBodyExtension
  {
