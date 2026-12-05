@@ -41,6 +41,7 @@ language CSharp10
   grammar ../../Grammars/GlobalUsingDirectives.ngr;
   grammar ../../Grammars/FileScopedNamespaces.ngr;
   grammar ../../Grammars/ExtendedPropertyPatterns.ngr;
+  grammar ../../Grammars/MixedDeconstruction.ngr;
   grammar ../../Grammars/ObjectInitializers.ngr;
   grammar ../../Grammars/AnonymousTypes.ngr;
   grammar ../../Grammars/ImplicitArrays.ngr;

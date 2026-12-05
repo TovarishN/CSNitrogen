@@ -1487,10 +1487,26 @@
       "inventoryLine": 75,
       "requires": [],
       "conflicts": [],
-      "grammars": [],
-      "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "grammars": [
+        "Grammars/MixedDeconstruction.ngr"
+      ],
+      "policies": [
+        "generated-syntax-context-checks"
+      ],
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/CSharp10MixedDeconstructionTests.cs",
+        "tests/CSNitrogen.Oracle.Tests/CSharp10MixedDeconstructionObservationTests.cs"
+      ],
+      "status": "implemented",
+      "scopeNote": "A separate mixed target captures declaration and assignment entries recursively in a statement or for initializer. Target writability, declaration binding and deconstruction conversions are compiler responsibilities.",
+      "coverage": {
+        "capabilities": [
+          "csharp10.mixed-deconstruction"
+        ],
+        "policies": [
+          "generated-syntax-context-checks"
+        ]
+      }
     },
     {
       "id": "csharp-10.0.parameterless-struct-constructors",
