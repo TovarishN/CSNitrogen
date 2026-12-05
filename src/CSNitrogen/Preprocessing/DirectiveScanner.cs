@@ -37,7 +37,7 @@ public sealed class DirectiveScanner
             char c=_source[i];
             if(!active)
             {
-                if(UnicodePolicy.IsWhiteSpace(c,_version)||(i==0&&c=='\uFEFF'))continue;
+                if(IsDirectiveWhiteSpace(c)||(i==0&&c=='\uFEFF'))continue;
                 return c=='#'?ReadDirective(i,line,false):null;
             }
             if(_state==State.BlockComment)
@@ -59,7 +59,7 @@ public sealed class DirectiveScanner
                 if(c==(_state==State.RegularString?'"':'\''))_state=State.Normal;
                 continue;
             }
-            if(UnicodePolicy.IsWhiteSpace(c,_version)||(i==0&&c=='\uFEFF'))
+            if(IsDirectiveWhiteSpace(c)||(i==0&&c=='\uFEFF'))
             {
                 if(_version.Major<=3&&!char.IsWhiteSpace(c)&&c!='\uFEFF')HistoricalWhitespace.Add(i);
                 continue;
@@ -105,7 +105,7 @@ public sealed class DirectiveScanner
     }
     private DirectiveRecord ReadDirective(int hash,SourceLine line,bool active)
     {
-        int i=hash+1;while(i<line.End&&UnicodePolicy.IsWhiteSpace(_source[i],_version))i++;
+        int i=hash+1;while(i<line.End&&IsDirectiveWhiteSpace(_source[i]))i++;
         int start=i;
         while(i<line.End)
         {
@@ -122,7 +122,7 @@ public sealed class DirectiveScanner
             i+=2;
         }
         string kind=_source[start..i];
-        bool separated=i<line.End&&UnicodePolicy.IsWhiteSpace(_source[i],_version);
+        bool separated=i<line.End&&IsDirectiveWhiteSpace(_source[i]);
         if(_version.Major<=6 || kind=="pragma" && _version>=new Version(2,0))
         {
             bool requires=kind is "if" or "elif" or "define" or "undef" or "line" || kind=="pragma" && i<line.End;
@@ -130,9 +130,13 @@ public sealed class DirectiveScanner
             if(!separated && (requires || (message && i<line.End)))
                 Issues.Add(new("CSN1001","Whitespace is required before this directive argument.",new(i,0),IssueCategory.Preprocessing));
         }
-        while(i<line.End&&UnicodePolicy.IsWhiteSpace(_source[i],_version))i++;
+        while(i<line.End&&IsDirectiveWhiteSpace(_source[i]))i++;
         return new(kind,_source[i..line.End],new(hash,line.End-hash),i,line.Number,active);
     }
+    private bool IsDirectiveWhiteSpace(char c) => _version.Major >= 10
+        ? DirectiveArguments.IsModernWhiteSpace(c)
+        : UnicodePolicy.IsWhiteSpace(c, _version);
+
     private bool IsDirectiveNamePart(char c)=>c=='\\'||UnicodePolicy.IsPart(c,_version);
     private ParseIssue Unterminated(int end)=>new("CSN1002","Unterminated string, character, or block comment.",new(_opened,end-_opened),IssueCategory.Syntax);
     internal void Finish(){if(_state is not (State.Normal or State.InterpolatedString))Issues.Add(Unterminated(_source.Length));}

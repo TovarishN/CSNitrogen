@@ -19,7 +19,7 @@ public static class ConditionalPreprocessor
         string lexicalSource=request.Version.Major<=6&&request.Source.EndsWith('\u001a')?request.Source[..^1]+" ":request.Source;
         var scanner=new DirectiveScanner(lexicalSource,request.Version);var branches=new Stack<Branch>();var directives=new List<DirectiveRecord>();
         var inactive=new List<TextSpan>();char[] masked=lexicalSource.ToCharArray();
-        var effects=new DirectiveEffects(request.Version,issues);var openLines=new List<OpenLine>();
+        var effects=new DirectiveEffects(request.Version,issues,lexicalSource);var openLines=new List<OpenLine>();
         bool Active()=>branches.Count==0||branches.Peek().Active;
         void Mask(SourceLine line){for(int i=line.Start;i<line.End;i++)masked[i]=' ';}
         void Error(string code,string message,DirectiveRecord d)=>issues.Add(new(code,message,d.Span,IssueCategory.Preprocessing));
@@ -64,7 +64,7 @@ public static class ConditionalPreprocessor
                         else if(d.Kind=="define")symbols.Add(name);else symbols.Remove(name);
                     }
                     break;
-                default:effects.Apply(d,branches.Count);break;
+                default:effects.Apply(d,branches.Count,line.Start);break;
             }
         }
         foreach(int position in scanner.HistoricalWhitespace)masked[position]=' ';
@@ -138,6 +138,10 @@ public static class ConditionalPreprocessor
         masked.Append(previous.MaskedText,0,start).Append(text,start,newEnd-start).Append(previous.MaskedText,oldEnd,old.Length-oldEnd);
         foreach(int position in scanner.HistoricalWhitespace)masked[position]=' ';
         int lineDelta=LineBreaks(text,start,newEnd,historical)-LineBreaks(old,start,oldEnd,historical);
+        // The first moved mapping may derive its logical line from an unmoved numbered directive.
+        if (lineDelta != 0 && previous.ExactLineMappings.FirstOrDefault(m => m.DirectiveSpan.Start >= start)
+            is { Hidden: true, LogicalLine: not null })
+            return null;
         var directives=previous.Directives.Select(d=>d.Span.Start<start?d:d with{Span=new(d.Span.Start+delta,d.Span.Length),ArgumentStart=d.ArgumentStart+delta,Line=d.Line+lineDelta});
         var inactive=previous.InactiveSpans.Select(s=>s.Start<start?s:new TextSpan(s.Start+delta,s.Length));
         var mappings=previous.ExactLineMappings.Select(m=>m.DirectiveSpan.Start<start?m
