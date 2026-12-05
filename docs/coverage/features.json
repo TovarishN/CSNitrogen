@@ -1581,9 +1581,23 @@
       "requires": [],
       "conflicts": [],
       "grammars": [],
-      "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "policies": [
+        "generated-syntax-context-checks"
+      ],
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/CSharp10SealedRecordToStringTests.cs",
+        "tests/CSNitrogen.Oracle.Tests/CSharp10SealedRecordToStringObservationTests.cs"
+      ],
+      "status": "implemented",
+      "scopeNote": "The existing typed method rule represents sealed ToString overrides. A C# 9 source-local check rejects the parameterless override on an unsealed non-partial record. Partial type assembly, inherited method resolution and record synthesis require the compiler.",
+      "coverage": {
+        "capabilities": [
+          "csharp10.sealed-record-tostring"
+        ],
+        "policies": [
+          "generated-syntax-context-checks"
+        ]
+      }
     },
     {
       "id": "csharp-10.0.with-expression",

@@ -153,6 +153,30 @@ internal static class CSharpDeclarationPolicy
                     tree.Span(keyword), IssueCategory.UnavailableFeature));
         }
 
+        void CheckSealedRecordToString(MemberDeclarationNode member)
+        {
+            int methodIndex = member.Body.Index;
+            if (!MethodDeclarationNode.Is(tree, methodIndex) || tree.ChildCount(methodIndex) < 9 ||
+                !HasModifier(member.Modifiers, "sealed") || !HasModifier(member.Modifiers, "override"))
+                return;
+            int owner = ContainingType(member.Index);
+            if (!RecordDeclarationNode.Is(tree, owner) || tree.ChildCount(owner) < 10) return;
+
+            var record = RecordDeclarationNode.Create(tree, owner);
+            // Another part may seal the record, including in a different file.
+            if (HasModifier(record.Modifiers, "sealed") || HasModifier(record.Modifiers, "partial")) return;
+
+            var method = MethodDeclarationNode.Create(tree, methodIndex);
+            if (method.NamePrefix.HasValue || method.NameExtension.HasValue || method.TypeParameters.HasValue ||
+                method.Name.Index < 0 || tree.ChildCount(method.Name.Index) == 0 || method.Name.Parts.Count != 1 ||
+                method.Parameters.Index < 0 || HasParameters(method.Parameters.Index))
+                return;
+
+            int name = method.Name.Parts[0].Index;
+            if (UnicodePolicy.TryNormalize(Text(name), version, true, out string identifier) && identifier == "ToString")
+                RequiresCSharp10(name, "A sealed ToString override in an unsealed record");
+        }
+
         void CheckRecordDeclaration(RecordDeclarationNode record)
         {
             bool isStruct = IsRecordStruct(tree, record.Index);
@@ -205,6 +229,8 @@ internal static class CSharpDeclarationPolicy
             string kind=Kind(node);
             if (kind == "RecordDeclaration" && tree.ChildCount(node) >= 10)
                 CheckRecordDeclaration(RecordDeclarationNode.Create(tree, node));
+            if (version.Major == 9 && kind == "MemberDeclaration" && tree.ChildCount(node) >= 3)
+                CheckSealedRecordToString(MemberDeclarationNode.Create(tree, node));
             if (beforeCSharp72 && tree.ChildCount(node) >= 2 &&
                 DeclarationModifiers(node, kind) is { Count: >= 2 } declarationModifiers &&
                 (kind is "MemberDeclaration" or "FixedBufferMember" ||
