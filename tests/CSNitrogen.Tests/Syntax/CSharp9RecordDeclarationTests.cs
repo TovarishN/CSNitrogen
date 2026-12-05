@@ -104,7 +104,6 @@ public class CSharp9RecordDeclarationTests
         var profile = Assert.IsType<LanguageProfile>(ProfileResolver.Resolve("CSharp9").Profile);
         Assert.Contains("csharp9.record-declarations", profile.Features);
         Assert.DoesNotContain("csharp-9.0.record-declarations", profile.MissingFeatures);
-        Assert.Contains("csharp-9.0.records", profile.MissingFeatures);
     }
 
     [Fact]

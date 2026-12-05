@@ -4678,7 +4678,7 @@
         "tests/CSNitrogen.Oracle.Tests/CSharp9RecordDeclarationObservationTests.cs"
       ],
       "status": "implemented",
-      "scopeNote": "The C# 9 contextual record declaration retains positional parameters, base arguments, constraints, and members. Type synthesis and binding are excluded. With expressions remain a separate syntax increment.",
+      "scopeNote": "The C# 9 contextual record declaration retains positional parameters, base arguments, constraints, and members. Type synthesis and binding are excluded.",
       "coverage": {
         "capabilities": [
           "csharp9.record-declarations"
@@ -4698,10 +4698,30 @@
       "inventoryLine": 85,
       "requires": [],
       "conflicts": [],
-      "grammars": [],
-      "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "grammars": [
+        "Grammars/RecordDeclarations.ngr",
+        "Grammars/WithExpressions.ngr"
+      ],
+      "policies": [
+        "generated-syntax-context-checks"
+      ],
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/CSharp9RecordDeclarationTests.cs",
+        "tests/CSNitrogen.Oracle.Tests/CSharp9RecordDeclarationObservationTests.cs",
+        "tests/CSNitrogen.Tests/Syntax/CSharp9WithExpressionTests.cs",
+        "tests/CSNitrogen.Oracle.Tests/CSharp9WithExpressionObservationTests.cs"
+      ],
+      "status": "implemented",
+      "scopeNote": "C# 9 record declarations and contextual with expressions have separate typed syntax modules. Record synthesis, member binding, and receiver compatibility require a compiler.",
+      "coverage": {
+        "capabilities": [
+          "csharp9.record-declarations",
+          "csharp9.with-expressions"
+        ],
+        "policies": [
+          "generated-syntax-context-checks"
+        ]
+      }
     },
     {
       "id": "csharp-9.0.source-generators",

@@ -431,8 +431,8 @@
     ]
   },
   "reviewInputs": {
-    "CSNitrogen.composition.json": "9a033da54e255aa0937f9208fa6627af70a6e89f39d7f5c6bd3503271bb6d626",
-    "CSNitrogen.coverage.json": "896ce2c01ce71bc7e81f02599d01c70ecb191a0a88809e2ddf496a7ea17f9682",
+    "CSNitrogen.composition.json": "cecee713a9b3ae219c3fd271f4fcd12e9ae5ef73c02046f27178dd6e466e1df8",
+    "CSNitrogen.coverage.json": "6df30d83fea00e3a7ff6c02fe37164b3de88af2bce9ff42705fbd442402a36d4",
     "CSNitrogen.csharp5-artifact.csharp5-standard-crosswalk.json": "2bcec295a3dad8600f75456ca195674d6d48e59b672e78c617153bd59bd836be",
     "CSNitrogen.csharp5-artifact.csharp5-standard-index.json": "41a72d8a84b187708fcd402de8bb61a4cc79c8e77c922924c602b3739882f992",
     "CSNitrogen.csharp5-evidence.alternative-witness-matrix.json": "f9e308148bfcf05d5d48a1f3131f6b506d691d773cf3575ba418836cf8371a1e",
@@ -546,6 +546,7 @@
     "CSNitrogen.grammar.UsingDeclarations.ngr": "ae72c4300924d81005393e7ae554e639d392caf1edb4f3b4190292c64c4c3576",
     "CSNitrogen.grammar.UsingStatic.ngr": "69274c3e4630ecea340dc6dc95654cd4b124614c30d5a5a99b63e46dd9df1c1f",
     "CSNitrogen.grammar.Variance.ngr": "4719a73c8c438ce006e1a7a68c6356ae6e7cafa5635f593fd17f824b3a220797",
+    "CSNitrogen.grammar.WithExpressions.ngr": "a2c0d5ad9c0af47d3bcef9cde061597ba9370e249be3d8135b310cb87a8b8044",
     "CSNitrogen.source.Parsing/CSharp2UnicodeTables.g.cs": "67e517372ebf2fcd8c761b6212d59399e1ba59a35ccddd6b659b739eee25fbbf",
     "CSNitrogen.source.Parsing/CSharp3DeclarationPolicy.cs": "63d6ebaaabe5e8b09801ca38564c11e9a5088a0038f248ab919271aff2af9221",
     "CSNitrogen.source.Parsing/CSharp3ExpressionPolicy.cs": "15717e5eb9b77b9f29328c917c22f8b075cdd9ec2eb8a105e59ab49952af74b6",
@@ -564,7 +565,7 @@
     "CSNitrogen.source.Parsing/CSharpDeclarationPolicy.cs": "6d462548a41aabed2a524c58f4b2e59c394202eb1433e3e93e0322487a4ec28b",
     "CSNitrogen.source.Parsing/CSharpParser.cs": "30e499f82f0734710f76d7484ba00fb8b6f1552e57f83e4d7930886ac0d353a2",
     "CSNitrogen.source.Parsing/CSharpStackAllocationPolicy.cs": "7f435f6876c9788d257f401eed6114e6a33064ddee270a2beaf86cd25b3f58f6",
-    "CSNitrogen.source.Parsing/CSharpSyntaxPolicy.cs": "850efd42107d39d0c35ef86c6c9732b2b88b650a2a3ace0b3a56dd5286eb28fe",
+    "CSNitrogen.source.Parsing/CSharpSyntaxPolicy.cs": "9877e246e46a16fd7b73695d025856dc5ca00672d17ea2bffda497bb55833860",
     "CSNitrogen.source.Parsing/CSharpTrivia.cs": "13c99794aebf55f540edf908a0b75b585fe2795d1ecb0605a004865a9f83fd5b",
     "CSNitrogen.source.Parsing/HistoricalUnicodeTables.g.cs": "8d5796736ed15c03e8eb7949123b88771af58c39b4ee70bf0ff77f03c043165f",
     "CSNitrogen.source.Parsing/ParseDocument.cs": "2e21a03bd71d6165e3c98e68151471de82c72b484ca60b2281ae0aceeb2f9ccd",
@@ -582,7 +583,7 @@
     "CSNitrogen.source.Profiles/CoverageContract.cs": "500657ca8422479f783c9137bbc3c6cef9f37b043c421792233d727564a6a948",
     "CSNitrogen.source.Profiles/CoverageHash.cs": "9701a4e33ba66b6f87a01fe604b24e4935ad7731ba91c62312d72df47ffdd686",
     "CSNitrogen.source.Profiles/CoverageMapping.cs": "892a0a337331bf30c2e288a4aaa27edf3668fabc79fdd0a4af10640ad569ae17",
-    "CSNitrogen.source.Profiles/FeatureCatalog.cs": "a8c4a635a360dee0c77bf4cb15e0c7982689d4a0896ed65c6bc9c9a2554ff4e7",
+    "CSNitrogen.source.Profiles/FeatureCatalog.cs": "269810dffc1db796a0eacd1da173c0daee8b8ea24a49a06b490ed33f4961a5ff",
     "CSNitrogen.source.Profiles/LanguageProfile.cs": "83d4fc689ee2d24ed6a6e3bf918c030d9b1973f098523b6dedad4eb62ddc3bac",
     "CSNitrogen.source.Profiles/ProfileResolver.cs": "9f8f367584bd0a23f51180f70ada8d1cf0d98f7e8cca2fada4d2d8f54e3473c8"
   }
