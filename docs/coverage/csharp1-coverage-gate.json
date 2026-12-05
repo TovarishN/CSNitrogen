@@ -376,6 +376,7 @@
         "rule:PropertyInitializerSeam",
         "rule:StructDeclaration",
         "rule:TypeConstraints",
+        "rule:ContextualMemberModifier",
         "rule:ContextualTypeDeclarationStart",
         "rule:TypeDeclaration",
         "rule:TypeParameters"
@@ -394,7 +395,7 @@
           "method": "Malformed_later_and_class_only_forms_are_excluded"
         }
       ],
-      "scope": "Historical source alternatives and normalized owners reviewed in csharp1-pending-normative-review.md; finite typed/context/span evidence and declared semantic exclusions. Public CSharp1 runtime profile contract is verified through explicit canonical mappings and factory/policy checks. Empty optional extension seams remain unpopulated in CSharp1; ordinary typed fields and generic omission are covered by CSharp2GenericsTests and existing CSharp1 source/view gates. Additional empty type/name, accessor and alias seams are unpopulated in CSharp1; historical typed/source gates remain required. The version5 AsyncMemberStart seam is empty in this factory and retains ordinary method bodies/fields."
+      "scope": "Historical source alternatives and normalized owners reviewed in csharp1-pending-normative-review.md; finite typed/context/span evidence and declared semantic exclusions. Public CSharp1 runtime profile contract is verified through explicit canonical mappings and factory/policy checks. Empty optional extension seams remain unpopulated in CSharp1; ordinary typed fields and generic omission are covered by CSharp2GenericsTests and existing CSharp1 source/view gates. Additional empty type/name, accessor and alias seams are unpopulated in CSharp1; historical typed/source gates remain required. The C# 5 AsyncMemberStart and C# 11 ContextualMemberModifier seams are empty in this factory and retain the historical member grammar."
     },
     {
       "grammar": "Grammars/CompilationUnits.ngr",

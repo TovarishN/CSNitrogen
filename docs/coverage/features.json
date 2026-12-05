@@ -1720,10 +1720,26 @@
       "inventoryLine": 53,
       "requires": [],
       "conflicts": [],
-      "grammars": [],
-      "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "grammars": [
+        "Grammars/FileLocalTypes.ngr"
+      ],
+      "policies": [
+        "generated-syntax-context-checks"
+      ],
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/CSharp11FileLocalTypeTests.cs",
+        "tests/CSNitrogen.Oracle.Tests/CSharp11FileLocalTypeObservationTests.cs"
+      ],
+      "status": "implemented",
+      "scopeNote": "Adds a contextual typed file modifier on namespace-level type declarations and checks duplicate modifiers, accessibility, nesting, and restricted type, type parameter and alias names. File visibility, member binding and metadata naming remain compiler responsibilities.",
+      "coverage": {
+        "capabilities": [
+          "csharp11.file-local-types"
+        ],
+        "policies": [
+          "generated-syntax-context-checks"
+        ]
+      }
     },
     {
       "id": "csharp-11.0.generic-attributes",
