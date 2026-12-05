@@ -1519,9 +1519,25 @@
       "requires": [],
       "conflicts": [],
       "grammars": [],
-      "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "policies": [
+        "generated-syntax-context-checks",
+        "csharp6.source-context-checks"
+      ],
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/CSharp10StructInitializerTests.cs",
+        "tests/CSNitrogen.Oracle.Tests/CSharp10StructInitializerObservationTests.cs"
+      ],
+      "status": "implemented",
+      "scopeNote": "Existing typed constructor and initializer nodes are admitted for structs in C# 10. The parser checks local constructor forms and requires an instance constructor for initializers in non-partial structs. Partial type assembly, overload resolution and definite assignment require a compiler.",
+      "coverage": {
+        "capabilities": [
+          "csharp10.struct-constructors-and-initializers"
+        ],
+        "policies": [
+          "generated-syntax-context-checks",
+          "csharp6.source-context-checks"
+        ]
+      }
     },
     {
       "id": "csharp-10.0.record-structs",

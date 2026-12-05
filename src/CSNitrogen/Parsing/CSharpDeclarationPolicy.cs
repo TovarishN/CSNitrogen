@@ -18,6 +18,9 @@ internal static class CSharpDeclarationPolicy
         var issues = new List<ParseIssue>();
         var accessors = new Dictionary<int, HashSet<string>>();
         bool beforeCSharp72 = version < new Version(7, 2);
+        bool allowsStructInitializers = version.Major >= 10;
+        Dictionary<int, int>? structInitializers = null;
+        HashSet<int>? instanceConstructors = null;
         string Kind(int node) => tree.Language!.GetKindName(tree.Kind(node));
         string Text(int node) { if(node==SyntaxTree.NoNode)return ""; var span=tree.Span(node); return tree.Text.Substring(span.Start,span.Length); }
         // Descends first children; stops at an absent first slot (formerly a zero-width Empty node).
@@ -28,21 +31,29 @@ internal static class CSharpDeclarationPolicy
                 if (kinds.Contains(Kind(parent),StringComparer.Ordinal)) return parent;
             return -1;
         }
+        bool HasModifier(SyntaxList<ModifierNode> modifiers, string name)
+        {
+            foreach (var modifier in modifiers)
+                if (modifier.Index >= 0 && tree.GetText(modifier.Index).SequenceEqual(name)) return true;
+            return false;
+        }
         bool Static(int node)
         {
-            int member=Ancestor(node,"MemberDeclaration");
-            if(member<0 || tree.ChildCount(member)<3)return false;
-            foreach(var modifier in SyntaxView.Cast<MemberDeclarationNode>(tree,member).Modifiers)
-                if(Text(modifier.Index)=="static")return true;
-            return false;
+            int member = Ancestor(node, "MemberDeclaration");
+            return member >= 0 && tree.ChildCount(member) >= 3 &&
+                HasModifier(MemberDeclarationNode.Create(tree, member).Modifiers, "static");
         }
         int ContainingType(int node) => Ancestor(node, "ClassDeclaration", "StructDeclaration",
             "InterfaceDeclaration", "RecordDeclaration");
-        bool InStruct(int node, bool includeRecordStructs = true)
+        bool InStruct(int node)
         {
             int type = ContainingType(node);
-            return type >= 0 && (Kind(type) == "StructDeclaration" ||
-                (includeRecordStructs && IsRecordStruct(tree, type)));
+            return type >= 0 && (Kind(type) == "StructDeclaration" || IsRecordStruct(tree, type));
+        }
+        void TrackStructInitializer(int type, int initializer)
+        {
+            if (type >= 0 && (Kind(type) == "StructDeclaration" || IsRecordStruct(tree, type)))
+                (structInitializers ??= new()).TryAdd(type, initializer);
         }
         bool HasKeywordToken(int node, string keyword)
         {
@@ -64,9 +75,8 @@ internal static class CSharpDeclarationPolicy
             return false;
         }
         void Error(int node,string message)=>issues.Add(new("CSN2010",message,tree.Span(node),IssueCategory.Syntax));
-        void Later(int node,string feature)=>issues.Add(new("CSN2011",
-            version<new Version(10,0)?$"{feature} requires C# 10.":$"{feature} is not implemented in this composition.",
-            tree.Span(node),version<new Version(10,0)?IssueCategory.UnavailableFeature:IssueCategory.UnsupportedCoverage));
+        void RequiresCSharp10(int node, string feature) =>
+            issues.Add(new("CSN2011", $"{feature} requires C# 10.", tree.Span(node), IssueCategory.UnavailableFeature));
 
         SyntaxList<ModifierNode>? DeclarationModifiers(int node, string kind) => kind switch
         {
@@ -393,6 +403,13 @@ internal static class CSharpDeclarationPolicy
                     if(property.NamePrefix.HasValue || property.NameExtension.HasValue || property.Name.Parts.Count>1)
                         Error(node,"Explicit-interface properties cannot declare accessor accessibility.");
                 }
+                if (allowsStructInitializers && kind == "PropertyDeclaration" &&
+                    !isStatic && !hasAccessorBody && !isAbstract && !isExtern)
+                {
+                    var initializer = PropertyDeclarationNode.Create(tree, node).Initializer;
+                    if (initializer.HasValue)
+                        TrackStructInitializer(ContainingType(node), initializer.Value.Index);
+                }
                 if(count>0 && kind=="IndexerDeclaration")
                 {
                     var indexer=SyntaxView.Cast<IndexerDeclarationNode>(tree,node);
@@ -516,45 +533,58 @@ internal static class CSharpDeclarationPolicy
                 else
                 {
                     int type = ContainingType(node);
-                    if (IsRecordStruct(tree, type))
+                    bool isRecordStruct = IsRecordStruct(tree, type);
+                    if (type < 0 || (!isRecordStruct && Kind(type) != "StructDeclaration")) continue;
+                    if (!allowsStructInitializers)
                     {
-                        var record = RecordDeclarationNode.Create(tree, type);
-                        int member = Ancestor(node, "MemberDeclaration");
-                        if (!parameters && member >= 0 && tree.ChildCount(member) >= 3)
-                        {
-                            bool isPublic = false;
-                            foreach (var modifier in MemberDeclarationNode.Create(tree, member).Modifiers)
-                                isPublic |= Text(modifier.Index) == "public";
-                            if (!isPublic) Error(node, "An explicit parameterless record struct constructor must be public.");
-                        }
-                        if (constructor.Initializer.HasValue)
-                        {
-                            int initializer = constructor.Initializer.Value.Index;
-                            if (tree.ChildCount(initializer) >= 3)
-                            {
-                                int arguments = tree.Child(initializer, 2);
-                                if (Text(tree.Child(initializer, 1)) == "base")
-                                    Error(initializer, "A struct constructor cannot call a base constructor.");
-                                else if (!parameters && ArgumentsNode.Is(tree, arguments) &&
-                                    tree.ChildCount(arguments) >= 3 && ArgumentsNode.Create(tree, arguments).Items.Count == 0)
-                                    Error(initializer, "A parameterless record struct constructor cannot call itself.");
-                            }
-                        }
-                        else if (record.Parameters.HasValue)
-                            Error(node, "A record struct constructor must chain to the positional constructor.");
+                        if (!parameters) RequiresCSharp10(node, "Explicit parameterless struct constructors");
+                        continue;
                     }
-                    else if (type >= 0 && Kind(type) == "StructDeclaration" && !parameters)
-                        Later(node, "Explicit parameterless struct constructors");
+
+                    (instanceConstructors ??= new()).Add(type);
+                    int member = Ancestor(node, "MemberDeclaration");
+                    if (!parameters && member >= 0 && tree.ChildCount(member) >= 3 &&
+                        !HasModifier(MemberDeclarationNode.Create(tree, member).Modifiers, "public"))
+                        Error(node, "An explicit parameterless struct constructor must be public.");
+                    if (constructor.Initializer.HasValue)
+                    {
+                        int initializer = constructor.Initializer.Value.Index;
+                        if (tree.ChildCount(initializer) >= 3)
+                        {
+                            int arguments = tree.Child(initializer, 2);
+                            if (Text(tree.Child(initializer, 1)) == "base")
+                                Error(initializer, "A struct constructor cannot call a base constructor.");
+                            else if (!parameters && ArgumentsNode.Is(tree, arguments) &&
+                                tree.ChildCount(arguments) >= 3 && ArgumentsNode.Create(tree, arguments).Items.Count == 0)
+                                Error(initializer, "A parameterless struct constructor cannot call itself.");
+                        }
+                    }
+                    else if (isRecordStruct && RecordDeclarationNode.Create(tree, type).Parameters.HasValue)
+                        Error(node, "A record struct constructor must chain to the positional constructor.");
                 }
             }
-            if(kind=="VariableDeclarator" && tree.ChildCount(node)>=2 && InStruct(node, includeRecordStructs: false) && !Static(node))
+            if (kind == "VariableDeclarator" && tree.ChildCount(node) >= 2 &&
+                VariableDeclaratorNode.Create(tree, node).Initializer is { HasValue: true } fieldInitializer)
             {
-                int field=Ancestor(node,"FieldDeclaration","EventFieldDeclaration","MethodDeclaration","ConstructorDeclaration","Accessor");
-                if(field>=0 && (Kind(field) is "FieldDeclaration" or "EventFieldDeclaration") &&
-                    SyntaxView.Cast<VariableDeclaratorNode>(tree,node).Initializer.HasValue)
-                    Later(node,"Struct instance field initializers");
+                int declaration = Ancestor(node, "VariableDeclaration");
+                int field = declaration >= 0 ? tree.Parent(declaration) : -1;
+                if (field < 0 || Kind(field) is not ("FieldDeclaration" or "EventFieldDeclaration") || Static(field)) continue;
+                if (allowsStructInitializers)
+                    TrackStructInitializer(ContainingType(field), fieldInitializer.Value.Index);
+                else if (InStruct(field))
+                    RequiresCSharp10(node, "Struct instance field initializers");
             }
         }
+        if (structInitializers is not null)
+            foreach (var (type, initializer) in structInitializers)
+            {
+                if (instanceConstructors?.Contains(type) == true ||
+                    (IsRecordStruct(tree, type) && RecordDeclarationNode.Create(tree, type).Parameters.HasValue))
+                    continue;
+                // Another part may provide the constructor, including in a different file.
+                if (DeclarationModifiers(type, Kind(type)) is { } modifiers && !HasModifier(modifiers, "partial"))
+                    Error(initializer, "A struct with instance initializers must declare an instance constructor.");
+            }
         for(int node=0;node<tree.NodeCount;node++)
             if(Kind(node) is ("EventPropertyDeclaration" or "ExpressionBodiedEventProperty") &&
                 (!accessors.TryGetValue(node,out var names)||!names.Contains("add")||!names.Contains("remove")))

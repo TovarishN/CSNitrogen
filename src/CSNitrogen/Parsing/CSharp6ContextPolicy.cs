@@ -66,9 +66,9 @@ internal static class CSharp6ContextPolicy
     if(member>=0)foreach(var modifier in SyntaxView.Cast<MemberDeclarationNode>(tree,member).Modifiers)if(Text(modifier.Index) is "abstract" or "extern")automatic=false;
     if(!automatic)Error("CSN2060",n,"A property initializer requires an automatically implemented property that is neither abstract nor extern.");
     // §14.7.4 applies the initializer to the backing field, and §15.4.8 forbids instance field initializers in structs.
-    else if(Ancestor(n,"ClassDeclaration","StructDeclaration","InterfaceDeclaration","RecordDeclaration") is int type&&type>=0&&Kind(type)=="StructDeclaration"&&!Static(member))
-     issues.Add(new("CSN2063",version<new Version(10,0)?"Struct instance property initializers require C# 10.":"Struct instance property initializers are not implemented in this composition.",
-      tree.Span(n),version<new Version(10,0)?IssueCategory.UnavailableFeature:IssueCategory.UnsupportedCoverage));
+    else if(version.Major<10&&Ancestor(n,"ClassDeclaration","StructDeclaration","InterfaceDeclaration","RecordDeclaration") is int type&&type>=0&&Kind(type)=="StructDeclaration"&&!Static(member))
+     issues.Add(new("CSN2063","Struct instance property initializers require C# 10.",
+      tree.Span(n),IssueCategory.UnavailableFeature));
    }
    else if(kind=="ExpressionBody")
    {
