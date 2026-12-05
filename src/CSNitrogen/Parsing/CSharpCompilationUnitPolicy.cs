@@ -9,7 +9,7 @@ internal static class CSharpCompilationUnitPolicy
     internal static IReadOnlyList<ParseIssue> Check(SyntaxTree tree, Version version)
     {
         var issues = new List<ParseIssue>();
-        if (CompilationUnitNode.Is(tree, tree.Root) && tree.ChildCount(tree.Root) >= 4)
+        if (CompilationUnitNode.Is(tree, tree.Root) && tree.ChildCount(tree.Root) >= 5)
             CheckTopLevelStatements(CompilationUnitNode.Create(tree, tree.Root));
         for (int index = 0; index < tree.NodeCount; index++)
         {
