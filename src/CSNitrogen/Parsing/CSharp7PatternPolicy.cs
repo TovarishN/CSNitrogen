@@ -7,6 +7,9 @@ internal static class CSharp7PatternPolicy
 {
     internal static string? Check(SyntaxTree tree, int node, string kind, Version version)
     {
+        if (kind == "IncompleteNotPattern")
+            return "A negated pattern requires an operand.";
+
         if (kind == "DeclarationPattern")
             return tree.ChildCount(node) > 0 ? CheckType(tree, DeclarationPatternNode.Create(tree, node).Type.Index, declaration: true) : null;
 

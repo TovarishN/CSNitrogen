@@ -4,8 +4,10 @@ syntax module CSharp.PatternMatching
  token WhenKeyword = "when" !(CSharp.Lexical.IdPart / CSharp.Lexical.ScalarPart / CSharp.Lexical.UnicodePart);
  token PatternDiscard = "_" !(CSharp.Lexical.IdPart / CSharp.Lexical.ScalarPart / CSharp.Lexical.UnicodePart);
  syntax PatternDesignation = PatternDiscard / CSharp.Lexical.Identifier;
- syntax VarPattern = Keyword:VarKeyword Designation:PatternDesignation;
- syntax DeclarationPattern = !NamedMultiplicationPattern Type:CSharp.NamesTypes.TypeReference Designation:PatternDesignation;
+ extensible syntax PatternDesignationExclusion { }
+ syntax VarPattern = Keyword:VarKeyword !PatternDesignationExclusion Designation:PatternDesignation;
+ syntax DeclarationPattern = !NamedMultiplicationPattern Type:CSharp.NamesTypes.TypeReference
+   !PatternDesignationExclusion Designation:PatternDesignation;
  syntax BindingPattern = VarPattern / DeclarationPattern;
  syntax WhenClause = Keyword:WhenKeyword Condition:CSharp.Expressions.Expression;
 
@@ -38,6 +40,10 @@ syntax module CSharp.PatternMatching
     Pattern:BindingPattern Guard:WhenClause? ":"
   | GuardedConstantSwitchLabel = "case" !RecursiveSwitchPatternStart Value:CSharp.Expressions.Expression Guard:WhenClause ":"
  }
- extensible syntax RecursivePatternStart { }
+ extensible syntax LogicalPatternStart { }
+ extensible syntax RecursivePatternStart
+ {
+  | transparent LogicalPatternFirst = Value:LogicalPatternStart
+ }
  extensible syntax RecursiveSwitchPatternStart { }
 }
