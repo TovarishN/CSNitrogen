@@ -46,8 +46,10 @@ syntax module CSharp.Expressions
   | ThisExpression = "this"
   | BaseMemberExpression = "base" "." Name:CSharp.Lexical.Identifier
   | BaseIndexExpression = "base" "[" Indices:with(CSharp.Expressions.BeforeSwitchArmArrow = false) with(InRelationalPatternOperand = false) (Expression; ",")+ "]"
-  | ParenthesizedExpression = !CastHead "(" Value:with(CSharp.Expressions.BeforeSwitchArmArrow = false) with(InRelationalPatternOperand = false) Expression ")"
-  | CastExpression = Head:CastHead Value:Expression precedence 170
+  | ParenthesizedExpression = !(!context(PreferPatternGrouping) CastHead) "("
+    Value:with(CSharp.Expressions.BeforeSwitchArmArrow = false) with(InRelationalPatternOperand = false)
+      with(PreferPatternGrouping = false) Expression ")"
+  | CastExpression = !context(PreferPatternGrouping) Head:CastHead Value:Expression precedence 170
   | ObjectCreationExpression = "new" Type:CSharp.NamesTypes.TypeBase Args:Arguments
   | SizedArrayExpression = Value:SizedArray
   | InitializedArrayExpression = Value:InitializedArray
@@ -91,6 +93,8 @@ syntax module CSharp.Expressions
  extensible syntax ExplicitTupleCreationPrefix { }
  // A relational pattern operand stops above the comparison operators.
  context InRelationalPatternOperand;
+ // A pattern combinator can disambiguate a leading parenthesized constant from a cast.
+ context PreferPatternGrouping;
  context TypeOperatorType;
  // A switch arm reserves its outer arrow. Delimited expressions restore ordinary lambda syntax.
  context BeforeSwitchArmArrow;

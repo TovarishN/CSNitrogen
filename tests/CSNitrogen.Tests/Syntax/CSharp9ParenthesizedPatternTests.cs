@@ -85,7 +85,7 @@ public class CSharp9ParenthesizedPatternTests
         var profile = Assert.IsType<LanguageProfile>(ProfileResolver.Resolve("CSharp9").Profile);
         Assert.Contains("csharp9.parenthesized-patterns", profile.Features);
         Assert.DoesNotContain("csharp-9.0.parenthesized-patterns", profile.MissingFeatures);
-        Assert.Contains("csharp-9.0.pattern-matching-enhancements", profile.MissingFeatures);
+        Assert.DoesNotContain("csharp-9.0.pattern-matching-enhancements", profile.MissingFeatures);
     }
 
     private static ParseDocument Parse(string source, string profile) =>

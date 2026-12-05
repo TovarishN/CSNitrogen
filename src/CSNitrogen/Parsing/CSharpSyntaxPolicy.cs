@@ -152,7 +152,7 @@ public static class CSharpSyntaxPolicy
                         new(tree.Span(n).Start + newline, 1), IssueCategory.UnavailableFeature));
             }
             if (version.Major >= 7 && kind is ("DeclarationPattern" or "IsConstantPatternExpression" or "GuardedConstantSwitchLabel" or "SwitchLabel" or
-                "PropertyPattern" or "PositionalPattern" or "ConstantSubpattern" or "DesignationFreeTypePattern"))
+                "PropertyPattern" or "PositionalPattern" or "ConstantSubpattern" or "DesignationFreeTypePattern" or "IncompleteNotPattern"))
             {
                 string? error = CSharp7PatternPolicy.Check(tree, n, kind, version);
                 if (error is not null) issues.Add(new("CSN2075", error, tree.Span(n), IssueCategory.Syntax));

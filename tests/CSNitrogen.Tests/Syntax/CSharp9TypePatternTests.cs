@@ -95,7 +95,7 @@ public class CSharp9TypePatternTests
         var profile = Assert.IsType<LanguageProfile>(ProfileResolver.Resolve("CSharp9").Profile);
         Assert.Contains("csharp9.type-patterns", profile.Features);
         Assert.DoesNotContain("csharp-9.0.type-patterns", profile.MissingFeatures);
-        Assert.Contains("csharp-9.0.pattern-matching-enhancements", profile.MissingFeatures);
+        Assert.DoesNotContain("csharp-9.0.pattern-matching-enhancements", profile.MissingFeatures);
     }
 
     private static ParseDocument Parse(string source, string profile) =>

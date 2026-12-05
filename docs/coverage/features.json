@@ -4595,10 +4595,32 @@
       "inventoryLine": 88,
       "requires": [],
       "conflicts": [],
-      "grammars": [],
-      "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "grammars": [
+        "Grammars/TypePatterns.ngr",
+        "Grammars/RelationalPatterns.ngr",
+        "Grammars/ParenthesizedPatterns.ngr",
+        "Grammars/LogicalPatterns.ngr"
+      ],
+      "policies": [
+        "generated-syntax-context-checks"
+      ],
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/CSharp9LogicalPatternTests.cs",
+        "tests/CSNitrogen.Oracle.Tests/CSharp9LogicalPatternObservationTests.cs"
+      ],
+      "status": "implemented",
+      "scopeNote": "Type, relational, parenthesized, and logical patterns have typed syntax. The logical operators bind in not, and, or order. Constantness, applicability, and pattern variable binding require semantic analysis.",
+      "coverage": {
+        "capabilities": [
+          "csharp9.type-patterns",
+          "csharp9.relational-patterns",
+          "csharp9.parenthesized-patterns",
+          "csharp9.logical-patterns"
+        ],
+        "policies": [
+          "generated-syntax-context-checks"
+        ]
+      }
     },
     {
       "id": "csharp-9.0.records",
