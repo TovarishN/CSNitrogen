@@ -4,7 +4,8 @@ syntax module CSharp.ObjectInitializers
  syntax ObjectMemberList = Items:(MemberInitializer; ",")+ Trailing:","?;
  syntax ObjectInitializer = "{" Members:ObjectMemberList? "}";
  syntax BracedElement = "{" Items:(CSharp.Expressions.Expression; ",")+ "}";
- syntax ScalarElement = Value:CSharp.Expressions.Expression;
+ extensible syntax ScalarElementExclusion { }
+ syntax ScalarElement = !ScalarElementExclusion Value:CSharp.Expressions.Expression;
  syntax CollectionElement = BracedElement / ScalarElement;
  syntax CollectionInitializer = "{" Items:(CollectionElement; ",")+ Trailing:","? "}";
  extensible syntax InitializerExtension { }

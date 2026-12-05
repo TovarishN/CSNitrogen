@@ -43,6 +43,7 @@ language CSharp12
   grammar ../../Grammars/ExtendedPropertyPatterns.ngr;
   grammar ../../Grammars/MixedDeconstruction.ngr;
   grammar ../../Grammars/RecordKinds.ngr;
+  grammar ../../Grammars/ExtendedLambdaHeaders.ngr;
   grammar ../../Grammars/ObjectInitializers.ngr;
   grammar ../../Grammars/AnonymousTypes.ngr;
   grammar ../../Grammars/ImplicitArrays.ngr;

@@ -173,7 +173,8 @@ public static class CSharpSyntaxPolicy
             bool inputParameter = kind == "FixedParameter" && version >= new Version(7, 2) && CSharp7RefPolicy.IsInputParameter(tree, n);
             bool restrictedRefLocal = version.Major is >= 7 and < 13 && CSharp7RefPolicy.IsRefLocal(kind);
             if (inputParameter || restrictedRefLocal || version.Major >= 7 && kind is ("RefReturnStatement" or "RefLambdaBody" or "JumpStatement" or
-                "ExpressionClause" or "MethodDeclaration" or "Accessor" or "InterfaceAccessor"))
+                "ExpressionClause" or "MethodDeclaration" or "Accessor" or "InterfaceAccessor" or
+                "LambdaExpression" or "StaticLambdaExpression"))
             {
                 if (inputParameter || restrictedRefLocal) refIteratorOwners ??= new();
                 CSharp7RefPolicy.Check(tree, n, kind, issues, refIteratorOwners);

@@ -171,6 +171,7 @@
         "rule:AdditionalPatternConstantContinuation",
         "rule:AfterNamedCast",
         "rule:Argument",
+        "rule:ArgumentModeExclusion",
         "rule:ArgumentName",
         "rule:InputArgumentMode",
         "rule:OutVariablePrefix",

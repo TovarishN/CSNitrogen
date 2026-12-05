@@ -1442,10 +1442,26 @@
       "inventoryLine": 78,
       "requires": [],
       "conflicts": [],
-      "grammars": [],
-      "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "grammars": [
+        "Grammars/ExtendedLambdaHeaders.ngr"
+      ],
+      "policies": [
+        "generated-syntax-context-checks"
+      ],
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/CSharp10LambdaSyntaxTests.cs",
+        "tests/CSNitrogen.Oracle.Tests/CSharp10LambdaSyntaxObservationTests.cs"
+      ],
+      "status": "implemented",
+      "scopeNote": "Selectable lambda grammar adds typed attribute lists on lambdas and parameters and explicit return types, including ref forms. Source checks enforce the declared ref return mode. Natural delegate type inference and conversions require the compiler.",
+      "coverage": {
+        "capabilities": [
+          "csharp10.lambda-headers"
+        ],
+        "policies": [
+          "generated-syntax-context-checks"
+        ]
+      }
     },
     {
       "id": "csharp-10.0.line-span-directive",
