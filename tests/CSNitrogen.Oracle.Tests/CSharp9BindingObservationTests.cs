@@ -1,4 +1,5 @@
 using CSNitrogen.Parsing;
+using CSNitrogen.Syntax;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 
@@ -106,6 +107,63 @@ public class CSharp9BindingObservationTests
             "static class Extensions { public static string GetEnumerator(this Bag bag) => \"\"; } " +
             "class C { void M(Bag bag) { foreach (int i in bag) {} } }";
         AssertUnchangedBinding(source, null);
+    }
+
+    [Theory]
+    [InlineData("class C { nint M(nint x) => x + 1; nuint N(nuint x) => x + 1U; }")]
+    [InlineData("class C { const nint A = (nint)42; const nuint B = (nuint)42U; }")]
+    [InlineData("class C { nint M() => (nint)(-1); }")]
+    [InlineData("class C { nuint M(uint x) => checked((nuint)(x + 1)); }")]
+    [InlineData("class C { unsafe int M() => sizeof(nint) + sizeof(nuint); }")]
+    [InlineData("class C { unsafe nint* M(nint* p) => p; }")]
+    [InlineData("class C { nint?[] M() => new nint?[1]; (nint, nuint) Pair(nint a, nuint b) => (a, b); }")]
+    [InlineData("class C { nint[] values; System.IntPtr[] M() => values; }")]
+    [InlineData("class C { bool M(object x) => x is nint; }")]
+    [InlineData("class C { int M(int[] a, nint i) => a[i]; }")]
+    public void Native_integer_spellings_reuse_syntax_and_bind_from_csharp9(string source)
+    {
+        AssertCSharp9BindingChange(source, "CS8400");
+    }
+
+    [Theory]
+    [InlineData("class nint { public int Marker => 1; } class nuint { public int Marker => 2; } class C { int M(nint x, nuint y) => x.Marker + y.Marker; }", null)]
+    [InlineData("using nint = System.String; using nuint = System.String; class C { string M(nint x, nuint y) => x.ToUpper() + y.ToLower(); }", null)]
+    [InlineData("class C { int M(int nint, int nuint) => nint + nuint; }", null)]
+    [InlineData("namespace N { public class nint {} } class C { N.nint M(N.nint x) => x; }", null)]
+    [InlineData("class @nint {} class C { @nint M(@nint x) => x; }", null)]
+    [InlineData("class C { @nint M(@nint x) => x; @nuint N(@nuint x) => x; }", "CS0246")]
+    [InlineData("class C { global::nint M(global::nint x) => x; }", "CS0400")]
+    public void Native_integer_spellings_still_participate_in_ordinary_name_lookup(string source, string? error)
+    {
+        AssertUnchangedBinding(source, error);
+    }
+
+    [Fact]
+    public void A_parenthesized_native_integer_spelling_before_minus_has_the_named_expression_shape()
+    {
+        const string source = "class C { int M(int nint) => (nint)-1; }";
+        AssertUnchangedBinding(source, null);
+        var observed = ObserveWithoutSyntaxErrors(source, LanguageVersion.CSharp9);
+        var subtraction = Assert.Single(observed.Tree.GetRoot().DescendantNodes(), n => n.IsKind(SyntaxKind.SubtractExpression));
+        Assert.Equal("(nint)-1", subtraction.ToString());
+
+        using var parsed = CSharpParser.Parse(new(source, "CSharp9", "native-integer.cs", []));
+        var tree = parsed.Tree;
+        int n = Assert.Single(Enumerable.Range(0, tree.NodeCount), index => SubtractExpressionExpression.Is(tree, index));
+        Assert.Equal("(nint)-1", tree.GetText(n).ToString());
+        Assert.DoesNotContain(Enumerable.Range(0, tree.NodeCount), index => CastExpressionExpression.Is(tree, index));
+    }
+
+    [Theory]
+    [InlineData("const nint N = (nint)2147483648L;")]
+    [InlineData("const nuint N = (nuint)4294967296UL;")]
+    public void Native_integer_constant_range_is_checked_during_binding(string declaration)
+    {
+        string source = $"class C {{ {declaration} }}";
+        AssertSameParserSyntax(source);
+        var current = ObserveWithoutSyntaxErrors(source, LanguageVersion.CSharp9);
+        Assert.Contains(current.CompilationDiagnostics,
+            d => d.Id == "CS0133" && d.Severity == DiagnosticSeverity.Error);
     }
 
     private static void AssertCSharp9BindingChange(string source, string priorDiagnostic)

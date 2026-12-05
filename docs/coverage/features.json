@@ -4559,7 +4559,7 @@
       "id": "csharp-9.0.native-sized-integers",
       "title": "Native sized integers",
       "introduced": "9.0",
-      "classification": "syntax-or-policy",
+      "classification": "semantic-or-tooling",
       "reviewed": false,
       "reference": "https://github.com/dotnet/csharplang/blob/main/proposals/csharp-9.0/native-integers.md",
       "inventoryLine": 89,
@@ -4567,8 +4567,11 @@
       "conflicts": [],
       "grammars": [],
       "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "fixtures": [
+        "tests/CSNitrogen.Oracle.Tests/CSharp9BindingObservationTests.cs"
+      ],
+      "status": "unimplemented",
+      "scopeNote": "Existing name, type, cast, and expression rules recognize these spellings. Only binding can distinguish native integer types from viable declared names and aliases. Conversions, operators, and constant evaluation also require binding."
     },
     {
       "id": "csharp-9.0.partial-methods-with-returned-values",
