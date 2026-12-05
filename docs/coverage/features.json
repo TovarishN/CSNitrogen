@@ -1310,10 +1310,22 @@
       "inventoryLine": 72,
       "requires": [],
       "conflicts": [],
-      "grammars": [],
+      "grammars": [
+        "Grammars/ExtendedPropertyPatterns.ngr"
+      ],
       "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/CSharp10ExtendedPropertyPatternTests.cs",
+        "tests/CSNitrogen.Oracle.Tests/CSharp10ExtendedPropertyPatternObservationTests.cs"
+      ],
+      "status": "implemented",
+      "scopeNote": "Property subpatterns may use a typed dotted path, while positional subpattern names keep their simple identifier. Member resolution, null checks and lowering require a compiler.",
+      "coverage": {
+        "capabilities": [
+          "csharp10.extended-property-patterns"
+        ],
+        "policies": []
+      }
     },
     {
       "id": "csharp-10.0.file-scoped-namespaces",
