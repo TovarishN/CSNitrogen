@@ -39,6 +39,7 @@ language CSharp14
   grammar ../../Grammars/RecordDeclarations.ngr;
   grammar ../../Grammars/WithExpressions.ngr;
   grammar ../../Grammars/GlobalUsingDirectives.ngr;
+  grammar ../../Grammars/FileScopedNamespaces.ngr;
   grammar ../../Grammars/ObjectInitializers.ngr;
   grammar ../../Grammars/AnonymousTypes.ngr;
   grammar ../../Grammars/ImplicitArrays.ngr;
