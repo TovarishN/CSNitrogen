@@ -5,7 +5,7 @@ namespace CSNitrogen.Parsing;
 
 internal static class CSharp8InterfacePolicy
 {
-    internal static void Check(SyntaxTree tree, int node, Action<int, string> error)
+    internal static void Check(SyntaxTree tree, int node, Version version, Action<int, string> error)
     {
         if (tree.ChildCount(node) == 0) return;
         bool outerNew = HasOuterNew(tree, node);
@@ -144,8 +144,11 @@ internal static class CSharp8InterfacePolicy
 
         if (modifiers.Contains("override"))
             error(body, "Interface member declarations cannot use the override modifier.");
-        if (isPartial && outerNew)
-            error(body, "A partial interface method cannot declare the new modifier.");
+        bool hasExtendedPartialSignature = version.Major >= 9 && kind == "MethodDeclaration" && isPartial && accessCount > 0;
+        if (isPartial && outerNew && !hasExtendedPartialSignature)
+            error(body, version.Major >= 9
+                ? "A partial interface method with the new modifier requires explicit accessibility."
+                : "A partial interface method cannot declare the new modifier.");
         if (isStatic && (isAbstract || isVirtual || isSealed || explicitName))
             error(body, "This static interface member form requires a later C# capability.");
         if (isStatic && kind is ("IndexerDeclaration" or "ExpressionBodiedIndexer"))
@@ -168,7 +171,7 @@ internal static class CSharp8InterfacePolicy
             error(body, "An async interface member requires a body.");
 
         bool staticStorage = isStatic && kind is ("PropertyDeclaration" or "EventFieldDeclaration");
-        if (!hasBody && !isExtern && !staticStorage &&
+        if (!hasBody && !isExtern && !staticStorage && !hasExtendedPartialSignature &&
             (isStatic && !isPartial || isPrivate || isVirtual || isSealed || explicitName && !isAbstract))
             error(body, "This interface member requires an implementation body.");
         if (modifiers.Overlaps(["volatile", "readonly"]))

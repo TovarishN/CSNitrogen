@@ -34,6 +34,7 @@ language CSharp12
   grammar ../../Grammars/RelationalPatterns.ngr;
   grammar ../../Grammars/ParenthesizedPatterns.ngr;
   grammar ../../Grammars/LogicalPatterns.ngr;
+  grammar ../../Grammars/ExtendedPartialMethods.ngr;
   grammar ../../Grammars/ObjectInitializers.ngr;
   grammar ../../Grammars/AnonymousTypes.ngr;
   grammar ../../Grammars/ImplicitArrays.ngr;

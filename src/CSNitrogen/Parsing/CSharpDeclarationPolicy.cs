@@ -140,7 +140,7 @@ internal static class CSharpDeclarationPolicy
                     issues.Add(new("CSN2011", "Extended interface member declarations require C# 8.",
                         tree.Span(node), IssueCategory.UnavailableFeature));
                 else
-                    CSharp8InterfacePolicy.Check(tree, node, Error);
+                    CSharp8InterfacePolicy.Check(tree, node, version, Error);
             }
             if (kind == "StructDeclaration" && tree.ChildCount(node) >= 2 && version.Major < 13)
             {
@@ -174,7 +174,7 @@ internal static class CSharpDeclarationPolicy
                 foreach(var modifier in SyntaxView.Cast<FixedBufferMemberClassMember>(tree,node).Modifiers)
                     if(Text(modifier.Index)=="static")Error(modifier.Index,"A fixed buffer declaration cannot be static.");
             }
-            if(kind=="PartialModifier")
+            if(kind is "PartialModifier" or "ExtendedPartialMethodModifier")
             {
                 int owner=Ancestor(node,"ClassDeclaration","StructDeclaration","InterfaceDeclaration","EnumDeclaration","NamedBaseEnumDeclaration","DelegateDeclaration","MemberDeclaration");
                 if(version.Major>=3 && owner>=0 && Kind(owner)=="MemberDeclaration" &&

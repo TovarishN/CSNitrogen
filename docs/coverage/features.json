@@ -4580,10 +4580,26 @@
       "inventoryLine": 100,
       "requires": [],
       "conflicts": [],
-      "grammars": [],
-      "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "grammars": [
+        "Grammars/ExtendedPartialMethods.ngr"
+      ],
+      "policies": [
+        "generated-syntax-context-checks"
+      ],
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/CSharp9PartialMethodTests.cs",
+        "tests/CSNitrogen.Oracle.Tests/CSharp9PartialMethodObservationTests.cs"
+      ],
+      "status": "implemented",
+      "scopeNote": "The existing method syntax supports C# 9 expanded partial signatures. The source policy checks explicit accessibility where required, partial ownership, and source-local restrictions. Signature matching, compiler erasure, and the requirement for an implementation part require binding.",
+      "coverage": {
+        "capabilities": [
+          "csharp9.extended-partial-methods"
+        ],
+        "policies": [
+          "generated-syntax-context-checks"
+        ]
+      }
     },
     {
       "id": "csharp-9.0.pattern-matching-enhancements",
