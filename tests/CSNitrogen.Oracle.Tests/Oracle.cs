@@ -13,9 +13,16 @@ internal static class Oracle
     });
     public static Observation Observe(string source, LanguageVersion version, OutputKind outputKind = OutputKind.DynamicallyLinkedLibrary)
     {
-        var tree=CSharpSyntaxTree.ParseText(source,new CSharpParseOptions(version,kind:SourceCodeKind.Regular));
-        var compilation=CSharpCompilation.Create("OracleInput",[tree],References.Value,
-            new CSharpCompilationOptions(outputKind,allowUnsafe:true));
-        return new(tree,tree.GetDiagnostics().ToArray(),compilation.GetDiagnostics().ToArray());
+        var compilation = Compile(source, version, outputKind);
+        var tree = compilation.SyntaxTrees.Single();
+        return new(tree, tree.GetDiagnostics().ToArray(), compilation.GetDiagnostics().ToArray());
+    }
+
+    internal static CSharpCompilation Compile(string source, LanguageVersion version,
+        OutputKind outputKind = OutputKind.DynamicallyLinkedLibrary)
+    {
+        var tree = CSharpSyntaxTree.ParseText(source, new CSharpParseOptions(version, kind: SourceCodeKind.Regular));
+        return CSharpCompilation.Create("OracleInput", [tree], References.Value,
+            new CSharpCompilationOptions(outputKind, allowUnsafe: true));
     }
 }
