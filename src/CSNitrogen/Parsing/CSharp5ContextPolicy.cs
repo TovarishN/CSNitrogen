@@ -138,6 +138,7 @@ internal static class CSharp5ContextPolicy
      "MemberDeclaration"=>Has(SyntaxView.Cast<MemberDeclarationNode>(tree,p).Modifiers,"UnsafeModifier"),
      "ClassDeclaration"=>Has(SyntaxView.Cast<ClassDeclarationNode>(tree,p).Modifiers,"UnsafeModifier"),
      "StructDeclaration"=>Has(SyntaxView.Cast<StructDeclarationNode>(tree,p).Modifiers,"UnsafeModifier"),
+     "RecordDeclaration"=>Has(RecordDeclarationNode.Create(tree,p).Modifiers,"UnsafeModifier"),
      "InterfaceDeclaration"=>Has(SyntaxView.Cast<InterfaceDeclarationNode>(tree,p).Modifiers,"UnsafeModifier"),
      "DelegateDeclaration"=>Has(SyntaxView.Cast<DelegateDeclarationNode>(tree,p).Modifiers,"UnsafeModifier"),
      "SynchronousLocalFunction" or "AsynchronousLocalFunction" or "ExternLocalFunction"=>UnsafeLocalModifier(tree,p)>=0,

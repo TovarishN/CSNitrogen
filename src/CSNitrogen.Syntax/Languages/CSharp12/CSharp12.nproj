@@ -36,6 +36,7 @@ language CSharp12
   grammar ../../Grammars/LogicalPatterns.ngr;
   grammar ../../Grammars/ExtendedPartialMethods.ngr;
   grammar ../../Grammars/FunctionPointers.ngr;
+  grammar ../../Grammars/RecordDeclarations.ngr;
   grammar ../../Grammars/ObjectInitializers.ngr;
   grammar ../../Grammars/AnonymousTypes.ngr;
   grammar ../../Grammars/ImplicitArrays.ngr;

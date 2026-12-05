@@ -17,6 +17,7 @@ syntax module CSharp.LocalFunctions
  }
  extend syntax CSharp.Statements.Statement
  {
-  | LocalFunctionStatement = Value:LocalFunctionDeclaration
+  | LocalFunctionStatement = !(context(CSharp.Statements.TopLevelStatement) with(CSharp.Statements.TopLevelStatement = false) CSharp.Declarations.ContextualTypeDeclarationStart)
+    Value:with(CSharp.Statements.TopLevelStatement = false) LocalFunctionDeclaration
  }
 }

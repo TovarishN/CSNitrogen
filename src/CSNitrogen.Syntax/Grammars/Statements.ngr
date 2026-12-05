@@ -1,11 +1,12 @@
 syntax module CSharp.Statements
 {
+ context TopLevelStatement;
  syntax VariableInitializer = CSharp.Expressions.ArrayInitializer / CSharp.Expressions.Expression;
  syntax VariableDeclarator = Name:CSharp.Lexical.Identifier Initializer:("=" VariableInitializer)?;
  syntax VariableDeclaration = Type:CSharp.NamesTypes.TypeReference Variables:(VariableDeclarator; ",")+;
  syntax ConstantDeclarator = Name:CSharp.Lexical.Identifier "=" Value:CSharp.Expressions.Expression;
  syntax ConstantDeclaration = !CSharp.Lexical.Identifier "const" Type:CSharp.NamesTypes.TypeReference Variables:(ConstantDeclarator; ",")+;
- syntax Block = "{" Statements:Statement* "}";
+ syntax Block = "{" Statements:with(TopLevelStatement = false) Statement* "}";
  syntax StatementExpression = Value:CSharp.Expressions.Expression;
  syntax StatementExpressionList = Items:(StatementExpression; ",")+;
  syntax ExpressionStatement = Value:StatementExpression ";";
@@ -37,7 +38,8 @@ syntax module CSharp.Statements
  syntax LabeledStatement = Name:CSharp.Lexical.Identifier ":" Body:Statement;
  extensible syntax Statement
  {
-  | StandardStatement = Body:(ConstantDeclaration ";" / VariableDeclaration ";" / LabeledStatement / EmbeddedStatement)
+  | StandardStatement = !(context(TopLevelStatement) with(TopLevelStatement = false) CSharp.Declarations.ContextualTypeDeclarationStart)
+    Body:with(TopLevelStatement = false) (ConstantDeclaration ";" / VariableDeclaration ";" / LabeledStatement / EmbeddedStatement)
  }
  syntax StatementFragment = Value:Statement;
 }

@@ -15,6 +15,13 @@ internal static class CSharp3DeclarationPolicy
   void Error(int n,string message)=>issues.Add(new("CSN2032",message,tree.Span(n),IssueCategory.Syntax));
   bool Has(SyntaxList<ModifierNode> modifiers,string value)
   {foreach(var m in modifiers)if(ModifierName(m.Index)==value)return true;return false;}
+  SyntaxList<ModifierNode>? DeclarationModifiers(int owner) => Kind(owner) switch
+  {
+   "ClassDeclaration"=>ClassDeclarationNode.Create(tree,owner).Modifiers,
+   "RecordDeclaration"=>RecordDeclarationNode.Create(tree,owner).Modifiers,
+   _=>null
+  };
+
   string? ExtendedPartialMethodError(MemberDeclarationNode member,MethodDeclarationNode method,int owner,bool partialOwner)
   {
    var modifiers=new HashSet<string>(StringComparer.Ordinal);
@@ -42,7 +49,7 @@ internal static class CSharp3DeclarationPolicy
     return "An overriding partial method cannot be new, static or virtual.";
    if(isVirtual && (accessCount==1 && modifiers.Contains("private") ||
      Kind(owner)!="InterfaceDeclaration" && (modifiers.Contains("static") || Kind(owner)=="StructDeclaration" ||
-       Has(SyntaxView.Cast<ClassDeclarationNode>(tree,owner).Modifiers,"sealed"))))
+       (DeclarationModifiers(owner) is {} ownerModifiers && Has(ownerModifiers,"sealed")))))
     return "The virtual modifier is unavailable on this partial method.";
 
    bool returnsVoid=Text(method.Return.Index)=="void";
@@ -79,13 +86,13 @@ internal static class CSharp3DeclarationPolicy
     var declaration=SyntaxView.Cast<MethodDeclarationNode>(tree,method);
     int first=-1;for(int i=declaration.Parameters.Index+1;i<tree.NodeCount&&tree.Span(i).Start<tree.Span(declaration.Parameters.Index).End;i++)if(Kind(i)=="FixedParameter"){first=i;break;}
     int member=Ancestor(method,"MemberDeclaration");
-    int owner=Ancestor(method,"ClassDeclaration","StructDeclaration","InterfaceDeclaration");
+    int owner=Ancestor(method,"ClassDeclaration","StructDeclaration","InterfaceDeclaration","RecordDeclaration");
     bool valid=first==n&&(!parameter.Mode.HasValue||byReference)&&!(trailingReceiver&&parameter.Receiver.HasValue)&&
      !(byReference&&parameter.Default.HasValue)&&member>=0&&Has(SyntaxView.Cast<MemberDeclarationNode>(tree,member).Modifiers,"static")&&owner>=0&&Kind(owner)=="ClassDeclaration";
     if(valid)
     {
      var type=SyntaxView.Cast<ClassDeclarationNode>(tree,owner);
-     valid=Has(type.Modifiers,"static")&&!type.TypeParameters.HasValue&&Ancestor(owner,"ClassDeclaration","StructDeclaration","InterfaceDeclaration")<0;
+     valid=Has(type.Modifiers,"static")&&!type.TypeParameters.HasValue&&Ancestor(owner,"ClassDeclaration","StructDeclaration","InterfaceDeclaration","RecordDeclaration")<0;
     }
     if(SyntaxView.TryCast<TypeSyntaxTypeReference>(tree,parameter.Type.Index,out var receiverType) &&
        receiverType.Ranks.Count==0 && Kind(receiverType.Element.Index) is "PointerTypeName" or "VoidPointerTypeName" or "FunctionPointerTypeName")valid=false;
@@ -98,11 +105,12 @@ internal static class CSharp3DeclarationPolicy
     var member=SyntaxView.Cast<MemberDeclarationNode>(tree,n);if(!Has(member.Modifiers,"partial"))continue;
     if(Kind(member.Body.Index)!="MethodDeclaration")continue; // Shared declaration policy rejects other owners.
     var method=SyntaxView.Cast<MethodDeclarationNode>(tree,member.Body.Index);
-    int owner=Ancestor(n,"ClassDeclaration","StructDeclaration","InterfaceDeclaration");
+    int owner=Ancestor(n,"ClassDeclaration","StructDeclaration","InterfaceDeclaration","RecordDeclaration");
     bool partialOwner=owner>=0 && Kind(owner) switch
     {
      "ClassDeclaration"=>Has(SyntaxView.Cast<ClassDeclarationNode>(tree,owner).Modifiers,"partial"),
      "StructDeclaration"=>Has(SyntaxView.Cast<StructDeclarationNode>(tree,owner).Modifiers,"partial"),
+     "RecordDeclaration"=>Has(RecordDeclarationNode.Create(tree,owner).Modifiers,"partial"),
      "InterfaceDeclaration"=>version.Major>=8 && Has(InterfaceDeclarationNode.Create(tree,owner).Modifiers,"partial"),
      _=>false
     };
