@@ -432,7 +432,7 @@
   },
   "reviewInputs": {
     "CSNitrogen.composition.json": "59efd1e45ef77f3bddf8d2e4a3ad85d6947a5c380a4f93f10528eec272ef1c0b",
-    "CSNitrogen.coverage.json": "d526958f9074ed644c8679f5331031ed3f9407779d648c8643e3c5c596cc43ba",
+    "CSNitrogen.coverage.json": "588c6a4d76f17eb44f741506d60b9c5b3f8f34e31593aed41076a4711e27d82d",
     "CSNitrogen.csharp5-artifact.csharp5-standard-crosswalk.json": "2bcec295a3dad8600f75456ca195674d6d48e59b672e78c617153bd59bd836be",
     "CSNitrogen.csharp5-artifact.csharp5-standard-index.json": "41a72d8a84b187708fcd402de8bb61a4cc79c8e77c922924c602b3739882f992",
     "CSNitrogen.csharp5-evidence.alternative-witness-matrix.json": "f9e308148bfcf05d5d48a1f3131f6b506d691d773cf3575ba418836cf8371a1e",

@@ -1275,30 +1275,36 @@
       "title": "CallerArgumentExpression",
       "introduced": "10.0",
       "classification": "semantic-or-tooling",
-      "reviewed": false,
+      "reviewed": true,
       "reference": "https://github.com/dotnet/csharplang/blob/main/proposals/csharp-10.0/caller-argument-expression.md",
       "inventoryLine": 82,
       "requires": [],
       "conflicts": [],
       "grammars": [],
       "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "fixtures": [
+        "tests/CSNitrogen.Oracle.Tests/CSharp10SemanticBoundaryTests.cs"
+      ],
+      "status": "unimplemented",
+      "scopeNote": "Existing attributes and optional parameter syntax express the feature. Attribute binding and injection of the argument source text at omitted call sites are compiler responsibilities."
     },
     {
       "id": "csharp-10.0.constant-interpolated-strings",
       "title": "Constant interpolated strings",
       "introduced": "10.0",
-      "classification": "syntax-or-policy",
-      "reviewed": false,
+      "classification": "semantic-or-tooling",
+      "reviewed": true,
       "reference": "https://github.com/dotnet/csharplang/blob/main/proposals/csharp-10.0/constant_interpolated_strings.md",
       "inventoryLine": 71,
       "requires": [],
       "conflicts": [],
       "grammars": [],
       "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "fixtures": [
+        "tests/CSNitrogen.Oracle.Tests/CSharp10SemanticBoundaryTests.cs"
+      ],
+      "status": "unimplemented",
+      "scopeNote": "The C# 6 interpolated-string grammar already represents these expressions. The compiler determines whether each interpolation is a string constant and whether alignment or format disqualifies constant evaluation."
     },
     {
       "id": "csharp-10.0.extended-property-patterns",
@@ -1392,45 +1398,54 @@
       "title": "Improved definite assignment",
       "introduced": "10.0",
       "classification": "semantic-or-tooling",
-      "reviewed": false,
+      "reviewed": true,
       "reference": "https://github.com/dotnet/csharplang/blob/main/proposals/csharp-10.0/improved-definite-assignment.md",
       "inventoryLine": 70,
       "requires": [],
       "conflicts": [],
       "grammars": [],
       "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "fixtures": [
+        "tests/CSNitrogen.Oracle.Tests/CSharp10SemanticBoundaryTests.cs"
+      ],
+      "status": "unimplemented",
+      "scopeNote": "Compiler flow analysis extends definite-assignment propagation through existing conditional access, null-coalescing, and conditional expressions. The source grammar is unchanged."
     },
     {
       "id": "csharp-10.0.incremental-source-generators",
       "title": "Incremental source generators",
       "introduced": "10.0",
       "classification": "semantic-or-tooling",
-      "reviewed": false,
+      "reviewed": true,
       "reference": "https://github.com/dotnet/roslyn/blob/main/docs/features/incremental-generators.md",
       "inventoryLine": 74,
       "requires": [],
       "conflicts": [],
       "grammars": [],
       "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "fixtures": [
+        "tests/CSNitrogen.Oracle.Tests/CSharp10SemanticBoundaryTests.cs"
+      ],
+      "status": "unimplemented",
+      "scopeNote": "Incremental generators are a Roslyn analyzer-host execution API for producing source. Their pipeline, scheduling and caching are outside the grammar profile."
     },
     {
       "id": "csharp-10.0.interpolated-string-handlers",
       "title": "Interpolated string handlers",
       "introduced": "10.0",
-      "classification": "syntax-or-policy",
-      "reviewed": false,
+      "classification": "semantic-or-tooling",
+      "reviewed": true,
       "reference": "https://github.com/dotnet/csharplang/blob/main/proposals/csharp-10.0/improved-interpolated-strings.md",
       "inventoryLine": 79,
       "requires": [],
       "conflicts": [],
       "grammars": [],
       "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "fixtures": [
+        "tests/CSNitrogen.Oracle.Tests/CSharp10SemanticBoundaryTests.cs"
+      ],
+      "status": "unimplemented",
+      "scopeNote": "Existing attribute, declaration and interpolated-string syntax covers the source forms. Handler conversions, overload resolution, construction and conditional append lowering require the compiler."
     },
     {
       "id": "csharp-10.0.lambda-improvements",
@@ -1497,15 +1512,18 @@
       "title": "Method-level AsyncMethodBuilder",
       "introduced": "10.0",
       "classification": "semantic-or-tooling",
-      "reviewed": false,
+      "reviewed": true,
       "reference": "https://github.com/dotnet/csharplang/blob/main/proposals/csharp-10.0/async-method-builders.md",
       "inventoryLine": 76,
       "requires": [],
       "conflicts": [],
       "grammars": [],
       "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "fixtures": [
+        "tests/CSNitrogen.Oracle.Tests/CSharp10SemanticBoundaryTests.cs"
+      ],
+      "status": "unimplemented",
+      "scopeNote": "Existing method attribute and async syntax covers the source form. The compiler binds the builder type, validates its members and selects it for async state-machine lowering."
     },
     {
       "id": "csharp-10.0.mixed-deconstructions",
@@ -1633,16 +1651,19 @@
       "id": "csharp-10.0.with-expression",
       "title": "With expression",
       "introduced": "10.0",
-      "classification": "syntax-or-policy",
-      "reviewed": false,
+      "classification": "semantic-or-tooling",
+      "reviewed": true,
       "reference": "https://github.com/dotnet/csharplang/blob/main/proposals/csharp-10.0/record-structs.md#allow-with-expression-on-structs",
       "inventoryLine": 68,
       "requires": [],
       "conflicts": [],
       "grammars": [],
       "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "fixtures": [
+        "tests/CSNitrogen.Oracle.Tests/CSharp10SemanticBoundaryTests.cs"
+      ],
+      "status": "unimplemented",
+      "scopeNote": "The C# 9 with-expression production already represents these forms. C# 10 extends valid receiver types to structs and anonymous types. Receiver type, member binding and copy semantics are compiler responsibilities."
     },
     {
       "id": "csharp-11.0.auto-default-structs",
