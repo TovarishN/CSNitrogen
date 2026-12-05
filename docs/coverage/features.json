@@ -4486,10 +4486,26 @@
       "inventoryLine": 90,
       "requires": [],
       "conflicts": [],
-      "grammars": [],
-      "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "grammars": [
+        "Grammars/FunctionPointers.ngr"
+      ],
+      "policies": [
+        "generated-syntax-context-checks"
+      ],
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/CSharp9FunctionPointerTests.cs",
+        "tests/CSNitrogen.Oracle.Tests/CSharp9FunctionPointerObservationTests.cs"
+      ],
+      "status": "implemented",
+      "scopeNote": "Function pointer syntax retains calling conventions, parameter modifiers and types, and a distinct return slot. It composes with pointer, array, cast, sizeof, stackalloc, invocation and address-of syntax. Unsafe-context applicability, calling convention lookup, conversion and method-group matching require compiler checks.",
+      "coverage": {
+        "capabilities": [
+          "csharp9.function-pointers"
+        ],
+        "policies": [
+          "generated-syntax-context-checks"
+        ]
+      }
     },
     {
       "id": "csharp-9.0.init-only-setters",
