@@ -31,7 +31,7 @@ internal static class CSharpDeclarationPolicy
         }
         bool InStruct(int node)
         {
-            int type=Ancestor(node,"ClassDeclaration","StructDeclaration","InterfaceDeclaration");
+            int type=Ancestor(node,"ClassDeclaration","StructDeclaration","InterfaceDeclaration","RecordDeclaration");
             return type>=0 && Kind(type)=="StructDeclaration";
         }
         bool HasParameters(int root)
@@ -54,6 +54,7 @@ internal static class CSharpDeclarationPolicy
             "MemberDeclaration" => MemberDeclarationNode.Create(tree, node).Modifiers,
             "FixedBufferMember" => FixedBufferMemberClassMember.Create(tree, node).Modifiers,
             "ClassDeclaration" => ClassDeclarationNode.Create(tree, node).Modifiers,
+            "RecordDeclaration" => RecordDeclarationNode.Create(tree, node).Modifiers,
             "StructDeclaration" => StructDeclarationNode.Create(tree, node).Modifiers,
             "InterfaceDeclaration" => InterfaceDeclarationNode.Create(tree, node).Modifiers,
             "EnumDeclaration" => EnumDeclarationNode.Create(tree, node).Modifiers,
@@ -123,9 +124,51 @@ internal static class CSharpDeclarationPolicy
                     tree.Span(keyword), IssueCategory.UnavailableFeature));
         }
 
+        void CheckRecordDeclaration(RecordDeclarationNode record)
+        {
+            var modifiers = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var modifier in record.Modifiers)
+            {
+                string name = Text(modifier.Index);
+                if (!modifiers.Add(name))
+                    Error(modifier.Index, "A record modifier can occur only once.");
+                if (name is not ("new" or "public" or "private" or "protected" or "internal" or
+                    "abstract" or "sealed" or "unsafe" or "partial"))
+                    Error(modifier.Index, "This modifier is unavailable on a record declaration.");
+            }
+
+            int accessCount = modifiers.Count(name => name is "public" or "private" or "protected" or "internal");
+            if (accessCount > 1 && !(accessCount == 2 && modifiers.Contains("protected") &&
+                (modifiers.Contains("private") || modifiers.Contains("internal"))))
+                Error(record.Index, "These record accessibility modifiers cannot be combined.");
+            if (modifiers.Overlaps(["new", "private", "protected"]) &&
+                Ancestor(record.Index, "ClassDeclaration", "StructDeclaration", "InterfaceDeclaration", "RecordDeclaration") < 0)
+                Error(record.Index, "A namespace-level record cannot declare new, private or protected.");
+
+            if (modifiers.Contains("abstract") && modifiers.Contains("sealed"))
+                Error(record.Index, "A record cannot be both abstract and sealed.");
+            if (record.Base.HasValue && record.Base.Value.Arguments.HasValue && !record.Parameters.HasValue)
+                Error(record.Base.Value.Index, "Record base arguments require a positional parameter list.");
+            if (!record.Parameters.HasValue) return;
+
+            var parameters = record.Parameters.Value;
+            int end = tree.Span(parameters.Index).End;
+            for (int n = parameters.Index + 1; n < tree.NodeCount && tree.Span(n).Start < end; n++)
+            {
+                if (!FixedParameterNode.Is(tree, n)) continue;
+                var parameter = FixedParameterNode.Create(tree, n);
+                if (parameter.Receiver.HasValue || parameter.Mode.HasValue &&
+                    (Text(parameter.Mode.Value.Index) is "ref" or "out" ||
+                     Kind(parameter.Mode.Value.Index) is "InThisParameter" or "RefThisParameter"))
+                    Error(n, "A record positional parameter cannot use ref, out or this.");
+            }
+        }
+
         for(int node=0;node<tree.NodeCount;node++)
         {
             string kind=Kind(node);
+            if (kind == "RecordDeclaration" && tree.ChildCount(node) >= 9)
+                CheckRecordDeclaration(RecordDeclarationNode.Create(tree, node));
             if (beforeCSharp72 && tree.ChildCount(node) >= 2 &&
                 DeclarationModifiers(node, kind) is { Count: >= 2 } declarationModifiers &&
                 (kind is "MemberDeclaration" or "FixedBufferMember" ||
@@ -174,12 +217,12 @@ internal static class CSharpDeclarationPolicy
                 foreach(var modifier in SyntaxView.Cast<FixedBufferMemberClassMember>(tree,node).Modifiers)
                     if(Text(modifier.Index)=="static")Error(modifier.Index,"A fixed buffer declaration cannot be static.");
             }
-            if(kind is "PartialModifier" or "ExtendedPartialMethodModifier")
+            if(kind is "PartialModifier" or "ExtendedPartialMethodModifier" or "PartialRecordModifier")
             {
-                int owner=Ancestor(node,"ClassDeclaration","StructDeclaration","InterfaceDeclaration","EnumDeclaration","NamedBaseEnumDeclaration","DelegateDeclaration","MemberDeclaration");
+                int owner=Ancestor(node,"ClassDeclaration","StructDeclaration","InterfaceDeclaration","RecordDeclaration","EnumDeclaration","NamedBaseEnumDeclaration","DelegateDeclaration","MemberDeclaration");
                 if(version.Major>=3 && owner>=0 && Kind(owner)=="MemberDeclaration" &&
                     Kind(SyntaxView.Cast<MemberDeclarationNode>(tree,owner).Body.Index)=="MethodDeclaration")continue;
-                if(owner<0 || Kind(owner) is not ("ClassDeclaration" or "StructDeclaration" or "InterfaceDeclaration"))
+                if(owner<0 || Kind(owner) is not ("ClassDeclaration" or "StructDeclaration" or "InterfaceDeclaration" or "RecordDeclaration"))
                     Error(node,"This composition supports partial class, struct and interface declarations only.");
                 else
                 {
@@ -187,6 +230,7 @@ internal static class CSharpDeclarationPolicy
                     {
                         "ClassDeclaration"=>SyntaxView.Cast<ClassDeclarationNode>(tree,owner).Modifiers,
                         "StructDeclaration"=>SyntaxView.Cast<StructDeclarationNode>(tree,owner).Modifiers,
+                        "RecordDeclaration"=>RecordDeclarationNode.Create(tree,owner).Modifiers,
                         _=>SyntaxView.Cast<InterfaceDeclarationNode>(tree,owner).Modifiers
                     };
                     if(modifiers.Count==0 || modifiers[modifiers.Count-1].Index!=node)
@@ -293,7 +337,7 @@ internal static class CSharpDeclarationPolicy
                 }
                 if (hasInitAccessor && bodylessAccessor >= 0 && !isAbstract && !isExtern)
                 {
-                    int containingType = Ancestor(node, "ClassDeclaration", "StructDeclaration", "InterfaceDeclaration");
+                    int containingType = Ancestor(node, "ClassDeclaration", "StructDeclaration", "InterfaceDeclaration", "RecordDeclaration");
                     bool inInterface = containingType >= 0 && Kind(containingType) == "InterfaceDeclaration";
                     if (kind == "IndexerDeclaration")
                     {
@@ -319,10 +363,11 @@ internal static class CSharpDeclarationPolicy
             }
             if(kind=="GenericConstraints")
             {
-                int owner=Ancestor(node,"ClassDeclaration","StructDeclaration","InterfaceDeclaration","DelegateDeclaration","MethodDeclaration","InterfaceMethod","GenericLocalFunctionSignature");
+                int owner=Ancestor(node,"ClassDeclaration","StructDeclaration","InterfaceDeclaration","RecordDeclaration","DelegateDeclaration","MethodDeclaration","InterfaceMethod","GenericLocalFunctionSignature");
                 bool parameters=owner>=0 && (Kind(owner) switch
                 {
                     "ClassDeclaration"=>SyntaxView.Cast<ClassDeclarationNode>(tree,owner).TypeParameters.HasValue,
+                    "RecordDeclaration"=>RecordDeclarationNode.Create(tree,owner).TypeParameters.HasValue,
                     "StructDeclaration"=>SyntaxView.Cast<StructDeclarationNode>(tree,owner).TypeParameters.HasValue,
                     "InterfaceDeclaration"=>SyntaxView.Cast<InterfaceDeclarationNode>(tree,owner).TypeParameters.HasValue,
                     "DelegateDeclaration"=>SyntaxView.Cast<DelegateDeclarationNode>(tree,owner).TypeParameters.HasValue,

@@ -254,6 +254,7 @@ internal static class CSharp8InterfacePolicy
         var modifiers = kind switch
         {
             "ClassDeclaration" => ClassDeclarationNode.Create(tree, node).Modifiers,
+            "RecordDeclaration" => RecordDeclarationNode.Create(tree, node).Modifiers,
             "StructDeclaration" => StructDeclarationNode.Create(tree, node).Modifiers,
             "InterfaceDeclaration" => InterfaceDeclarationNode.Create(tree, node).Modifiers,
             "EnumDeclaration" => EnumDeclarationNode.Create(tree, node).Modifiers,
@@ -272,6 +273,7 @@ internal static class CSharp8InterfacePolicy
                 kind switch
                 {
                     "ClassDeclaration" => name is "abstract" or "sealed" or "static" or "partial",
+                    "RecordDeclaration" => name is "abstract" or "sealed" or "partial",
                     "StructDeclaration" => name is "readonly" or "ref" or "partial",
                     "InterfaceDeclaration" => name == "partial",
                     _ => false,
@@ -279,7 +281,7 @@ internal static class CSharp8InterfacePolicy
             if (!allowed) error(modifier.Index, "This modifier is unavailable on the nested type.");
         }
 
-        if (kind is not ("ClassDeclaration" or "StructDeclaration" or "EnumDeclaration" or "NamedBaseEnumDeclaration"))
+        if (kind is not ("ClassDeclaration" or "StructDeclaration" or "EnumDeclaration" or "NamedBaseEnumDeclaration" or "RecordDeclaration"))
             return;
         for (int parent = tree.Parent(declaration); parent >= 0; parent = tree.Parent(parent))
         {

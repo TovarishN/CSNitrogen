@@ -14,6 +14,7 @@ syntax module CSharp.Declarations
  syntax EnumMember = Attributes:CSharp.Attributes.AttributeSection* Name:CSharp.Lexical.Identifier Value:("=" CSharp.Expressions.Expression)?;
  syntax EnumDeclaration = Attributes:CSharp.Attributes.AttributeSection* Modifiers:Modifier* "enum" Name:CSharp.Lexical.Identifier Base:(":" CSharp.NamesTypes.BuiltinType)? "{" Members:((EnumMember; ",")+ ","?)? "}" ";"?;
  syntax DelegateDeclaration = Attributes:CSharp.Attributes.AttributeSection* Modifiers:Modifier* "delegate" Ref:CSharp.NamesTypes.ReferenceModifier? Return:CSharp.NamesTypes.ReturnType Name:CSharp.Lexical.Identifier TypeParameters:TypeParameters? Parameters:CSharp.Attributes.ParameterList Constraints:TypeConstraints? ";";
+ extensible syntax ContextualTypeDeclarationStart { }
  extensible syntax TypeDeclaration
  {
   | ClassTypeDeclaration = Value:ClassDeclaration
@@ -42,11 +43,11 @@ syntax module CSharp.Declarations
  syntax ConstantMember = Value:CSharp.Statements.ConstantDeclaration ";";
  syntax FieldDeclaration = Value:CSharp.Statements.VariableDeclaration ";";
  extensible syntax AsyncMemberStart {}
- syntax MemberDeclaration = (&AsyncMemberStart with(CSharp.Core.AsyncMethod = true) (Attributes:CSharp.Attributes.AttributeSection* Modifiers:Modifier* Body:(ConversionDeclaration / DestructorDeclaration / ConstructorDeclaration / OperatorDeclaration / MethodDeclaration / IndexerDeclaration / PropertyDeclaration / EventPropertyDeclaration / EventFieldDeclaration / ConstantMember / FieldDeclaration / MemberDeclarationExtension))) / (!AsyncMemberStart (Attributes:CSharp.Attributes.AttributeSection* Modifiers:Modifier* Body:(ConversionDeclaration / DestructorDeclaration / ConstructorDeclaration / OperatorDeclaration / MethodDeclaration / IndexerDeclaration / PropertyDeclaration / EventPropertyDeclaration / EventFieldDeclaration / ConstantMember / FieldDeclaration / MemberDeclarationExtension)));
+ syntax MemberDeclaration = (!ContextualTypeDeclarationStart &AsyncMemberStart with(CSharp.Core.AsyncMethod = true) (Attributes:CSharp.Attributes.AttributeSection* Modifiers:Modifier* Body:(ConversionDeclaration / DestructorDeclaration / ConstructorDeclaration / OperatorDeclaration / MethodDeclaration / IndexerDeclaration / PropertyDeclaration / EventPropertyDeclaration / EventFieldDeclaration / ConstantMember / FieldDeclaration / MemberDeclarationExtension))) / (!ContextualTypeDeclarationStart !AsyncMemberStart (Attributes:CSharp.Attributes.AttributeSection* Modifiers:Modifier* Body:(ConversionDeclaration / DestructorDeclaration / ConstructorDeclaration / OperatorDeclaration / MethodDeclaration / IndexerDeclaration / PropertyDeclaration / EventPropertyDeclaration / EventFieldDeclaration / ConstantMember / FieldDeclaration / MemberDeclarationExtension)));
  extensible syntax ClassMember { | transparent StandardClassMember = Value:(TypeDeclaration / MemberDeclaration) }
  syntax InterfaceAccessor = Attributes:CSharp.Attributes.AttributeSection* Keyword:(CSharp.Lexical.ContextualGet / CSharp.Lexical.ContextualSet / AdditionalAccessorKeyword) ";";
- syntax InterfaceMethod = Ref:CSharp.NamesTypes.ReferenceModifier? Return:CSharp.NamesTypes.ReturnType Name:CSharp.Lexical.Identifier TypeParameters:TypeParameters? Parameters:CSharp.Attributes.ParameterList Constraints:TypeConstraints? ";";
- syntax InterfaceProperty = Ref:CSharp.NamesTypes.ReferenceModifier? Type:CSharp.NamesTypes.TypeReference Name:CSharp.Lexical.Identifier "{" Accessors:InterfaceAccessor+ "}";
+ syntax InterfaceMethod = !ContextualTypeDeclarationStart Ref:CSharp.NamesTypes.ReferenceModifier? Return:CSharp.NamesTypes.ReturnType Name:CSharp.Lexical.Identifier TypeParameters:TypeParameters? Parameters:CSharp.Attributes.ParameterList Constraints:TypeConstraints? ";";
+ syntax InterfaceProperty = !ContextualTypeDeclarationStart Ref:CSharp.NamesTypes.ReferenceModifier? Type:CSharp.NamesTypes.TypeReference Name:CSharp.Lexical.Identifier "{" Accessors:InterfaceAccessor+ "}";
  syntax InterfaceIndexer = Ref:CSharp.NamesTypes.ReferenceModifier? Type:CSharp.NamesTypes.TypeReference "this" Parameters:CSharp.Attributes.IndexerParameterList "{" Accessors:InterfaceAccessor+ "}";
  syntax InterfaceEvent = !CSharp.Lexical.Identifier "event" Type:CSharp.NamesTypes.TypeReference Name:CSharp.Lexical.Identifier ";";
  syntax InterfaceMember = Attributes:CSharp.Attributes.AttributeSection* (!CSharp.Lexical.Identifier "new")? Value:(InterfaceMethod / InterfaceIndexer / InterfaceProperty / InterfaceEvent / InterfaceMemberExtension);

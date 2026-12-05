@@ -1,5 +1,6 @@
 syntax module CSharp.Declarations
 {
+ extensible syntax ContextualTypeDeclarationStart { }
  extensible syntax Modifier { | StandardModifier = !CSharp.Lexical.Identifier ("new" / "public" / "protected" / "internal" / "private" / "abstract" / "sealed" / "static" / "readonly" / "volatile" / "virtual" / "override" / "extern") }
  extensible syntax TypeParameters { }
  extensible syntax TypeConstraints { }

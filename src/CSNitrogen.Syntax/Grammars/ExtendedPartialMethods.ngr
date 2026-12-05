@@ -4,6 +4,7 @@ syntax module CSharp.ExtendedPartialMethods
  {
   // The earlier alternative already owns partial types and void partial methods.
   | ExtendedPartialMethodModifier = CSharp.Lexical.ContextualPartial
-    !("class" / "struct" / "interface" / "void") &CSharp.Declarations.MethodDeclaration
+    !("class" / "struct" / "interface" / "void") !CSharp.Declarations.ContextualTypeDeclarationStart
+    &CSharp.Declarations.MethodDeclaration
  }
 }

@@ -4658,6 +4658,37 @@
       }
     },
     {
+      "id": "csharp-9.0.record-declarations",
+      "title": "Record declarations",
+      "introduced": "9.0",
+      "classification": "syntax-or-policy",
+      "reviewed": false,
+      "reference": "https://github.com/dotnet/csharplang/blob/main/proposals/csharp-9.0/records.md",
+      "inventoryLine": 85,
+      "requires": [],
+      "conflicts": [],
+      "grammars": [
+        "Grammars/RecordDeclarations.ngr"
+      ],
+      "policies": [
+        "generated-syntax-context-checks"
+      ],
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/CSharp9RecordDeclarationTests.cs",
+        "tests/CSNitrogen.Oracle.Tests/CSharp9RecordDeclarationObservationTests.cs"
+      ],
+      "status": "implemented",
+      "scopeNote": "The C# 9 contextual record declaration retains positional parameters, base arguments, constraints, and members. Type synthesis and binding are excluded. With expressions remain a separate syntax increment.",
+      "coverage": {
+        "capabilities": [
+          "csharp9.record-declarations"
+        ],
+        "policies": [
+          "generated-syntax-context-checks"
+        ]
+      }
+    },
+    {
       "id": "csharp-9.0.records",
       "title": "Records",
       "introduced": "9.0",

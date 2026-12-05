@@ -3,6 +3,6 @@ syntax module CSharp.TopLevelStatements
  extend syntax CSharp.CompilationUnits.NamespaceMember
  {
   | TopLevelStatementSequence = context(CSharp.CompilationUnits.FileMembers)
-    Statements:with(CSharp.Core.Await = true) CSharp.Statements.Statement+
+    Statements:with(CSharp.Core.Await = true) with(CSharp.Statements.TopLevelStatement = true) CSharp.Statements.Statement+
  }
 }

@@ -78,7 +78,7 @@ internal static class CSharp4ContextPolicy
             {
                 var parameter=SyntaxView.Cast<TypeParameterNode>(tree,n);
                 if(!parameter.Variance.HasValue)continue;
-                int owner=Owner(n,"ClassDeclaration","StructDeclaration","InterfaceDeclaration","DelegateDeclaration","MethodDeclaration","InterfaceMethod");
+                int owner=Owner(n,"ClassDeclaration","StructDeclaration","InterfaceDeclaration","RecordDeclaration","DelegateDeclaration","MethodDeclaration","InterfaceMethod");
                 if(owner<0||Kind(owner) is not ("InterfaceDeclaration" or "DelegateDeclaration"))
                     Error(parameter.Variance.Value.Index,"Variance annotations require an interface or delegate type parameter.");
             }
