@@ -25,6 +25,8 @@ public sealed class ParseDocument : IDisposable
     public IReadOnlyList<LineMapping> LineMappings => Preprocessing.LineMappings;
     public IReadOnlyList<ExactLineMapping> ExactLineMappings => Preprocessing.ExactLineMappings;
     public ExactMappedLocation MapLocationExact(int offset) => Preprocessing.MapLocationExact(offset);
+    /// <inheritdoc cref="PreprocessResult.MapSpanExact"/>
+    public ExactMappedSpan MapSpanExact(TextSpan span) => Preprocessing.MapSpanExact(span);
     public bool TryMapLocation(int offset,out MappedLocation? location) => Preprocessing.TryMapLocation(offset,out location);
     public MappedLocation MapLocation(int offset) => Preprocessing.MapLocation(offset);
     public string Profile { get; }

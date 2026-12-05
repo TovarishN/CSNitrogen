@@ -1474,9 +1474,23 @@
       "requires": [],
       "conflicts": [],
       "grammars": [],
-      "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "policies": [
+        "csharp1-preprocessing"
+      ],
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Preprocessing/CSharp10LineSpanTests.cs",
+        "tests/CSNitrogen.Oracle.Tests/CSharp10LineSpanObservationTests.cs"
+      ],
+      "status": "implemented",
+      "scopeNote": "The host preprocessor handles active span directives from C# 10 and maps source ranges to zero-based UTF-16 coordinates. PDB emission remains a compiler responsibility.",
+      "coverage": {
+        "capabilities": [
+          "csharp10.line-span-directives"
+        ],
+        "policies": [
+          "csharp1-preprocessing"
+        ]
+      }
     },
     {
       "id": "csharp-10.0.method-level-asyncmethodbuilder",

@@ -14,6 +14,9 @@ internal static unsafe class ConditionalSymbols
 }
 internal static class DirectiveArguments
 {
+    // Current Roslyn retains these two compatibility whitespace characters inside directives.
+    internal static bool IsModernWhiteSpace(char value) => char.IsWhiteSpace(value) || value is '\u001A' or '\uFEFF';
+
     internal static string WithoutComment(string value,Version version)
     {
         bool quoted=false;
