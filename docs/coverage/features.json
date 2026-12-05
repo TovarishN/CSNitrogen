@@ -1325,10 +1325,26 @@
       "inventoryLine": 80,
       "requires": [],
       "conflicts": [],
-      "grammars": [],
-      "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "grammars": [
+        "Grammars/FileScopedNamespaces.ngr"
+      ],
+      "policies": [
+        "generated-syntax-context-checks"
+      ],
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/CSharp10FileScopedNamespaceTests.cs",
+        "tests/CSNitrogen.Oracle.Tests/CSharp10FileScopedNamespaceObservationTests.cs"
+      ],
+      "status": "implemented",
+      "scopeNote": "The file-only namespace node owns its extern aliases, usings and type declarations. Placement checks require it to be the sole compilation-unit member. Cross-file namespace binding remains a compiler responsibility.",
+      "coverage": {
+        "capabilities": [
+          "csharp10.file-scoped-namespaces"
+        ],
+        "policies": [
+          "generated-syntax-context-checks"
+        ]
+      }
     },
     {
       "id": "csharp-10.0.global-using-directives",

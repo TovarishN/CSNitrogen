@@ -10,7 +10,7 @@ internal static class CSharpCompilationUnitPolicy
     {
         var issues = new List<ParseIssue>();
         if (CompilationUnitNode.Is(tree, tree.Root) && tree.ChildCount(tree.Root) >= 5)
-            CheckTopLevelStatements(CompilationUnitNode.Create(tree, tree.Root));
+            CheckRootMembers(CompilationUnitNode.Create(tree, tree.Root));
         for (int index = 0; index < tree.NodeCount; index++)
         {
             // NamespaceMemberBody is transparent: a namespace member slot holds the
@@ -28,7 +28,8 @@ internal static class CSharpCompilationUnitPolicy
             if (!type || tree.ChildCount(index) == 0) continue;
             int parent = tree.Parent(index);
             while (parent >= 0 && tree.Kind(parent) is SyntaxKinds.List or SyntaxKinds.Ambiguous) parent = tree.Parent(parent);
-            if (parent < 0 || !(CompilationUnitNode.Is(tree, parent) || NamespaceDeclarationNode.Is(tree, parent))) continue;
+            if (parent < 0 || !(CompilationUnitNode.Is(tree, parent) || NamespaceDeclarationNode.Is(tree, parent)
+                || FileScopedNamespaceDeclarationNode.Is(tree, parent))) continue;
             int declaration = tree.Child(index, 0);
             if (declaration == SyntaxTree.NoNode || tree.ChildCount(declaration) == 0) continue; // recovered/missing declaration
             if (ClassDeclarationNode.Is(tree, declaration)) CheckSections(SyntaxView.Cast<ClassDeclarationNode>(tree, declaration).Attributes);
@@ -56,12 +57,18 @@ internal static class CSharpCompilationUnitPolicy
             }
         }
 
-        void CheckTopLevelStatements(CompilationUnitNode unit)
+        void CheckRootMembers(CompilationUnitNode unit)
         {
             bool sawDeclaration = false;
             foreach (var member in unit.Members)
             {
                 if (member.Index < 0) continue;
+                if (unit.Members.Count > 1 && FileScopedNamespaceMemberNamespaceMember.Is(tree, member.Index))
+                {
+                    var declaration = FileScopedNamespaceMemberNamespaceMember.Create(tree, member.Index).Declaration;
+                    issues.Add(new("CSN2012", "A file-scoped namespace must be the only compilation-unit member.",
+                        declaration.Name.Span, IssueCategory.Syntax));
+                }
                 if (!TopLevelStatementSequenceNamespaceMember.Is(tree, member.Index))
                 {
                     sawDeclaration = true;
