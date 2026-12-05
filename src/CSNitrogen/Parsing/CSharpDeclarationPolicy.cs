@@ -19,6 +19,8 @@ internal static class CSharpDeclarationPolicy
         var accessors = new Dictionary<int, HashSet<string>>();
         bool beforeCSharp72 = version < new Version(7, 2);
         bool allowsStructInitializers = version.Major >= 10;
+        bool hasFileLocalTypes = version.Major >= 11 ||
+            tree.Language!.Modules.Any(module => module.Name == "CSharp.FileLocalTypes");
         Dictionary<int, int>? structInitializers = null;
         HashSet<int>? instanceConstructors = null;
         string Kind(int node) => tree.Language!.GetKindName(tree.Kind(node));
@@ -90,6 +92,43 @@ internal static class CSharpDeclarationPolicy
             "NamedBaseEnumDeclaration" => NamedBaseEnumDeclarationNode.Create(tree, node).Modifiers,
             "DelegateDeclaration" => DelegateDeclarationNode.Create(tree, node).Modifiers,
             _ => null,
+        };
+
+        void CheckFileLocalModifiers(int node, string kind, SyntaxList<ModifierNode> modifiers)
+        {
+            int file = SyntaxTree.NoNode;
+            int accessibility = SyntaxTree.NoNode;
+            foreach (var modifier in modifiers)
+            {
+                if (modifier.Index < 0) continue;
+                if (FileModifierModifier.Is(tree, modifier.Index))
+                {
+                    if (file < 0) file = modifier.Index;
+                    else if (kind != "RecordDeclaration") Error(modifier.Index, "The file modifier can occur only once.");
+                }
+                else if (Text(modifier.Index) is "public" or "internal" or "protected" or "private")
+                    accessibility = modifier.Index;
+            }
+            if (file < 0) return;
+            if (version.Major < 11)
+                issues.Add(new("CSN2011", "File-local types require C# 11.", tree.Span(file), IssueCategory.UnavailableFeature));
+            else if (kind is "MemberDeclaration" or "FixedBufferMember" || ContainingType(node) >= 0)
+                Error(file, "The file modifier is allowed only on namespace-level type declarations.");
+            else if (accessibility >= 0)
+                Error(accessibility, "A file-local type cannot declare an accessibility modifier.");
+        }
+
+        int TypeName(int node, string kind) => kind switch
+        {
+            "ClassDeclaration" => ClassDeclarationNode.Create(tree, node).Name.Index,
+            "StructDeclaration" => StructDeclarationNode.Create(tree, node).Name.Index,
+            "InterfaceDeclaration" => InterfaceDeclarationNode.Create(tree, node).Name.Index,
+            "EnumDeclaration" => EnumDeclarationNode.Create(tree, node).Name.Index,
+            "NamedBaseEnumDeclaration" => NamedBaseEnumDeclarationNode.Create(tree, node).Name.Index,
+            "DelegateDeclaration" => DelegateDeclarationNode.Create(tree, node).Name.Index,
+            "RecordDeclaration" => RecordDeclarationNode.Create(tree, node).Name.Index,
+            "TypeParameter" => TypeParameterNode.Create(tree, node).Name.Index,
+            _ => SyntaxTree.NoNode
         };
 
         void RequirePrivateProtectedVersion(SyntaxList<ModifierNode> modifiers)
@@ -186,7 +225,7 @@ internal static class CSharpDeclarationPolicy
                 string name = Text(modifier.Index);
                 if (!modifiers.Add(name))
                     Error(modifier.Index, "A record modifier can occur only once.");
-                bool allowed = name is "new" or "public" or "private" or "protected" or "internal" or "unsafe" or "partial" ||
+                bool allowed = name is "new" or "public" or "private" or "protected" or "internal" or "unsafe" or "partial" or "file" ||
                     (isStruct ? name == "readonly" : name is "abstract" or "sealed");
                 if (!allowed)
                     Error(modifier.Index, "This modifier is unavailable on a record declaration.");
@@ -227,6 +266,17 @@ internal static class CSharpDeclarationPolicy
         for(int node=0;node<tree.NodeCount;node++)
         {
             string kind=Kind(node);
+            if (hasFileLocalTypes && tree.ChildCount(node) >= 3)
+            {
+                if (DeclarationModifiers(node, kind) is { } fileLocalModifiers)
+                    CheckFileLocalModifiers(node, kind, fileLocalModifiers);
+                if (version.Major >= 11)
+                {
+                    int typeName = TypeName(node, kind);
+                    if (typeName >= 0 && tree.GetText(typeName).SequenceEqual("file"))
+                        Error(typeName, "A type or type parameter cannot be named file unless the identifier is escaped.");
+                }
+            }
             if (kind == "RecordDeclaration" && tree.ChildCount(node) >= 10)
                 CheckRecordDeclaration(RecordDeclarationNode.Create(tree, node));
             if (version.Major == 9 && kind == "MemberDeclaration" && tree.ChildCount(node) >= 3)

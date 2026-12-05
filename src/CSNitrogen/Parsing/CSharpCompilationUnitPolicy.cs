@@ -13,6 +13,18 @@ internal static class CSharpCompilationUnitPolicy
             CheckRootMembers(CompilationUnitNode.Create(tree, tree.Root));
         for (int index = 0; index < tree.NodeCount; index++)
         {
+            if (version.Major >= 11 && UsingDirectiveNode.Is(tree, index) && tree.ChildCount(index) >= 7)
+            {
+                var alias = UsingDirectiveNode.Create(tree, index).Alias;
+                if (alias.HasValue && tree.ChildCount(alias.Value.Index) > 0)
+                {
+                    int name = tree.Child(alias.Value.Index, 0);
+                    if (name >= 0 && tree.GetText(name).SequenceEqual("file"))
+                        issues.Add(new("CSN2012", "A using alias cannot be named file unless the identifier is escaped.",
+                            tree.Span(name), IssueCategory.Syntax));
+                }
+            }
+
             // NamespaceMemberBody is transparent: a namespace member slot holds the
             // namespace or type alternative directly. Inspect only type alternatives
             // under a namespace member slot: nested class members and method/
