@@ -75,22 +75,25 @@ public static class CSharpSyntaxPolicy
                     issues.Add(new("CSN2005", "Parenthesize a sized array creation before conditional element access.",
                         tree.Span(parent), IssueCategory.Syntax));
             }
-            if (kind == "SwitchExpression" && tree.ChildCount(n) > 0)
+            if (kind is ("SwitchExpression" or "WithExpression") && tree.ChildCount(n) > 0)
             {
-                var switchExpression = SwitchExpressionExpression.Create(tree, n);
-                int governing = switchExpression.Governing.Index;
+                bool isSwitch = kind == "SwitchExpression";
+                int governing = isSwitch ? SwitchExpressionExpression.Create(tree, n).Governing.Index
+                    : WithExpressionExpression.Create(tree, n).Receiver.Index;
                 if (governing >= 0)
                 {
                     string governingKind = Kind(governing);
-                    if (governingKind != "SwitchExpression" && !IsRangeKind(governingKind) &&
-                        !IsUnaryOperand(governing, governingKind))
-                        issues.Add(new("CSN2078", "Parenthesize the governing expression before switch.",
+                    // Roslyn keeps an as expression as the receiver and reports a precedence warning.
+                    bool acceptsAsReceiver = !isSwitch && governingKind == "AsExpression";
+                    if (!acceptsAsReceiver && governingKind is not ("SwitchExpression" or "WithExpression") &&
+                        !IsRangeKind(governingKind) && !IsUnaryOperand(governing, governingKind))
+                        issues.Add(new("CSN2078", isSwitch ? "Parenthesize the governing expression before switch." : "Parenthesize the receiver before with.",
                             tree.Span(governing), IssueCategory.Syntax));
                 }
                 int parent = tree.Parent(n);
                 if (parent >= 0 && Kind(parent) is ("NullConditionalAccess" or "NullConditionalElementAccess") &&
                     tree.Child(parent, 0) == n)
-                    issues.Add(new("CSN2078", "Parenthesize a switch expression before conditional access.",
+                    issues.Add(new("CSN2078", isSwitch ? "Parenthesize a switch expression before conditional access." : "Parenthesize a with expression before conditional access.",
                         tree.Span(n), IssueCategory.Syntax));
             }
             if (kind == "SwitchExpressionArm" && tree.ChildCount(n) >= 2)
@@ -119,15 +122,22 @@ public static class CSharpSyntaxPolicy
                 {
                     case "RangeExpression":
                         var range = RangeExpressionExpression.Create(tree, n);
-                        CheckRangeOrIndexOperand(range.Start.Index, endpointMessage);
+                        CheckRangeStart(range.Start.Index);
                         CheckRangeOrIndexOperand(range.End.Index, endpointMessage);
                         break;
                     case "RangeFromExpression":
-                        CheckRangeOrIndexOperand(RangeFromExpressionExpression.Create(tree, n).Start.Index, endpointMessage);
+                        CheckRangeStart(RangeFromExpressionExpression.Create(tree, n).Start.Index);
                         break;
                     case "RangeToExpression":
                         CheckRangeOrIndexOperand(RangeToExpressionExpression.Create(tree, n).End.Index, endpointMessage);
                         break;
+                }
+
+                void CheckRangeStart(int start)
+                {
+                    // A completed with expression may precede the range operator with a compiler warning.
+                    if (start >= 0 && Kind(start) != "WithExpression")
+                        CheckRangeOrIndexOperand(start, endpointMessage);
                 }
 
                 int parent = tree.Parent(n);
