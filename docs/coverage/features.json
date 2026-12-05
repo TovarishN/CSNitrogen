@@ -1533,10 +1533,26 @@
       "inventoryLine": 67,
       "requires": [],
       "conflicts": [],
-      "grammars": [],
-      "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "grammars": [
+        "Grammars/RecordKinds.ngr"
+      ],
+      "policies": [
+        "generated-syntax-context-checks"
+      ],
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/CSharp10RecordStructTests.cs",
+        "tests/CSNitrogen.Oracle.Tests/CSharp10RecordStructObservationTests.cs"
+      ],
+      "status": "implemented",
+      "scopeNote": "Distinct typed record struct and explicit record class headers share the existing record declaration fields. The parser checks local modifiers, positional parameter and constructor forms. Synthesized members, interface binding and constructor overload resolution require a compiler.",
+      "coverage": {
+        "capabilities": [
+          "csharp10.record-kinds"
+        ],
+        "policies": [
+          "generated-syntax-context-checks"
+        ]
+      }
     },
     {
       "id": "csharp-10.0.sealed-record-tostring",
