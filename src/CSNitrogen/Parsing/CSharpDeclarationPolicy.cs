@@ -6,6 +6,13 @@ namespace CSNitrogen.Parsing;
 /// <summary>Declaration restrictions determined from syntax, without symbol binding.</summary>
 internal static class CSharpDeclarationPolicy
 {
+    internal static bool IsRecordStruct(SyntaxTree tree, int node)
+    {
+        if (node < 0 || !RecordDeclarationNode.Is(tree, node) || tree.ChildCount(node) < 10) return false;
+        var kind = RecordDeclarationNode.Create(tree, node).KindKeyword;
+        return kind.HasValue && RecordStructKindExplicitRecordKind.Is(tree, kind.Value.Index);
+    }
+
     public static IReadOnlyList<ParseIssue> Check(SyntaxTree tree, Version version)
     {
         var issues = new List<ParseIssue>();
@@ -29,10 +36,22 @@ internal static class CSharpDeclarationPolicy
                 if(Text(modifier.Index)=="static")return true;
             return false;
         }
-        bool InStruct(int node)
+        int ContainingType(int node) => Ancestor(node, "ClassDeclaration", "StructDeclaration",
+            "InterfaceDeclaration", "RecordDeclaration");
+        bool InStruct(int node, bool includeRecordStructs = true)
         {
-            int type=Ancestor(node,"ClassDeclaration","StructDeclaration","InterfaceDeclaration","RecordDeclaration");
-            return type>=0 && Kind(type)=="StructDeclaration";
+            int type = ContainingType(node);
+            return type >= 0 && (Kind(type) == "StructDeclaration" ||
+                (includeRecordStructs && IsRecordStruct(tree, type)));
+        }
+        bool HasKeywordToken(int node, string keyword)
+        {
+            if (node < 0) return false;
+            int count = tree.ChildCount(node);
+            if (count == 0) return tree.GetText(node).SequenceEqual(keyword);
+            for (int child = 0; child < count; child++)
+                if (HasKeywordToken(tree.Child(node, child), keyword)) return true;
+            return false;
         }
         bool HasParameters(int root)
         {
@@ -126,14 +145,16 @@ internal static class CSharpDeclarationPolicy
 
         void CheckRecordDeclaration(RecordDeclarationNode record)
         {
+            bool isStruct = IsRecordStruct(tree, record.Index);
             var modifiers = new HashSet<string>(StringComparer.Ordinal);
             foreach (var modifier in record.Modifiers)
             {
                 string name = Text(modifier.Index);
                 if (!modifiers.Add(name))
                     Error(modifier.Index, "A record modifier can occur only once.");
-                if (name is not ("new" or "public" or "private" or "protected" or "internal" or
-                    "abstract" or "sealed" or "unsafe" or "partial"))
+                bool allowed = name is "new" or "public" or "private" or "protected" or "internal" or "unsafe" or "partial" ||
+                    (isStruct ? name == "readonly" : name is "abstract" or "sealed");
+                if (!allowed)
                     Error(modifier.Index, "This modifier is unavailable on a record declaration.");
             }
 
@@ -145,10 +166,15 @@ internal static class CSharpDeclarationPolicy
                 Ancestor(record.Index, "ClassDeclaration", "StructDeclaration", "InterfaceDeclaration", "RecordDeclaration") < 0)
                 Error(record.Index, "A namespace-level record cannot declare new, private or protected.");
 
-            if (modifiers.Contains("abstract") && modifiers.Contains("sealed"))
+            if (!isStruct && modifiers.Contains("abstract") && modifiers.Contains("sealed"))
                 Error(record.Index, "A record cannot be both abstract and sealed.");
-            if (record.Base.HasValue && record.Base.Value.Arguments.HasValue && !record.Parameters.HasValue)
-                Error(record.Base.Value.Index, "Record base arguments require a positional parameter list.");
+            if (record.Base.HasValue && record.Base.Value.Arguments.HasValue)
+            {
+                if (isStruct)
+                    Error(record.Base.Value.Arguments.Value.Index, "A record struct cannot pass arguments to an interface.");
+                else if (!record.Parameters.HasValue)
+                    Error(record.Base.Value.Index, "Record base arguments require a positional parameter list.");
+            }
             if (!record.Parameters.HasValue) return;
 
             var parameters = record.Parameters.Value;
@@ -167,7 +193,7 @@ internal static class CSharpDeclarationPolicy
         for(int node=0;node<tree.NodeCount;node++)
         {
             string kind=Kind(node);
-            if (kind == "RecordDeclaration" && tree.ChildCount(node) >= 9)
+            if (kind == "RecordDeclaration" && tree.ChildCount(node) >= 10)
                 CheckRecordDeclaration(RecordDeclarationNode.Create(tree, node));
             if (beforeCSharp72 && tree.ChildCount(node) >= 2 &&
                 DeclarationModifiers(node, kind) is { Count: >= 2 } declarationModifiers &&
@@ -177,6 +203,15 @@ internal static class CSharpDeclarationPolicy
             if (tree.ChildCount(node) >= 3 && kind is ("MemberDeclaration" or "FixedBufferMember" or
                 "ClassDeclaration" or "InterfaceDeclaration" or "EnumDeclaration" or "NamedBaseEnumDeclaration" or "DelegateDeclaration"))
                 CheckReadonlyDeclaration(node, kind);
+            if (version.Major >= 10 && tree.ChildCount(node) >= 2 &&
+                DeclarationModifiers(node, kind) is { Count: > 0 } recordMemberModifiers &&
+                IsRecordStruct(tree, ContainingType(node)))
+                foreach (var modifier in recordMemberModifiers)
+                {
+                    string name = Text(modifier.Index);
+                    if (name == "protected" || (kind == "MemberDeclaration" && name is ("abstract" or "virtual" or "sealed")))
+                        Error(modifier.Index, "This modifier is unavailable on a record struct member.");
+                }
             if (kind is "ExtendedInterfaceMember" or "InterfaceNestedType")
             {
                 if (version.Major < 8)
@@ -206,7 +241,9 @@ internal static class CSharpDeclarationPolicy
             }
             if(kind=="FixedBufferMember")
             {
-                if(!InStruct(node))Error(node,"A fixed buffer declaration requires a struct owner.");
+                if (IsRecordStruct(tree, ContainingType(node)))
+                    Error(node, "A record struct cannot declare a fixed buffer.");
+                else if(!InStruct(node))Error(node,"A fixed buffer declaration requires a struct owner.");
                 var buffer=SyntaxView.Cast<FixedBufferMemberClassMember>(tree,node);
                 // CSharp3 spells buffer-element-type as type. A named type can
                 // denote a permitted primitive through an alias; binding is deferred.
@@ -304,6 +341,8 @@ internal static class CSharpDeclarationPolicy
                     if (item.Modifiers.HasValue)
                     {
                         int modifiers = item.Modifiers.Value.Index;
+                        if (IsRecordStruct(tree, ContainingType(node)) && HasKeywordToken(modifiers, "protected"))
+                            Error(modifiers, "A record struct accessor cannot declare protected accessibility.");
                         if (ReadonlyAccessorModifierAccessorModifiers.Is(tree, modifiers))
                         {
                             var view = ReadonlyAccessorModifierAccessorModifiers.Create(tree, modifiers);
@@ -474,9 +513,41 @@ internal static class CSharpDeclarationPolicy
                     if(parameters)Error(node,"A static constructor must have an empty parameter list.");
                     if(constructor.Initializer.HasValue)Error(node,"A static constructor cannot have a constructor initializer.");
                 }
-                else if(InStruct(node) && !parameters)Later(node,"Explicit parameterless struct constructors");
+                else
+                {
+                    int type = ContainingType(node);
+                    if (IsRecordStruct(tree, type))
+                    {
+                        var record = RecordDeclarationNode.Create(tree, type);
+                        int member = Ancestor(node, "MemberDeclaration");
+                        if (!parameters && member >= 0 && tree.ChildCount(member) >= 3)
+                        {
+                            bool isPublic = false;
+                            foreach (var modifier in MemberDeclarationNode.Create(tree, member).Modifiers)
+                                isPublic |= Text(modifier.Index) == "public";
+                            if (!isPublic) Error(node, "An explicit parameterless record struct constructor must be public.");
+                        }
+                        if (constructor.Initializer.HasValue)
+                        {
+                            int initializer = constructor.Initializer.Value.Index;
+                            if (tree.ChildCount(initializer) >= 3)
+                            {
+                                int arguments = tree.Child(initializer, 2);
+                                if (Text(tree.Child(initializer, 1)) == "base")
+                                    Error(initializer, "A struct constructor cannot call a base constructor.");
+                                else if (!parameters && ArgumentsNode.Is(tree, arguments) &&
+                                    tree.ChildCount(arguments) >= 3 && ArgumentsNode.Create(tree, arguments).Items.Count == 0)
+                                    Error(initializer, "A parameterless record struct constructor cannot call itself.");
+                            }
+                        }
+                        else if (record.Parameters.HasValue)
+                            Error(node, "A record struct constructor must chain to the positional constructor.");
+                    }
+                    else if (type >= 0 && Kind(type) == "StructDeclaration" && !parameters)
+                        Later(node, "Explicit parameterless struct constructors");
+                }
             }
-            if(kind=="VariableDeclarator" && tree.ChildCount(node)>=2 && InStruct(node) && !Static(node))
+            if(kind=="VariableDeclarator" && tree.ChildCount(node)>=2 && InStruct(node, includeRecordStructs: false) && !Static(node))
             {
                 int field=Ancestor(node,"FieldDeclaration","EventFieldDeclaration","MethodDeclaration","ConstructorDeclaration","Accessor");
                 if(field>=0 && (Kind(field) is "FieldDeclaration" or "EventFieldDeclaration") &&

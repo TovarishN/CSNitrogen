@@ -7,13 +7,13 @@ syntax module CSharp.RecordDeclarations
    Additional:AdditionalRecordBases?;
  syntax RecordBody = "{" Members:CSharp.Declarations.ClassMember* "}" ";"? / ";";
  syntax RecordDeclaration = Attributes:CSharp.Attributes.AttributeSection* Modifiers:CSharp.Declarations.Modifier*
-   Keyword:RecordKeyword Name:CSharp.Lexical.Identifier TypeParameters:CSharp.Declarations.TypeParameters?
+   Keyword:RecordKeyword KindKeyword:ExplicitRecordKind? Name:CSharp.Lexical.Identifier TypeParameters:CSharp.Declarations.TypeParameters?
    Parameters:CSharp.Attributes.ParameterList? Base:RecordBase? Constraints:CSharp.Declarations.TypeConstraints?
    Body:RecordBody;
 
  extend syntax CSharp.Declarations.Modifier
  {
-  | PartialRecordModifier = CSharp.Lexical.ContextualPartial &(RecordKeyword CSharp.Lexical.Identifier)
+  | PartialRecordModifier = CSharp.Lexical.ContextualPartial &(RecordKeyword ExplicitRecordKind? CSharp.Lexical.Identifier)
  }
  extend syntax CSharp.Declarations.ContextualTypeDeclarationStart
  {
@@ -24,4 +24,5 @@ syntax module CSharp.RecordDeclarations
  {
   | RecordTypeDeclaration = Value:RecordDeclaration
  }
+ extensible syntax ExplicitRecordKind { }
 }

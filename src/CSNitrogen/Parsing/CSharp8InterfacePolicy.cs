@@ -273,7 +273,9 @@ internal static class CSharp8InterfacePolicy
                 kind switch
                 {
                     "ClassDeclaration" => name is "abstract" or "sealed" or "static" or "partial",
-                    "RecordDeclaration" => name is "abstract" or "sealed" or "partial",
+                    "RecordDeclaration" => CSharpDeclarationPolicy.IsRecordStruct(tree, node)
+                        ? name is "readonly" or "partial"
+                        : name is "abstract" or "sealed" or "partial",
                     "StructDeclaration" => name is "readonly" or "ref" or "partial",
                     "InterfaceDeclaration" => name == "partial",
                     _ => false,
