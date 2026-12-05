@@ -15,6 +15,54 @@ internal static class CSharp3DeclarationPolicy
   void Error(int n,string message)=>issues.Add(new("CSN2032",message,tree.Span(n),IssueCategory.Syntax));
   bool Has(SyntaxList<ModifierNode> modifiers,string value)
   {foreach(var m in modifiers)if(ModifierName(m.Index)==value)return true;return false;}
+  string? ExtendedPartialMethodError(MemberDeclarationNode member,MethodDeclarationNode method,int owner,bool partialOwner)
+  {
+   var modifiers=new HashSet<string>(StringComparer.Ordinal);
+   foreach(var modifier in member.Modifiers)
+    if(!modifiers.Add(ModifierName(modifier.Index)))return "A partial method modifier can occur only once.";
+
+   if(!partialOwner || ModifierName(member.Modifiers[member.Modifiers.Count-1].Index)!="partial")
+    return "A partial method requires a partial class, struct or interface and the partial modifier must be last.";
+   if(method.NamePrefix.HasValue||method.NameExtension.HasValue||method.Name.Parts.Count!=1)
+    return "A partial method cannot explicitly implement an interface member.";
+
+   int accessCount=modifiers.Count(name=>name is "public" or "protected" or "internal" or "private");
+   if(accessCount>1 && !(accessCount==2 && modifiers.Contains("protected") &&
+     (modifiers.Contains("private")||modifiers.Contains("internal"))))
+    return "These partial method accessibility modifiers cannot be combined.";
+   if(modifiers.Any(name=>name is not ("partial" or "static" or "unsafe" or "async" or "readonly" or
+     "public" or "protected" or "internal" or "private" or "new" or "virtual" or "sealed" or "override" or "extern")))
+    return "This modifier is unavailable on a partial method.";
+
+   bool isOverride=modifiers.Contains("override");
+   bool isVirtual=modifiers.Contains("virtual");
+   if(modifiers.Contains("sealed") && !isOverride)
+    return "A sealed partial method must override another method.";
+   if(isOverride && modifiers.Overlaps(["new","static","virtual"]))
+    return "An overriding partial method cannot be new, static or virtual.";
+   if(isVirtual && (accessCount==1 && modifiers.Contains("private") ||
+     Kind(owner)!="InterfaceDeclaration" && (modifiers.Contains("static") || Kind(owner)=="StructDeclaration" ||
+       Has(SyntaxView.Cast<ClassDeclarationNode>(tree,owner).Modifiers,"sealed"))))
+    return "The virtual modifier is unavailable on this partial method.";
+
+   bool returnsVoid=Text(method.Return.Index)=="void";
+   if(method.Ref.HasValue && returnsVoid)return "A ref-returning partial method cannot return void.";
+   if(modifiers.Contains("extern") && method.Body.Index>=0 && Text(method.Body.Index)!=";")
+    return "An extern partial method cannot have a body.";
+   if(accessCount>0)return null;
+
+   if(!returnsVoid || method.Ref.HasValue || modifiers.Overlaps(["new","virtual","sealed","override","extern"]))
+    return "This partial method requires explicit accessibility.";
+   for(int i=method.Parameters.Index+1;i<tree.NodeCount&&tree.Span(i).Start<tree.Span(method.Parameters.Index).End;i++)
+    if(Kind(i)=="FixedParameter")
+    {
+     var parameter=SyntaxView.Cast<FixedParameterNode>(tree,i);
+     if(parameter.Mode.HasValue&&Text(parameter.Mode.Value.Index)=="out")
+      return "A partial method with an out parameter requires explicit accessibility.";
+    }
+   return null;
+  }
+
   for(int n=0;n<tree.NodeCount;n++)
   {
    string kind=Kind(n);
@@ -50,17 +98,25 @@ internal static class CSharp3DeclarationPolicy
     var member=SyntaxView.Cast<MemberDeclarationNode>(tree,n);if(!Has(member.Modifiers,"partial"))continue;
     if(Kind(member.Body.Index)!="MethodDeclaration")continue; // Shared declaration policy rejects other owners.
     var method=SyntaxView.Cast<MethodDeclarationNode>(tree,member.Body.Index);
-    bool valid=Text(method.Return.Index)=="void"&&member.Modifiers.Count>0&&ModifierName(member.Modifiers[member.Modifiers.Count-1].Index)=="partial";
+    int owner=Ancestor(n,"ClassDeclaration","StructDeclaration","InterfaceDeclaration");
+    bool partialOwner=owner>=0 && Kind(owner) switch
+    {
+     "ClassDeclaration"=>Has(SyntaxView.Cast<ClassDeclarationNode>(tree,owner).Modifiers,"partial"),
+     "StructDeclaration"=>Has(SyntaxView.Cast<StructDeclarationNode>(tree,owner).Modifiers,"partial"),
+     "InterfaceDeclaration"=>version.Major>=8 && Has(InterfaceDeclarationNode.Create(tree,owner).Modifiers,"partial"),
+     _=>false
+    };
+    if(version.Major>=9)
+    {
+     if(ExtendedPartialMethodError(member,method,owner,partialOwner) is {} error)Error(n,error);
+     continue;
+    }
+
+    bool valid=partialOwner&&Text(method.Return.Index)=="void"&&ModifierName(member.Modifiers[member.Modifiers.Count-1].Index)=="partial";
     // Version5 main6891 adds async to method-modifier; partial methods do not exclude it (main6521).
     foreach(var m in member.Modifiers)
      if(ModifierName(m.Index) is not ("partial" or "static" or "unsafe")&&!(version.Major>=5&&Kind(m.Index)=="AsyncModifier"))valid=false;
     int partialCount=0;foreach(var m in member.Modifiers)if(ModifierName(m.Index)=="partial")partialCount++;if(partialCount!=1)valid=false;
-    int owner=Ancestor(n,"ClassDeclaration","StructDeclaration","InterfaceDeclaration");
-    valid &= owner>=0 && (Kind(owner) is "ClassDeclaration" or "StructDeclaration" ||
-     version.Major>=8 && Kind(owner)=="InterfaceDeclaration");
-    if(owner>=0 && Kind(owner)=="ClassDeclaration")valid &= Has(SyntaxView.Cast<ClassDeclarationNode>(tree,owner).Modifiers,"partial");
-    if(owner>=0 && Kind(owner)=="StructDeclaration")valid &= Has(SyntaxView.Cast<StructDeclarationNode>(tree,owner).Modifiers,"partial");
-    if(owner>=0 && Kind(owner)=="InterfaceDeclaration")valid &= Has(InterfaceDeclarationNode.Create(tree,owner).Modifiers,"partial");
     valid &= !method.NamePrefix.HasValue&&!method.NameExtension.HasValue&&method.Name.Parts.Count==1;
     for(int i=method.Parameters.Index+1;i<tree.NodeCount&&tree.Span(i).Start<tree.Span(method.Parameters.Index).End;i++)
      if(Kind(i)=="FixedParameter")
