@@ -88,7 +88,7 @@ internal static class CSharp3DeclarationPolicy
      valid=Has(type.Modifiers,"static")&&!type.TypeParameters.HasValue&&Ancestor(owner,"ClassDeclaration","StructDeclaration","InterfaceDeclaration")<0;
     }
     if(SyntaxView.TryCast<TypeSyntaxTypeReference>(tree,parameter.Type.Index,out var receiverType) &&
-       receiverType.Ranks.Count==0 && Kind(receiverType.Element.Index) is "PointerTypeName" or "VoidPointerTypeName")valid=false;
+       receiverType.Ranks.Count==0 && Kind(receiverType.Element.Index) is "PointerTypeName" or "VoidPointerTypeName" or "FunctionPointerTypeName")valid=false;
     if(!valid)Error(n,version<new Version(7,2)
      ?"The receiver must be the first unmodified, non-pointer parameter of a static method in a non-generic, non-nested static class."
      :"The receiver must be the first non-pointer parameter of a static method in a non-generic, non-nested static class. A by-reference receiver requires one this modifier, ref or in mode, and no default.");

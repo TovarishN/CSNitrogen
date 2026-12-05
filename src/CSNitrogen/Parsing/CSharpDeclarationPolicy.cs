@@ -370,7 +370,7 @@ internal static class CSharpDeclarationPolicy
                             var type=SyntaxView.Cast<TypeSyntaxTypeReference>(tree,part);
                             if (type.Element.Index < 0) break;
                             string element = Kind(type.Element.Index);
-                            if(type.Ranks.Count>0 || element is "PointerTypeName" or "VoidPointerTypeName" ||
+                            if(type.Ranks.Count>0 || element is "PointerTypeName" or "VoidPointerTypeName" or "FunctionPointerTypeName" ||
                                 element == "NullableTypeName" && (version.Major < 8 ||
                                     !CSharp8NullablePolicy.AllowsNullableNamedConstraint(tree, type.Element.Index)) ||
                                 Kind(type.Element.Index)=="BuiltinTypeName" && Text(type.Element.Index) is not ("object" or "string"))

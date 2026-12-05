@@ -69,7 +69,7 @@ internal static class CSharp7PatternPolicy
         string subject = declaration ? "A declaration pattern" : "A pattern";
         if (element == "NullableTypeName" && type.Ranks.Count == 0)
             return $"{subject} cannot test a nullable type.";
-        if (element is ("PointerTypeName" or "VoidPointerTypeName") && type.Ranks.Count == 0)
+        if (element is ("PointerTypeName" or "VoidPointerTypeName" or "FunctionPointerTypeName") && type.Ranks.Count == 0)
             return $"{subject} cannot test a pointer type.";
         if (tree.GetText(operand).StartsWith("(", StringComparison.Ordinal) &&
             (element != "TupleTypeName" || type.Ranks.Count == 0))

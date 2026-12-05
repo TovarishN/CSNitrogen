@@ -215,7 +215,7 @@ internal static class CSharp5ContextPolicy
      var parameter=FixedParameterNode.Create(tree,n);
      if(SyntaxView.TryCast<TypeSyntaxTypeReference>(tree,parameter.Type.Index,out var type)&&
       tree.ChildCount(type.Index)>=2&&type.Element.Index>=0&&type.Ranks.Count==0&&
-      Kind(type.Element.Index) is ("PointerTypeName" or "VoidPointerTypeName"))
+      Kind(type.Element.Index) is ("PointerTypeName" or "VoidPointerTypeName" or "FunctionPointerTypeName"))
       Error("CSN2052",type.Index,"The formal parameter list of an async function cannot contain pointer parameters.");
     }
    }
