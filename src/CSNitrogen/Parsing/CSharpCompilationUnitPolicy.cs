@@ -11,6 +11,7 @@ internal static class CSharpCompilationUnitPolicy
         var issues = new List<ParseIssue>();
         bool hasRequiredMembers = version.Major >= 11 &&
             tree.Language!.Modules.Any(module => module.Name == "CSharp.RequiredMembers");
+        bool hasScopedDeclarations = version.Major >= 11 && CSharp11ScopedPolicy.IsEnabled(tree);
         if (CompilationUnitNode.Is(tree, tree.Root) && tree.ChildCount(tree.Root) >= 5)
             CheckRootMembers(CompilationUnitNode.Create(tree, tree.Root));
         for (int index = 0; index < tree.NodeCount; index++)
@@ -29,6 +30,9 @@ internal static class CSharpCompilationUnitPolicy
                                 tree.Span(name), IssueCategory.Syntax));
                         if (hasRequiredMembers && spelling.SequenceEqual("required"))
                             issues.Add(new("CSN2012", "A using alias cannot be named required unless the identifier is escaped.",
+                                tree.Span(name), IssueCategory.Syntax));
+                        if (hasScopedDeclarations && spelling.SequenceEqual("scoped"))
+                            issues.Add(new("CSN2012", "A using alias cannot be named scoped unless the identifier is escaped.",
                                 tree.Span(name), IssueCategory.Syntax));
                     }
                 }

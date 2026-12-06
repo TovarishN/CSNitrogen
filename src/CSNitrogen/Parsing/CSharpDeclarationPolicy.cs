@@ -6,6 +6,9 @@ namespace CSNitrogen.Parsing;
 /// <summary>Declaration restrictions determined from syntax, without symbol binding.</summary>
 internal static class CSharpDeclarationPolicy
 {
+    internal static ParseIssue DeclarationError(string message, TextSpan span) =>
+        new("CSN2010", message, span, IssueCategory.Syntax);
+
     internal static bool IsRecordStruct(SyntaxTree tree, int node)
     {
         if (node < 0 || !RecordDeclarationNode.Is(tree, node) || tree.ChildCount(node) < 10) return false;
@@ -53,6 +56,7 @@ internal static class CSharpDeclarationPolicy
         bool hasFileLocalTypes = version.Major >= 11 ||
             tree.Language!.Modules.Any(module => module.Name == "CSharp.FileLocalTypes");
         bool hasRequiredMembers = tree.Language!.Modules.Any(module => module.Name == "CSharp.RequiredMembers");
+        bool hasScopedDeclarations = CSharp11ScopedPolicy.IsEnabled(tree);
         Dictionary<int, int>? structInitializers = null;
         HashSet<int>? instanceConstructors = null;
         string Kind(int node) => tree.Language!.GetKindName(tree.Kind(node));
@@ -108,7 +112,7 @@ internal static class CSharpDeclarationPolicy
             }
             return false;
         }
-        void Error(int node,string message)=>issues.Add(new("CSN2010",message,tree.Span(node),IssueCategory.Syntax));
+        void Error(int node,string message)=>issues.Add(DeclarationError(message,tree.Span(node)));
         void RequiresCSharp10(int node, string feature) =>
             issues.Add(new("CSN2011", $"{feature} requires C# 10.", tree.Span(node), IssueCategory.UnavailableFeature));
 
@@ -481,7 +485,7 @@ internal static class CSharpDeclarationPolicy
         for(int node=0;node<tree.NodeCount;node++)
         {
             string kind=Kind(node);
-            if ((hasFileLocalTypes || hasRequiredMembers) && tree.ChildCount(node) >= 3)
+            if ((hasFileLocalTypes || hasRequiredMembers || hasScopedDeclarations) && tree.ChildCount(node) >= 3)
             {
                 if (DeclarationModifiers(node, kind) is { } modifiers)
                 {
@@ -498,6 +502,8 @@ internal static class CSharpDeclarationPolicy
                             Error(typeName, "A type or type parameter cannot be named file unless the identifier is escaped.");
                         if (hasRequiredMembers && name.SequenceEqual("required"))
                             Error(typeName, "A type or type parameter cannot be named required unless the identifier is escaped.");
+                        if (hasScopedDeclarations && name.SequenceEqual("scoped"))
+                            Error(typeName, "A type or type parameter cannot be named scoped unless the identifier is escaped.");
                     }
                 }
             }

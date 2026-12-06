@@ -68,7 +68,7 @@ internal static class CSharp5ContextPolicy
  }
 
  internal static bool IsAwaitOperation(string kind) => kind is "AwaitExpression" or "AwaitUsingDeclaration" or
-  "AwaitUsingStatement" or "AwaitForeachStatement" or "AwaitDeconstructingForeachStatement";
+  "AwaitUsingStatement" or "AwaitForeachStatement" or "AwaitDeconstructingForeachStatement" or "AwaitScopedReferenceForeachStatement";
 
  internal static IReadOnlyList<ParseIssue> Check(SyntaxTree tree,Version version,IReadOnlySet<int>? safeIteratorBodies=null)
  {
@@ -171,6 +171,7 @@ internal static class CSharp5ContextPolicy
      "AwaitUsingDeclaration"=>AwaitUsingDeclarationStatement.Create(tree,n).Await.Index,
      "AwaitUsingStatement"=>AwaitUsingStatementEmbeddedStatement.Create(tree,n).Await.Index,
      "AwaitForeachStatement"=>AwaitForeachStatementEmbeddedStatement.Create(tree,n).Await.Index,
+     "AwaitScopedReferenceForeachStatement"=>AwaitScopedReferenceForeachStatementEmbeddedStatementExtension.Create(tree,n).Await.Index,
      "AwaitDeconstructingForeachStatement"=>AwaitDeconstructingForeachStatementEmbeddedStatement.Create(tree,n).Await.Index,
      _=>AwaitExpressionExpression.Create(tree,n).Keyword.Index,
     };
@@ -207,10 +208,14 @@ internal static class CSharp5ContextPolicy
    else if(kind is "FixedParameter" or "AnonymousParameter")
    {
     owner=Function(n);if(!Async(owner))continue;
-    var mode=kind=="FixedParameter"?SyntaxView.Cast<FixedParameterNode>(tree,n).Mode:SyntaxView.Cast<AnonymousParameterNode>(tree,n).Mode;
+    var (mode,scope)=kind=="FixedParameter"
+     ?(FixedParameterNode.Create(tree,n).Mode,FixedParameterNode.Create(tree,n).Scope)
+     :(AnonymousParameterNode.Create(tree,n).Mode,AnonymousParameterNode.Create(tree,n).Scope);
     if(mode.HasValue)Error("CSN2052",mode.Value.Index,Kind(mode.Value.Index) is "InParameter" or "InThisParameter"
      ?"The formal parameter list of an async function cannot contain in parameters."
      :"The formal parameter list of an async function cannot contain ref or out parameters.");
+    else if(scope.HasValue)
+     Error("CSN2052",scope.Value.Index,"An async function cannot have a scoped parameter of ref struct type.");
     if(ExternLocalFunctionLocalFunctionDeclaration.Is(tree,owner)&&kind=="FixedParameter")
     {
      var parameter=FixedParameterNode.Create(tree,n);
