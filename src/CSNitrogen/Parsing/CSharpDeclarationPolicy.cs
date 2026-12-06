@@ -194,6 +194,58 @@ internal static class CSharpDeclarationPolicy
                 Error(accessibility, "A file-local type cannot declare an accessibility modifier.");
         }
 
+        void CheckRefField(RefFieldDeclarationNode field)
+        {
+            if (version.Major < 11)
+            {
+                issues.Add(new("CSN2011", "Ref fields require C# 11.", field.Span, IssueCategory.UnavailableFeature));
+                return;
+            }
+
+            int owner = ContainingType(field.Index);
+            if (owner < 0 || !StructDeclarationNode.Is(tree, owner))
+            {
+                Error(field.Index, "A ref field must be declared in a ref struct.");
+                return;
+            }
+
+            var ownerModifiers = StructDeclarationNode.Create(tree, owner).Modifiers;
+            bool refStruct = false;
+            foreach (var modifier in ownerModifiers)
+                refStruct |= RefStructModifierModifier.Is(tree, modifier.Index);
+            // Another part may declare the struct ref, including in a different file.
+            if (!refStruct && !HasModifier(ownerModifiers, "partial"))
+                Error(field.Index, "A ref field must be declared in a ref struct.");
+
+            int member = Ancestor(field.Index, "MemberDeclaration");
+            if (member >= 0 && tree.ChildCount(member) >= 3)
+            {
+                var modifiers = MemberDeclarationNode.Create(tree, member).Modifiers;
+                var seen = new HashSet<string>(StringComparer.Ordinal);
+                int accessCount = 0;
+                foreach (var modifier in modifiers)
+                {
+                    string name = Text(modifier.Index);
+                    if (name != "required" && !seen.Add(name))
+                        Error(modifier.Index, "A ref field modifier can occur only once.");
+                    if (name is not ("public" or "internal" or "private" or "new" or "unsafe" or "readonly" or "required"))
+                        Error(modifier.Index, "This modifier is unavailable on a ref field.");
+                    if (name is "public" or "internal" or "private")
+                        if (++accessCount > 1)
+                            Error(modifier.Index, "A ref field can declare only one accessibility modifier.");
+                }
+                if (HasModifier(ownerModifiers, "readonly") && !seen.Contains("readonly"))
+                    Error(field.Index, "A ref field in a readonly ref struct must declare readonly before ref.");
+            }
+
+            foreach (var variable in field.Variables)
+                if (variable.Initializer.HasValue)
+                {
+                    TrackStructInitializer(owner, variable.Initializer.Value.Index);
+                    break;
+                }
+        }
+
         void CheckRequiredModifiers(int node, string kind, SyntaxList<ModifierNode> modifiers)
         {
             int required = SyntaxTree.NoNode;
@@ -220,7 +272,7 @@ internal static class CSharpDeclarationPolicy
             int body = MemberDeclarationNode.Create(tree, node).Body.Index;
             if (body < 0) return;
             string bodyKind = Kind(body);
-            if (HasModifier(modifiers, "static") || bodyKind is not ("FieldDeclaration" or "PropertyDeclaration" or "ExpressionBodiedProperty"))
+            if (HasModifier(modifiers, "static") || bodyKind is not ("FieldDeclaration" or "RefFieldDeclaration" or "PropertyDeclaration" or "ExpressionBodiedProperty"))
             {
                 Error(required, "The required modifier is allowed only on instance fields and properties.");
                 return;
@@ -238,7 +290,7 @@ internal static class CSharpDeclarationPolicy
                     HasModifier(ownerModifiers, "readonly");
             }
 
-            if (bodyKind == "FieldDeclaration")
+            if (bodyKind is "FieldDeclaration" or "RefFieldDeclaration")
             {
                 if (readonlyStruct)
                     Error(required, "A readonly struct cannot declare a required field.");
@@ -343,7 +395,7 @@ internal static class CSharpDeclarationPolicy
             int body = MemberDeclarationNode.Create(tree, node).Body.Index;
             if (body < 0) return;
             string bodyKind = Kind(body);
-            if (bodyKind == "FieldDeclaration") return;
+            if (bodyKind is "FieldDeclaration" or "RefFieldDeclaration") return;
             if (isStatic || !InStruct(node) || bodyKind is not ("MethodDeclaration" or
                 "PropertyDeclaration" or "IndexerDeclaration" or "ExpressionBodiedProperty" or
                 "ExpressionBodiedIndexer" or "EventPropertyDeclaration" or "ExpressionBodiedEventProperty"))
@@ -449,6 +501,8 @@ internal static class CSharpDeclarationPolicy
                     }
                 }
             }
+            if (kind == "RefFieldDeclaration" && tree.ChildCount(node) >= 4)
+                CheckRefField(RefFieldDeclarationNode.Create(tree, node));
             if (kind is ("CheckedOperatorDeclaration" or "CheckedConversionDeclaration") && tree.ChildCount(node) >= 6)
                 CheckCheckedOperator(node, kind == "CheckedConversionDeclaration");
             if (kind == "RecordDeclaration" && tree.ChildCount(node) >= 10)

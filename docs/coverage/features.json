@@ -1902,10 +1902,26 @@
       "inventoryLine": 54,
       "requires": [],
       "conflicts": [],
-      "grammars": [],
-      "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "grammars": [
+        "Grammars/RefFields.ngr"
+      ],
+      "policies": [
+        "generated-syntax-context-checks"
+      ],
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/CSharp11RefFieldTests.cs",
+        "tests/CSNitrogen.Oracle.Tests/CSharp11RefFieldObservationTests.cs"
+      ],
+      "status": "implemented",
+      "scopeNote": "Adds typed ref fields, outer readonly and ref readonly forms, optional reference initializers, and ref assignments in named object and with initializers. Source-local checks cover owners, modifiers and the instance-constructor requirement. Cross-part declarations, referent types, escape analysis and assignments require the compiler. Scoped declarations and UnscopedRef lifetime semantics remain separate.",
+      "coverage": {
+        "capabilities": [
+          "csharp11.ref-fields"
+        ],
+        "policies": [
+          "generated-syntax-context-checks"
+        ]
+      }
     },
     {
       "id": "csharp-11.0.relaxing-shift-operator-requirements",
@@ -1946,7 +1962,7 @@
         "tests/CSNitrogen.Oracle.Tests/CSharp11RequiredMemberObservationTests.cs"
       ],
       "status": "implemented",
-      "scopeNote": "Adds a typed contextual required modifier on existing field and property nodes. Source-local checks cover declaration kind, duplicate modifiers, instance fields and properties, setters, static and readonly owners, and restricted type and using-alias names. Effective member and setter visibility, inheritance, initialization, constructor exemptions, and metadata require the compiler. Required ref fields depend on the separate ref-field syntax feature. Mixed field-backed property accessors retain the existing C# 14 coverage limits.",
+      "scopeNote": "Adds a typed contextual required modifier on existing field and property nodes. Source-local checks cover declaration kind, duplicate modifiers, instance fields and properties, setters, static and readonly owners, and restricted type and using-alias names. Effective member and setter visibility, inheritance, initialization, constructor exemptions, and metadata require the compiler. Required ref fields also use the ref-field syntax feature. Mixed field-backed property accessors retain the existing C# 14 coverage limits.",
       "coverage": {
         "capabilities": [
           "csharp11.required-members"
