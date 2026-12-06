@@ -1693,10 +1693,26 @@
       "inventoryLine": 58,
       "requires": [],
       "conflicts": [],
-      "grammars": [],
-      "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "grammars": [
+        "Grammars/CheckedOperators.ngr"
+      ],
+      "policies": [
+        "generated-syntax-context-checks"
+      ],
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/CSharp11CheckedOperatorTests.cs",
+        "tests/CSNitrogen.Oracle.Tests/CSharp11CheckedOperatorObservationTests.cs"
+      ],
+      "status": "implemented",
+      "scopeNote": "Adds typed checked arithmetic operators and explicit conversions through the existing member extension point. The module checks source-local arity, modifiers and bodies. Matching unchecked signatures, overload resolution and lowering require the compiler. Static abstract and virtual interface members have separate coverage.",
+      "coverage": {
+        "capabilities": [
+          "csharp11.checked-operators"
+        ],
+        "policies": [
+          "generated-syntax-context-checks"
+        ]
+      }
     },
     {
       "id": "csharp-11.0.extended-nameof-scope-in-attributes",

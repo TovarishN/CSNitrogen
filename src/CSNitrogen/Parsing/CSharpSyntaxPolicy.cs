@@ -378,7 +378,7 @@ public static class CSharpSyntaxPolicy
     {
         string Kind(int node)=>tree.Language!.GetKindName(tree.Kind(node));
         string Text(int node){var span=tree.Span(node);return tree.Text.Substring(span.Start,span.Length);}
-        bool Boundary(int node)=>Kind(node) is "MethodDeclaration" or "OperatorDeclaration" or "ConversionDeclaration" or
+        bool Boundary(int node)=>Kind(node) is "MethodDeclaration" or "OperatorDeclaration" or "ConversionDeclaration" or "CheckedOperatorDeclaration" or "CheckedConversionDeclaration" or
             "Accessor" or "EventAccessor" or "ConstructorDeclaration" or "DestructorDeclaration" or "AnonymousMethodExpression" or "LambdaExpression" or
             "StaticAnonymousMethodExpression" or "StaticLambdaExpression" or "SynchronousLocalFunction" or "AsynchronousLocalFunction" or "ExternLocalFunction" or "TopLevelStatementSequence";
         int Owner(int node,bool inheritAnonymousUnsafeContext=false)
@@ -396,6 +396,8 @@ public static class CSharpSyntaxPolicy
             "MethodDeclaration" => MethodDeclarationNode.Create(tree,owner).Body.Index,
             "OperatorDeclaration" => OperatorDeclarationNode.Create(tree,owner).Body.Index,
             "ConversionDeclaration" => ConversionDeclarationNode.Create(tree,owner).Body.Index,
+            "CheckedOperatorDeclaration" => CheckedOperatorDeclarationNode.Create(tree,owner).Body.Index,
+            "CheckedConversionDeclaration" => CheckedConversionDeclarationNode.Create(tree,owner).Body.Index,
             "Accessor" => AccessorNode.Create(tree,owner).Body.Index,
             "SynchronousLocalFunction" => SynchronousLocalFunctionLocalFunctionDeclaration.Create(tree,owner).Body.Index,
             _ => AsynchronousLocalFunctionLocalFunctionDeclaration.Create(tree,owner).Body.Index,
@@ -423,7 +425,7 @@ public static class CSharpSyntaxPolicy
                 Error(node, "Top-level statements cannot use yield.");
                 continue;
             }
-            if(owner<0 || Kind(owner) is not ("MethodDeclaration" or "OperatorDeclaration" or "ConversionDeclaration" or "Accessor" or
+            if(owner<0 || Kind(owner) is not ("MethodDeclaration" or "OperatorDeclaration" or "ConversionDeclaration" or "CheckedOperatorDeclaration" or "CheckedConversionDeclaration" or "Accessor" or
                 "SynchronousLocalFunction" or "AsynchronousLocalFunction"))
             {
                 Error(node, version.Major < 7
