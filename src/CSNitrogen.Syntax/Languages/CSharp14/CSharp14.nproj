@@ -40,6 +40,7 @@ language CSharp14
   grammar ../../Grammars/WithExpressions.ngr;
   grammar ../../Grammars/GlobalUsingDirectives.ngr;
   grammar ../../Grammars/UnsignedRightShift.ngr;
+  grammar ../../Grammars/Utf8StringLiterals.ngr;
   grammar ../../Grammars/FileLocalTypes.ngr;
   grammar ../../Grammars/FileScopedNamespaces.ngr;
   grammar ../../Grammars/ExtendedPropertyPatterns.ngr;

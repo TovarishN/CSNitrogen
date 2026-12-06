@@ -66,7 +66,7 @@ internal static class UnicodePolicy
         for(int node=0;node<tree.NodeCount;node++)
         {
             string kind=tree.Language!.GetKindName(tree.Kind(node));
-            if(!IsHistorical(version) && kind is "Character" or "RegularString")
+            if(!IsHistorical(version) && kind is "Character" or "RegularString" or "Utf8RegularString")
             {
                 var literal=tree.Span(node);
                 if(tree.Text.AsSpan(literal.Start,literal.Length).Contains('\u0085'))
