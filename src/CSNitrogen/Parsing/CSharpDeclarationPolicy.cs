@@ -13,6 +13,37 @@ internal static class CSharpDeclarationPolicy
         return kind.HasValue && RecordStructKindExplicitRecordKind.Is(tree, kind.Value.Index);
     }
 
+    internal static int CountOperatorParameters(SyntaxTree tree, ParameterListNode parameters,
+        Action<FixedParameterNode>? visit = null)
+    {
+        if (parameters.Index < 0 || tree.ChildCount(parameters.Index) < 2) return -1;
+        int items = parameters.Items.Index;
+        if (items < 0) return -1;
+
+        int count = 0;
+        var pending = new Stack<int>();
+        pending.Push(items);
+        while (pending.TryPop(out int node))
+        {
+            if (ParameterArrayNode.Is(tree, node) ||
+                AnnotatedParameterArrayAdditionalParameterArray.Is(tree, node)) return -1;
+            if (FixedParameterNode.Is(tree, node))
+            {
+                count++;
+                visit?.Invoke(FixedParameterNode.Create(tree, node));
+                continue;
+            }
+
+            for (int slot = tree.ChildCount(node) - 1; slot >= 0; slot--)
+            {
+                int child = tree.Child(node, slot);
+                if (child >= 0) pending.Push(child);
+            }
+        }
+
+        return count;
+    }
+
     public static IReadOnlyList<ParseIssue> Check(SyntaxTree tree, Version version)
     {
         var issues = new List<ParseIssue>();
@@ -93,6 +124,50 @@ internal static class CSharpDeclarationPolicy
             "DelegateDeclaration" => DelegateDeclarationNode.Create(tree, node).Modifiers,
             _ => null,
         };
+
+        void CheckCheckedOperator(int node, bool conversion)
+        {
+            var (parameters, body, token) = conversion
+                ? (CheckedConversionDeclarationNode.Create(tree, node).Parameters, CheckedConversionDeclarationNode.Create(tree, node).Body, "explicit")
+                : (CheckedOperatorDeclarationNode.Create(tree, node).Parameters, CheckedOperatorDeclarationNode.Create(tree, node).Body,
+                    Text(CheckedOperatorDeclarationNode.Create(tree, node).Operator.Index));
+
+            int count = CountOperatorParameters(tree, parameters, parameter =>
+            {
+                if (parameter.Mode.HasValue && Text(parameter.Mode.Value.Index) is "ref" or "out")
+                    Error(parameter.Mode.Value.Index, "An operator parameter cannot be passed by ref or out.");
+            });
+            bool validCount = token switch
+            {
+                "explicit" or "++" or "--" => count == 1,
+                "-" => count is 1 or 2,
+                _ => count == 2,
+            };
+            if (!validCount && parameters.Index >= 0)
+                Error(parameters.Index, "This checked operator requires a fixed parameter list of the appropriate arity.");
+
+            int member = Ancestor(node, "MemberDeclaration");
+            int type = ContainingType(node);
+            if (member < 0 || type < 0 || Kind(type) == "InterfaceDeclaration" || tree.ChildCount(member) < 3)
+                return;
+            var modifiers = MemberDeclarationNode.Create(tree, member).Modifiers;
+            if (!HasModifier(modifiers, "public") || !HasModifier(modifiers, "static"))
+                Error(node, "A checked operator or conversion must be public and static.");
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var modifier in modifiers)
+            {
+                string name = Text(modifier.Index);
+                if (!seen.Add(name)) Error(modifier.Index, "An operator modifier can occur only once.");
+                if (name is not ("public" or "static" or "extern" or "unsafe"))
+                    Error(modifier.Index, "This modifier is unavailable on a checked operator or conversion.");
+            }
+            if (body.Index < 0) return;
+            bool hasBody = !tree.GetText(body.Index).SequenceEqual(";");
+            if (seen.Contains("extern") && hasBody)
+                Error(body.Index, "An extern checked operator or conversion cannot have an implementation body.");
+            else if (!seen.Contains("extern") && !hasBody)
+                Error(body.Index, "A checked operator or conversion requires an implementation body or extern.");
+        }
 
         void CheckFileLocalModifiers(int node, string kind, SyntaxList<ModifierNode> modifiers)
         {
@@ -277,6 +352,8 @@ internal static class CSharpDeclarationPolicy
                         Error(typeName, "A type or type parameter cannot be named file unless the identifier is escaped.");
                 }
             }
+            if (kind is ("CheckedOperatorDeclaration" or "CheckedConversionDeclaration") && tree.ChildCount(node) >= 6)
+                CheckCheckedOperator(node, kind == "CheckedConversionDeclaration");
             if (kind == "RecordDeclaration" && tree.ChildCount(node) >= 10)
                 CheckRecordDeclaration(RecordDeclarationNode.Create(tree, node));
             if (version.Major == 9 && kind == "MemberDeclaration" && tree.ChildCount(node) >= 3)

@@ -81,7 +81,7 @@ internal static class CSharp3DeclarationPolicy
     if(!parameter.Receiver.HasValue&&!trailingReceiver)continue;
     bool byReference=version>=new Version(7,2)&&parameter.Mode.HasValue&&
      (trailingReceiver||mode=="InParameter"||Text(parameter.Mode.Value.Index)=="ref");
-    int method=Ancestor(n,"MethodDeclaration","ConstructorDeclaration","DelegateDeclaration","IndexerDeclaration","OperatorDeclaration","InterfaceMethod");
+    int method=Ancestor(n,"MethodDeclaration","ConstructorDeclaration","DelegateDeclaration","IndexerDeclaration","OperatorDeclaration","CheckedOperatorDeclaration","CheckedConversionDeclaration","InterfaceMethod");
     if(method<0||Kind(method)!="MethodDeclaration"){Error(n,"An extension receiver requires a method declaration.");continue;}
     var declaration=SyntaxView.Cast<MethodDeclarationNode>(tree,method);
     int first=-1;for(int i=declaration.Parameters.Index+1;i<tree.NodeCount&&tree.Span(i).Start<tree.Span(declaration.Parameters.Index).End;i++)if(Kind(i)=="FixedParameter"){first=i;break;}

@@ -76,8 +76,16 @@ internal static class CSharp8InterfacePolicy
                     error(op.Parameters.Index, "An interface operator requires the parameter count of its operator token.");
                 hasBody = HasBody(op.Body.Index);
                 break;
+            case "CheckedOperatorDeclaration":
+                if (!isStatic || modifiers.Any(modifier => modifier is not ("public" or "static" or "extern" or "unsafe")))
+                    error(body, "A concrete checked interface operator must be public and static and can also declare extern or unsafe.");
+                hasBody = HasBody(CheckedOperatorDeclarationNode.Create(tree, body).Body.Index);
+                break;
             case "ConversionDeclaration":
                 error(body, "C# 8 interfaces cannot declare conversion operators.");
+                return;
+            case "CheckedConversionDeclaration":
+                error(body, "Checked interface conversions require static abstract or virtual member support.");
                 return;
             case "MethodDeclaration":
                 var method = MethodDeclarationNode.Create(tree, body);
@@ -180,29 +188,7 @@ internal static class CSharp8InterfacePolicy
 
     private static bool ValidOperatorArity(SyntaxTree tree, ParameterListNode parameters, ReadOnlySpan<char> token)
     {
-        if (tree.ChildCount(parameters.Index) < 2) return false;
-        int items = parameters.Items.Index;
-        if (items < 0) return false;
-
-        int count = 0;
-        var pending = new Stack<int>();
-        pending.Push(items);
-        while (pending.TryPop(out int node))
-        {
-            if (ParameterArrayNode.Is(tree, node) ||
-                AnnotatedParameterArrayAdditionalParameterArray.Is(tree, node)) return false;
-            if (FixedParameterNode.Is(tree, node))
-            {
-                count++;
-                continue;
-            }
-
-            for (int slot = 0; slot < tree.ChildCount(node); slot++)
-            {
-                int child = tree.Child(node, slot);
-                if (child >= 0) pending.Push(child);
-            }
-        }
+        int count = CSharpDeclarationPolicy.CountOperatorParameters(tree, parameters);
 
         return token switch
         {
