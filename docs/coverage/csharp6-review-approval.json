@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "profile": "CSharp6",
   "status": "approved",
-  "reviewer": "Dmitri",
+  "reviewer": "Dmitri Kamenetski",
   "approvedOn": "2026-12-06",
-  "ledgerSha256": "ea1f01ceb70a38e438036c375853c94f69985b415eddcf35901b14cd63b19797",
-  "notes": "User approved the exact ledger for PR #190. Merged at fa548aea7410948ee2fb20610407d0bd18af7fa6."
+  "ledgerSha256": "acb7fb50fdb4da15a040a61bb92ecf50630f85e09a5ccddb966452f3547114d4",
+  "notes": "Approved in Codex for the exact CSharp6 ledger on merged PR #192 (3579c75328b306a852e834708bfacf1d7a9cade3)."
 }
