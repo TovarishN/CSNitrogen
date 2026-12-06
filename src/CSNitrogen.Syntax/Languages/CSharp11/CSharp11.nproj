@@ -42,6 +42,7 @@ language CSharp11
   grammar ../../Grammars/UnsignedRightShift.ngr;
   grammar ../../Grammars/Utf8StringLiterals.ngr;
   grammar ../../Grammars/CheckedOperators.ngr;
+  grammar ../../Grammars/RequiredMembers.ngr;
   grammar ../../Grammars/FileLocalTypes.ngr;
   grammar ../../Grammars/ListPatterns.ngr;
   grammar ../../Grammars/FileScopedNamespaces.ngr;
