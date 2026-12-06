@@ -45,6 +45,7 @@ language CSharp11
   grammar ../../Grammars/RequiredMembers.ngr;
   grammar ../../Grammars/RefFields.ngr;
   grammar ../../Grammars/ScopedDeclarations.ngr;
+  grammar ../../Grammars/StaticInterfaceMembers.ngr;
   grammar ../../Grammars/FileLocalTypes.ngr;
   grammar ../../Grammars/ListPatterns.ngr;
   grammar ../../Grammars/FileScopedNamespaces.ngr;

@@ -58,7 +58,7 @@ internal static class CSharp7RefPolicy
         bool FunctionBoundary(string name) => name is "MethodDeclaration" or "SynchronousLocalFunction" or "AsynchronousLocalFunction" or "ExternLocalFunction" or
             "LambdaExpression" or "AnonymousMethodExpression" or "StaticLambdaExpression" or "StaticAnonymousMethodExpression" or "Accessor" or "IndexerDeclaration" or "EventAccessor" or "ArrowEventAccessor" or
             "ConstructorDeclaration" or "DestructorDeclaration" or "OperatorDeclaration" or "ConversionDeclaration" or "CheckedOperatorDeclaration" or "CheckedConversionDeclaration" or
-            "ExpressionBodiedProperty" or "ExpressionBodiedIndexer";
+            "ExpressionBodiedProperty" or "ExpressionBodiedIndexer" || CSharp11StaticInterfacePolicy.IsQualifiedOperator(name);
 
         bool HasYield(int function)
         {

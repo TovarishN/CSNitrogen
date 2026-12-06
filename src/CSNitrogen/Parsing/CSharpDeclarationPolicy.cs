@@ -57,6 +57,7 @@ internal static class CSharpDeclarationPolicy
             tree.Language!.Modules.Any(module => module.Name == "CSharp.FileLocalTypes");
         bool hasRequiredMembers = tree.Language!.Modules.Any(module => module.Name == "CSharp.RequiredMembers");
         bool hasScopedDeclarations = CSharp11ScopedPolicy.IsEnabled(tree);
+        bool allowsStaticInterfaceMembers = CSharp11StaticInterfacePolicy.IsEnabled(tree, version);
         Dictionary<int, int>? structInitializers = null;
         HashSet<int>? instanceConstructors = null;
         string Kind(int node) => tree.Language!.GetKindName(tree.Kind(node));
@@ -509,6 +510,29 @@ internal static class CSharpDeclarationPolicy
             }
             if (kind == "RefFieldDeclaration" && tree.ChildCount(node) >= 4)
                 CheckRefField(RefFieldDeclarationNode.Create(tree, node));
+            if (kind == "MemberDeclaration" && tree.ChildCount(node) >= 3)
+            {
+                var member = MemberDeclarationNode.Create(tree, node);
+                if (member.Body.Index >= 0)
+                {
+                    string bodyKind = Kind(member.Body.Index);
+                    bool qualifiedOperator = CSharp11StaticInterfacePolicy.IsQualifiedOperator(bodyKind);
+                    bool qualifiedEvent = bodyKind == "ExplicitInterfaceEventDeclaration";
+                    if (qualifiedOperator || qualifiedEvent || HasModifier(member.Modifiers, "static") &&
+                        CSharp11StaticInterfacePolicy.HasExplicitName(tree, member.Body.Index, bodyKind))
+                    {
+                        int owner = ContainingType(node);
+                        if (owner >= 0 && Kind(owner) != "InterfaceDeclaration")
+                        {
+                            if (qualifiedEvent)
+                                Error(member.Body.Index, "An explicit interface event implementation requires add and remove accessors.");
+                            else
+                                CSharp11StaticInterfacePolicy.CheckClassImplementation(tree, member, bodyKind,
+                                    qualifiedOperator, allowsStaticInterfaceMembers, Error);
+                        }
+                    }
+                }
+            }
             if (kind is ("CheckedOperatorDeclaration" or "CheckedConversionDeclaration") && tree.ChildCount(node) >= 6)
                 CheckCheckedOperator(node, kind == "CheckedConversionDeclaration");
             if (kind == "RecordDeclaration" && tree.ChildCount(node) >= 10)
@@ -538,7 +562,7 @@ internal static class CSharpDeclarationPolicy
                     issues.Add(new("CSN2011", "Extended interface member declarations require C# 8.",
                         tree.Span(node), IssueCategory.UnavailableFeature));
                 else
-                    CSharp8InterfacePolicy.Check(tree, node, version, Error);
+                    CSharp8InterfacePolicy.Check(tree, node, version, allowsStaticInterfaceMembers, Error);
             }
             if (kind == "StructDeclaration" && tree.ChildCount(node) >= 2 && version.Major < 13)
             {
