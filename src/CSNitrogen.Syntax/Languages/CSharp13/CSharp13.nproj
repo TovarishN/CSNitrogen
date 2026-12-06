@@ -43,6 +43,7 @@ language CSharp13
   grammar ../../Grammars/Utf8StringLiterals.ngr;
   grammar ../../Grammars/CheckedOperators.ngr;
   grammar ../../Grammars/RequiredMembers.ngr;
+  grammar ../../Grammars/RefFields.ngr;
   grammar ../../Grammars/FileLocalTypes.ngr;
   grammar ../../Grammars/ListPatterns.ngr;
   grammar ../../Grammars/FileScopedNamespaces.ngr;
