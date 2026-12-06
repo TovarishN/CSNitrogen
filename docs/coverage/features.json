@@ -1670,15 +1670,18 @@
       "title": "Auto-default structs",
       "introduced": "11.0",
       "classification": "semantic-or-tooling",
-      "reviewed": false,
+      "reviewed": true,
       "reference": "https://github.com/dotnet/csharplang/blob/main/proposals/csharp-11.0/auto-default-structs.md",
       "inventoryLine": 61,
       "requires": [],
       "conflicts": [],
       "grammars": [],
       "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "fixtures": [
+        "tests/CSNitrogen.Oracle.Tests/CSharp11BindingObservationTests.cs"
+      ],
+      "status": "unimplemented",
+      "scopeNote": "The existing struct constructor grammar expresses these forms. Definite-assignment analysis and lowering determine which fields receive implicit default initialization."
     },
     {
       "id": "csharp-11.0.checked-user-defined-operators",
@@ -1699,16 +1702,19 @@
       "id": "csharp-11.0.extended-nameof-scope-in-attributes",
       "title": "Extended nameof scope in attributes",
       "introduced": "11.0",
-      "classification": "syntax-or-policy",
-      "reviewed": false,
+      "classification": "semantic-or-tooling",
+      "reviewed": true,
       "reference": "https://github.com/dotnet/csharplang/blob/main/proposals/csharp-11.0/extended-nameof-scope.md",
       "inventoryLine": 63,
       "requires": [],
       "conflicts": [],
       "grammars": [],
       "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "fixtures": [
+        "tests/CSNitrogen.Oracle.Tests/CSharp11BindingObservationTests.cs"
+      ],
+      "status": "unimplemented",
+      "scopeNote": "Existing attribute and nameof expressions express these forms. Parameter and type-parameter visibility within an attribute nameof expression requires symbol lookup."
     },
     {
       "id": "csharp-11.0.file-local-types",
@@ -1745,16 +1751,19 @@
       "id": "csharp-11.0.generic-attributes",
       "title": "Generic attributes",
       "introduced": "11.0",
-      "classification": "syntax-or-policy",
-      "reviewed": false,
+      "classification": "semantic-or-tooling",
+      "reviewed": true,
       "reference": "https://github.com/dotnet/csharplang/blob/main/proposals/csharp-11.0/generic-attributes.md",
       "inventoryLine": 62,
       "requires": [],
       "conflicts": [],
       "grammars": [],
       "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "fixtures": [
+        "tests/CSNitrogen.Oracle.Tests/CSharp11BindingObservationTests.cs"
+      ],
+      "status": "unimplemented",
+      "scopeNote": "The existing declaration and attribute name grammar represents generic attribute classes and constructed attribute names. Base-class identity, closed construction, type-argument validity and runtime support require the compiler."
     },
     {
       "id": "csharp-11.0.list-patterns",
@@ -1791,30 +1800,36 @@
       "title": "Numeric IntPtr",
       "introduced": "11.0",
       "classification": "semantic-or-tooling",
-      "reviewed": false,
+      "reviewed": true,
       "reference": "https://github.com/dotnet/csharplang/blob/main/proposals/csharp-11.0/numeric-intptr.md",
       "inventoryLine": 60,
       "requires": [],
       "conflicts": [],
       "grammars": [],
       "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "fixtures": [
+        "tests/CSNitrogen.Oracle.Tests/CSharp11BindingObservationTests.cs"
+      ],
+      "status": "unimplemented",
+      "scopeNote": "Existing type names and operators express native integer source forms. Type identity, numeric operator binding and metadata representation require the compiler."
     },
     {
       "id": "csharp-11.0.pattern-match-span-char-on-a-constant-string",
       "title": "Pattern match Span<char> on a constant string",
       "introduced": "11.0",
       "classification": "semantic-or-tooling",
-      "reviewed": false,
+      "reviewed": true,
       "reference": "https://github.com/dotnet/csharplang/blob/main/proposals/csharp-11.0/pattern-match-span-of-char-on-string.md",
       "inventoryLine": 50,
       "requires": [],
       "conflicts": [],
       "grammars": [],
       "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "fixtures": [
+        "tests/CSNitrogen.Oracle.Tests/CSharp11BindingObservationTests.cs"
+      ],
+      "status": "unimplemented",
+      "scopeNote": "The existing constant-pattern grammar represents these forms. Matching Span<char> and ReadOnlySpan<char> against a string constant depends on operand types and compiler lowering."
     },
     {
       "id": "csharp-11.0.raw-string-literals",
@@ -1851,15 +1866,18 @@
       "title": "Relaxing shift operator requirements",
       "introduced": "11.0",
       "classification": "semantic-or-tooling",
-      "reviewed": false,
+      "reviewed": true,
       "reference": "https://github.com/dotnet/csharplang/blob/main/proposals/csharp-11.0/relaxing_shift_operator_requirements.md",
       "inventoryLine": 59,
       "requires": [],
       "conflicts": [],
       "grammars": [],
       "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "fixtures": [
+        "tests/CSNitrogen.Oracle.Tests/CSharp11BindingObservationTests.cs"
+      ],
+      "status": "unimplemented",
+      "scopeNote": "The existing operator declaration grammar accepts a typed second parameter. Checking which shift operator signatures are legal requires type binding."
     },
     {
       "id": "csharp-11.0.required-members",
