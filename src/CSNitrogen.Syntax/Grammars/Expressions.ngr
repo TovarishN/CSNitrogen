@@ -10,7 +10,7 @@ syntax module CSharp.Expressions
  token DivideOp = "/" !"=";
  token RemainderOp = "%" !"=";
  token LeftShiftOp = "<<" !"=";
- token RightShiftOp = ">>" !"=";
+ token RightShiftOp = ">>" !['>' '='];
  token LessOp = "<" !['<' '='];
  token GreaterOp = ">" !['>' '='];
  token BitAndOp = "&" !['&' '='];

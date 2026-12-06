@@ -1901,10 +1901,26 @@
       "inventoryLine": 57,
       "requires": [],
       "conflicts": [],
-      "grammars": [],
-      "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "grammars": [
+        "Grammars/UnsignedRightShift.ngr"
+      ],
+      "policies": [
+        "generated-syntax-context-checks"
+      ],
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/CSharp11UnsignedShiftTests.cs",
+        "tests/CSNitrogen.Oracle.Tests/CSharp11UnsignedShiftObservationTests.cs"
+      ],
+      "status": "implemented",
+      "scopeNote": "Adds typed unsigned right-shift and compound assignment expressions at the established precedences. A contiguous >>> overload retains the existing operator-declaration node and token field. Operand typing, overload resolution and lowering require the compiler.",
+      "coverage": {
+        "capabilities": [
+          "csharp11.unsigned-right-shift"
+        ],
+        "policies": [
+          "generated-syntax-context-checks"
+        ]
+      }
     },
     {
       "id": "csharp-11.0.utf-8-string-literals",

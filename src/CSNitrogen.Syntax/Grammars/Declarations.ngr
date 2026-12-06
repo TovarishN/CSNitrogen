@@ -38,8 +38,10 @@ syntax module CSharp.Declarations
  syntax EventAccessor = Attributes:CSharp.Attributes.AttributeSection* Keyword:(CSharp.Lexical.ContextualAdd / CSharp.Lexical.ContextualRemove) Body:CSharp.Statements.Block;
  syntax EventPropertyDeclaration = !CSharp.Lexical.Identifier "event" Type:CSharp.NamesTypes.TypeReference NamePrefix:CSharp.NamesTypes.TypeNamePrefix? Name:CSharp.NamesTypes.QualifiedName NameExtension:MemberNameSuffix? "{" Accessors:EventAccessor+ "}";
  syntax EventFieldDeclaration = !CSharp.Lexical.Identifier "event" Variables:CSharp.Statements.VariableDeclaration ";";
- syntax OperatorToken = "++" / "--" / "<<" / ">>" / "==" / "!=" / "<=" / ">=" / "+" / "-" / "!" / "~" / "*" / "/" / "%" / "&" / "|" / "^" / "<" / ">" / "true" / "false";
- syntax OperatorDeclaration = Return:CSharp.NamesTypes.TypeReference "operator" Operator:OperatorToken Parameters:CSharp.Attributes.ParameterList Body:MethodBody;
+ // Keep OperatorToken a leaf alias so existing operator declarations retain their Token field.
+ extensible syntax UnsignedRightShiftOverload { }
+ syntax OperatorToken = ">>>" / "++" / "--" / "<<" / ">>" / "==" / "!=" / "<=" / ">=" / "+" / "-" / "!" / "~" / "*" / "/" / "%" / "&" / "|" / "^" / "<" / ">" / "true" / "false";
+ syntax OperatorDeclaration = Return:CSharp.NamesTypes.TypeReference "operator" !(!UnsignedRightShiftOverload ">>>") Operator:OperatorToken Parameters:CSharp.Attributes.ParameterList Body:MethodBody;
  syntax ConversionDeclaration = Mode:("implicit" / "explicit") "operator" Type:CSharp.NamesTypes.TypeReference Parameters:CSharp.Attributes.ParameterList Body:MethodBody;
  syntax ConstantMember = Value:CSharp.Statements.ConstantDeclaration ";";
  syntax FieldDeclaration = Value:CSharp.Statements.VariableDeclaration ";";
