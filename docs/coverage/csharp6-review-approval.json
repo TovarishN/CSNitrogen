@@ -4,6 +4,6 @@
   "status": "approved",
   "reviewer": "Dmitri",
   "approvedOn": "2026-12-06",
-  "ledgerSha256": "f90e5c4d257812cd0560a08afa3471432e5b4d4863573ae6834bafd46769408c",
-  "notes": "User approved the exact ledger for PR #188. Merged at 37e2bc5937d952a36636006164f0f90d4dc2d880."
+  "ledgerSha256": "ea1f01ceb70a38e438036c375853c94f69985b415eddcf35901b14cd63b19797",
+  "notes": "User approved the exact ledger for PR #190. Merged at fa548aea7410948ee2fb20610407d0bd18af7fa6."
 }
