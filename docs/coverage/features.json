@@ -2013,10 +2013,26 @@
       "inventoryLine": 56,
       "requires": [],
       "conflicts": [],
-      "grammars": [],
-      "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "grammars": [
+        "Grammars/StaticInterfaceMembers.ngr"
+      ],
+      "policies": [
+        "generated-syntax-context-checks"
+      ],
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/CSharp11StaticInterfaceMemberTests.cs",
+        "tests/CSNitrogen.Oracle.Tests/CSharp11StaticInterfaceMemberObservationTests.cs"
+      ],
+      "status": "implemented",
+      "scopeNote": "Allows C# 11 static abstract, virtual and sealed interface members on existing typed declaration nodes. Adds dedicated typed nodes for qualified ordinary and checked operators and conversions, and bodyless static event redeclarations. Enforces source-local modifiers, declarations and bodies. Binding of implementations, generic dispatch, operand compatibility and checked overload pairs require the compiler.",
+      "coverage": {
+        "capabilities": [
+          "csharp11.static-interface-members"
+        ],
+        "policies": [
+          "generated-syntax-context-checks"
+        ]
+      }
     },
     {
       "id": "csharp-11.0.unsigned-right-shift-operator",

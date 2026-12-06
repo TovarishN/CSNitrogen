@@ -49,7 +49,6 @@ public class CSharp11CheckedOperatorTests
     [InlineData("struct S { public static S operator ch\\u0065cked -(S x) => x; }")]
     [InlineData("struct S { public static S operator checked +(S x,S y) { return ref x; } }")]
     [InlineData("interface I { public static explicit operator checked int(I x) => 2; }")]
-    [InlineData("interface I<T> where T : I<T> { static abstract T operator checked +(T x,T y); }")]
     [InlineData("interface I { new public static I operator checked +(I x,I y) => y; }")]
     [InlineData("interface I { public new static I operator checked +(I x,I y) => y; }")]
     [InlineData("interface I { public static async I operator checked +(I x,I y) => y; }")]
@@ -57,6 +56,17 @@ public class CSharp11CheckedOperatorTests
     {
         using var document = Parse(source, "CSharp11");
         Assert.False(document.Accepted);
+    }
+
+    [Fact]
+    public void Checked_operators_alone_do_not_enable_static_interface_contracts()
+    {
+        const string source = "interface I<T> where T : I<T> { static abstract T operator checked +(T x,T y); }";
+        var builder = CSharp10Composition.CreateBuilder().Add(CheckedOperatorsModule.Instance);
+        using var parsed = builder.Build().Parse(source, CSharp10Composition.Start);
+        Assert.True(parsed.Success && !parsed.HasErrors);
+        Assert.Contains(CSharpSyntaxPolicy.Check(parsed.Tree, new Version(11, 0)),
+            issue => issue.Severity == Nitrogen.DiagnosticSeverity.Error);
     }
 
     [Fact]

@@ -383,7 +383,8 @@ public static class CSharpSyntaxPolicy
         string Text(int node){var span=tree.Span(node);return tree.Text.Substring(span.Start,span.Length);}
         bool Boundary(int node)=>Kind(node) is "MethodDeclaration" or "OperatorDeclaration" or "ConversionDeclaration" or "CheckedOperatorDeclaration" or "CheckedConversionDeclaration" or
             "Accessor" or "EventAccessor" or "ConstructorDeclaration" or "DestructorDeclaration" or "AnonymousMethodExpression" or "LambdaExpression" or
-            "StaticAnonymousMethodExpression" or "StaticLambdaExpression" or "SynchronousLocalFunction" or "AsynchronousLocalFunction" or "ExternLocalFunction" or "TopLevelStatementSequence";
+            "StaticAnonymousMethodExpression" or "StaticLambdaExpression" or "SynchronousLocalFunction" or "AsynchronousLocalFunction" or "ExternLocalFunction" or "TopLevelStatementSequence"
+            || CSharp11StaticInterfacePolicy.IsQualifiedOperator(Kind(node));
         int Owner(int node,bool inheritAnonymousUnsafeContext=false)
         {
             for(int parent=tree.Parent(node);parent>=0;parent=tree.Parent(parent))
@@ -401,6 +402,8 @@ public static class CSharpSyntaxPolicy
             "ConversionDeclaration" => ConversionDeclarationNode.Create(tree,owner).Body.Index,
             "CheckedOperatorDeclaration" => CheckedOperatorDeclarationNode.Create(tree,owner).Body.Index,
             "CheckedConversionDeclaration" => CheckedConversionDeclarationNode.Create(tree,owner).Body.Index,
+            var kind when CSharp11StaticInterfacePolicy.IsQualifiedOperator(kind) =>
+                CSharp11StaticInterfacePolicy.QualifiedOperatorBody(tree, owner, kind),
             "Accessor" => AccessorNode.Create(tree,owner).Body.Index,
             "SynchronousLocalFunction" => SynchronousLocalFunctionLocalFunctionDeclaration.Create(tree,owner).Body.Index,
             _ => AsynchronousLocalFunctionLocalFunctionDeclaration.Create(tree,owner).Body.Index,
@@ -429,7 +432,7 @@ public static class CSharpSyntaxPolicy
                 continue;
             }
             if(owner<0 || Kind(owner) is not ("MethodDeclaration" or "OperatorDeclaration" or "ConversionDeclaration" or "CheckedOperatorDeclaration" or "CheckedConversionDeclaration" or "Accessor" or
-                "SynchronousLocalFunction" or "AsynchronousLocalFunction"))
+                "SynchronousLocalFunction" or "AsynchronousLocalFunction") && !CSharp11StaticInterfacePolicy.IsQualifiedOperator(Kind(owner)))
             {
                 Error(node, version.Major < 7
                     ? "A yield statement requires a method, operator or accessor body and cannot occur in an anonymous method."
