@@ -68,7 +68,8 @@ internal static class CSharp4ContextPolicy
                         Error(parameter.Default.Value.Index,"A ref or out parameter cannot have a default argument.");
                     int declaration=Owner(n,"LocalFunctionHeader","MethodDeclaration","InterfaceMethod","ConstructorDeclaration","DelegateDeclaration","IndexerDeclaration","OperatorDeclaration","ConversionDeclaration");
                     bool inputParameter=parameter.Mode.HasValue&&Kind(parameter.Mode.Value.Index)=="InParameter";
-                    if(!inputParameter&&declaration>=0&&Kind(declaration) is "OperatorDeclaration" or "ConversionDeclaration")
+                    if(!inputParameter&&declaration>=0&&Kind(declaration) is ("OperatorDeclaration" or "ConversionDeclaration")&&
+                        !CSharp11StaticInterfacePolicy.AllowsOptionalOperatorParameters(tree,declaration,version))
                         Error(parameter.Default.Value.Index,"Operator and conversion parameters cannot have default arguments.");
                 }
                 else if(owner>=0&&optionalOwners.Contains(owner))

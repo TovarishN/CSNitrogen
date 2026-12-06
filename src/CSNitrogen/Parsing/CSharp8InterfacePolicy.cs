@@ -5,7 +5,7 @@ namespace CSNitrogen.Parsing;
 
 internal static class CSharp8InterfacePolicy
 {
-    internal static void Check(SyntaxTree tree, int node, Version version, Action<int, string> error)
+    internal static void Check(SyntaxTree tree, int node, Version version, bool allowsStaticInterfaceMembers, Action<int, string> error)
     {
         if (tree.ChildCount(node) == 0) return;
         bool outerNew = HasOuterNew(tree, node);
@@ -32,6 +32,7 @@ internal static class CSharp8InterfacePolicy
         bool isVirtual = modifiers.Contains("virtual");
         bool isSealed = modifiers.Contains("sealed");
         bool isPartial = modifiers.Contains("partial");
+        bool polymorphicStatic = allowsStaticInterfaceMembers && isStatic && (isAbstract || isVirtual);
         bool hasProtected = modifiers.Contains("protected");
         bool hasPrivate = modifiers.Contains("private");
         bool isPrivate = hasPrivate && !hasProtected;
@@ -43,6 +44,25 @@ internal static class CSharp8InterfacePolicy
         bool hasBody = false;
         bool explicitName = false;
         SyntaxList<AccessorNode> accessors = new(tree, SyntaxTree.NoNode);
+
+        if (kind == "ExplicitInterfaceEventDeclaration")
+        {
+            if (!allowsStaticInterfaceMembers)
+                error(body, "Static explicit interface implementations require C# 11.");
+            else if (!CSharp11StaticInterfacePolicy.HasExplicitName(tree, body, kind) ||
+                !isStatic || !isAbstract || modifiers.Any(modifier => modifier is not ("static" or "abstract" or "unsafe")))
+                error(body, "A bodyless explicit static interface event must be a static abstract redeclaration.");
+            return;
+        }
+
+        if (CSharp11StaticInterfacePolicy.IsQualifiedOperator(kind))
+        {
+            if (allowsStaticInterfaceMembers)
+                CSharp11StaticInterfacePolicy.CheckQualifiedOperator(tree, body, kind, modifiers, inInterface: true, error);
+            else
+                error(body, "Static explicit interface implementations require C# 11.");
+            return;
+        }
 
         switch (kind)
         {
@@ -68,25 +88,45 @@ internal static class CSharp8InterfacePolicy
                 return;
             case "OperatorDeclaration":
                 var op = OperatorDeclarationNode.Create(tree, body);
-                if (!isStatic || modifiers.Overlaps(["private", "protected", "internal"]) ||
-                    op.Operator.Index >= 0 && tree.GetText(op.Operator.Index) is "==" or "!=")
-                    error(body, "A C# 8 interface operator must be public and static and cannot be an equality operator.");
-                if (op.Operator.Index >= 0 && op.Parameters.Index >= 0 &&
+                string token = op.Operator.Index >= 0 ? tree.GetText(op.Operator.Index).ToString() : "";
+                if (!isStatic || modifiers.Overlaps(["private", "protected", "internal"]))
+                    error(body, "An interface operator must be public and static.");
+                if (!polymorphicStatic && token is ("==" or "!="))
+                    error(body, "An interface equality operator must be static abstract or virtual.");
+                if (allowsStaticInterfaceMembers && isStatic && (isAbstract || isVirtual || isSealed))
+                {
+                    CSharp11StaticInterfacePolicy.CheckInterfaceOperatorModifiers(body, modifiers, allowSealed: true, error);
+                    CSharp11StaticInterfacePolicy.CheckParameters(tree, op.Parameters, token, false, error);
+                }
+                else if (op.Operator.Index >= 0 && op.Parameters.Index >= 0 &&
                     !ValidOperatorArity(tree, op.Parameters, tree.GetText(op.Operator.Index)))
                     error(op.Parameters.Index, "An interface operator requires the parameter count of its operator token.");
                 hasBody = HasBody(op.Body.Index);
                 break;
             case "CheckedOperatorDeclaration":
-                if (!isStatic || modifiers.Any(modifier => modifier is not ("public" or "static" or "extern" or "unsafe")))
+                if (allowsStaticInterfaceMembers && isStatic)
+                    CSharp11StaticInterfacePolicy.CheckInterfaceOperatorModifiers(body, modifiers, allowSealed: true, error);
+                else if (!isStatic || modifiers.Any(modifier => modifier is not ("public" or "static" or "extern" or "unsafe")))
                     error(body, "A concrete checked interface operator must be public and static and can also declare extern or unsafe.");
                 hasBody = HasBody(CheckedOperatorDeclarationNode.Create(tree, body).Body.Index);
                 break;
             case "ConversionDeclaration":
-                error(body, "C# 8 interfaces cannot declare conversion operators.");
-                return;
             case "CheckedConversionDeclaration":
-                error(body, "Checked interface conversions require static abstract or virtual member support.");
-                return;
+                if (!polymorphicStatic)
+                {
+                    error(body, "An interface conversion must be static abstract or virtual.");
+                    return;
+                }
+                CSharp11StaticInterfacePolicy.CheckInterfaceOperatorModifiers(body, modifiers, allowSealed: false, error);
+                if (kind == "ConversionDeclaration")
+                {
+                    var conversion = ConversionDeclarationNode.Create(tree, body);
+                    CSharp11StaticInterfacePolicy.CheckParameters(tree, conversion.Parameters, "explicit", false, error);
+                    hasBody = HasBody(conversion.Body.Index);
+                }
+                else
+                    hasBody = HasBody(CheckedConversionDeclarationNode.Create(tree, body).Body.Index);
+                break;
             case "MethodDeclaration":
                 var method = MethodDeclarationNode.Create(tree, body);
                 explicitName = IsQualified(method.Name, method.NamePrefix.HasValue, method.NameExtension.HasValue);
@@ -125,10 +165,10 @@ internal static class CSharp8InterfacePolicy
                 hasBody = true;
                 break;
             case "EventFieldDeclaration":
-                if (!isStatic || isExtern)
+                if (!isStatic || isExtern || polymorphicStatic && isAbstract)
                     foreach (var variable in EventFieldDeclarationNode.Create(tree, body).Variables.Variables)
                         if (variable.Initializer.HasValue)
-                            error(variable.Initializer.Value.Index, "An interface event initializer requires a static non-extern event.");
+                            error(variable.Initializer.Value.Index, "An interface event initializer requires an implemented static non-extern event.");
                 break;
         }
 
@@ -136,6 +176,8 @@ internal static class CSharp8InterfacePolicy
         int privateAccessor = SyntaxTree.NoNode;
         foreach (var accessor in accessors)
         {
+            if (allowsStaticInterfaceMembers && isStatic && InitAccessorKeywordAdditionalAccessorKeyword.Is(tree, accessor.Keyword.Index))
+                error(accessor.Keyword.Index, "A static property cannot have an init accessor.");
             if (HasBody(accessor.Body.Index)) hasBody = true;
             else hasSemicolonAccessor = true;
             if (!accessor.Modifiers.HasValue) continue;
@@ -157,13 +199,13 @@ internal static class CSharp8InterfacePolicy
             error(body, version.Major >= 9
                 ? "A partial interface method with the new modifier requires explicit accessibility."
                 : "A partial interface method cannot declare the new modifier.");
-        if (isStatic && (isAbstract || isVirtual || isSealed || explicitName))
+        if (!allowsStaticInterfaceMembers && isStatic && (isAbstract || isVirtual || isSealed || explicitName))
             error(body, "This static interface member form requires a later C# capability.");
         if (isStatic && kind is ("IndexerDeclaration" or "ExpressionBodiedIndexer"))
             error(body, "An interface indexer must be an instance member.");
         if (explicitName && (accessCount > 0 || isVirtual || isSealed || modifiers.Contains("new")))
             error(body, "Explicit interface implementations cannot declare accessibility, virtual, sealed or new modifiers.");
-        if (isPrivate && (isAbstract || isVirtual || isSealed))
+        if (isPrivate && (isAbstract || isVirtual || isSealed && !(allowsStaticInterfaceMembers && isStatic)))
             error(body, "A private interface member cannot be abstract, virtual or sealed.");
         if (isAbstract && (isVirtual || isExtern))
             error(body, "An abstract interface member cannot be virtual or extern.");
@@ -173,14 +215,14 @@ internal static class CSharp8InterfacePolicy
             error(body, "An abstract or extern interface member cannot have a body.");
         if (hasBody && hasSemicolonAccessor)
             error(body, "An interface property or indexer cannot mix implemented and bodyless accessors.");
-        if (!hasBody && !isExtern && !isStatic && privateAccessor >= 0)
+        if (!hasBody && !isExtern && (!isStatic || polymorphicStatic && isAbstract) && privateAccessor >= 0)
             error(privateAccessor, "An abstract interface property or indexer cannot have a private accessor.");
         if (!hasBody && modifiers.Contains("async"))
             error(body, "An async interface member requires a body.");
 
         bool staticStorage = isStatic && kind is ("PropertyDeclaration" or "EventFieldDeclaration");
         if (!hasBody && !isExtern && !staticStorage && !hasExtendedPartialSignature &&
-            (isStatic && !isPartial || isPrivate || isVirtual || isSealed || explicitName && !isAbstract))
+            (isStatic && !isPartial && !(polymorphicStatic && isAbstract) || isPrivate || isVirtual || isSealed || explicitName && !isAbstract))
             error(body, "This interface member requires an implementation body.");
         if (modifiers.Overlaps(["volatile", "readonly"]))
             error(body, "This modifier is unavailable on an interface function member.");
