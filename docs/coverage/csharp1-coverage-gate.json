@@ -60,6 +60,7 @@
         "rule:RegularString",
         "rule:ScalarPart",
         "rule:ScalarStart",
+        "rule:ScopedLocalKeyword",
         "rule:SimpleEscape",
         "rule:StringFragment",
         "rule:UnicodePart",
@@ -245,6 +246,7 @@
         "rule:ForeachStatement",
         "rule:ForStatement",
         "rule:ForInitializerExtension",
+        "rule:ForDeclarationExtension",
         "rule:GeneralCatchClause",
         "rule:IfStatement",
         "rule:JumpStatement",
@@ -260,6 +262,7 @@
         "rule:SwitchSection",
         "rule:SwitchStatement",
         "rule:TryStatement",
+        "rule:UsingResourceExtension",
         "rule:UsingStatement",
         "rule:VariableDeclaration",
         "rule:VariableDeclarator",
@@ -305,7 +308,8 @@
         "rule:InputParameterMode",
         "rule:PostModeReceiver",
         "rule:Parameters",
-        "rule:PositionalAttributeArgument"
+        "rule:PositionalAttributeArgument",
+        "rule:ScopedAnnotation"
       ],
       "status": "verified",
       "reference": "https://ecma-international.org/wp-content/uploads/ECMA-334_1st_edition_december_2001.pdf",

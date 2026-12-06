@@ -11,7 +11,7 @@ syntax module CSharp.Deconstruction
 
  syntax DiscardElement = DiscardTuple / DiscardDesignation;
  syntax DiscardTuple = "(" &(DiscardElement ",") Items:(DiscardElement; ",")+ ")";
- syntax DeconstructionVariable = Type:CSharp.NamesTypes.TypeReference Name:DesignationName;
+ syntax DeconstructionVariable = Scope:CSharp.Attributes.ScopedAnnotation? Type:CSharp.NamesTypes.TypeReference Name:DesignationName;
  syntax DeclaredElement = DeconstructionVariable / ImplicitDeconstruction / TypedDeconstruction;
  syntax TypedElement = DeclaredElement / DiscardElement;
  // At least one declaration distinguishes this form from assignment to ordinary tuple operands.

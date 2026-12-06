@@ -20,6 +20,7 @@ public static class CSharpSyntaxPolicy
         issues.AddRange(CSharpAttributePolicy.Check(tree,version));
         issues.AddRange(CSharpCompilationUnitPolicy.Check(tree,version));
         issues.AddRange(CSharpDeclarationPolicy.Check(tree,version));
+        CSharp11ScopedPolicy.Check(tree,version,issues);
         issues.AddRange(iteratorIssues);
         string Kind(int n)=>tree.Language!.GetKindName(tree.Kind(n));
         string Text(int n){var span=tree.Span(n);return tree.Text.Substring(span.Start,span.Length);}
@@ -177,12 +178,14 @@ public static class CSharpSyntaxPolicy
                     tree.Span(n)));
             bool inputParameter = kind == "FixedParameter" && version >= new Version(7, 2) && CSharp7RefPolicy.IsInputParameter(tree, n);
             bool restrictedRefLocal = version.Major is >= 7 and < 13 && CSharp7RefPolicy.IsRefLocal(kind);
-            if (inputParameter || restrictedRefLocal || version.Major >= 7 && kind is ("RefReturnStatement" or "RefLambdaBody" or "JumpStatement" or
+            bool restrictedScopedValueLocal = version.Major is >= 11 and < 13 &&
+                CSharp11ScopedPolicy.IsScopedValueLocal(tree, n, kind);
+            if (inputParameter || restrictedRefLocal || restrictedScopedValueLocal || version.Major >= 7 && kind is ("RefReturnStatement" or "RefLambdaBody" or "JumpStatement" or
                 "ExpressionClause" or "MethodDeclaration" or "Accessor" or "InterfaceAccessor" or
                 "LambdaExpression" or "StaticLambdaExpression"))
             {
                 if (inputParameter || restrictedRefLocal) refIteratorOwners ??= new();
-                CSharp7RefPolicy.Check(tree, n, kind, issues, refIteratorOwners);
+                CSharp7RefPolicy.Check(tree, n, kind, issues, refIteratorOwners, restrictedScopedValueLocal);
             }
             if (MixedAssignmentElementNode.Is(tree, n) && tree.ChildCount(n) > 0)
             {

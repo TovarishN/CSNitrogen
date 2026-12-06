@@ -1913,7 +1913,7 @@
         "tests/CSNitrogen.Oracle.Tests/CSharp11RefFieldObservationTests.cs"
       ],
       "status": "implemented",
-      "scopeNote": "Adds typed ref fields, outer readonly and ref readonly forms, optional reference initializers, and ref assignments in named object and with initializers. Source-local checks cover owners, modifiers and the instance-constructor requirement. Cross-part declarations, referent types, escape analysis and assignments require the compiler. Scoped declarations and UnscopedRef lifetime semantics remain separate.",
+      "scopeNote": "Adds typed ref fields, outer readonly and ref readonly forms, optional reference initializers, and ref assignments in named object and with initializers. Source-local checks cover owners, modifiers and the instance-constructor requirement. Cross-part declarations, referent types, escape analysis and assignments require the compiler. Scoped declarations have a separate capability. UnscopedRef lifetime semantics require the compiler.",
       "coverage": {
         "capabilities": [
           "csharp11.ref-fields"
@@ -1966,6 +1966,37 @@
       "coverage": {
         "capabilities": [
           "csharp11.required-members"
+        ],
+        "policies": [
+          "generated-syntax-context-checks"
+        ]
+      }
+    },
+    {
+      "id": "csharp-11.0.scoped-declarations",
+      "title": "Scoped declarations",
+      "introduced": "11.0",
+      "classification": "syntax-or-policy",
+      "reviewed": false,
+      "reference": "https://github.com/dotnet/csharplang/blob/main/proposals/csharp-11.0/low-level-struct-improvements.md#scoped-modifier",
+      "inventoryLine": 54,
+      "requires": [],
+      "conflicts": [],
+      "grammars": [
+        "Grammars/ScopedDeclarations.ngr"
+      ],
+      "policies": [
+        "generated-syntax-context-checks"
+      ],
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/CSharp11ScopedDeclarationTests.cs",
+        "tests/CSNitrogen.Oracle.Tests/CSharp11ScopedDeclarationObservationTests.cs"
+      ],
+      "status": "implemented",
+      "scopeNote": "Adds typed scoped annotations for explicit parameters, locals, for and foreach declarations, using resources, out variables and deconstruction. Contextual identifier spellings and existing reference modes remain distinct. Ref-like type binding, inferred lifetimes, escape analysis and UnscopedRef semantics require the compiler. Implicit lambda parameter modifiers are a separate C# 14 feature.",
+      "coverage": {
+        "capabilities": [
+          "csharp11.scoped-declarations"
         ],
         "policies": [
           "generated-syntax-context-checks"

@@ -6,7 +6,7 @@ namespace CSNitrogen.Parsing;
 /// <summary>Source-local ref restrictions. Referent binding, writability and escape analysis are separate.</summary>
 internal static class CSharp7RefPolicy
 {
-    internal static bool IsRefLocal(string kind) => kind is "RefLocalStatement" or "ReadonlyRefLocalStatement" or "RefForInitializer";
+    internal static bool IsRefLocal(string kind) => kind is "RefLocalStatement" or "ReadonlyRefLocalStatement" or "RefForInitializer" or "ScopedReferenceDeclaration" or "ScopedReferenceForeach";
 
     internal static bool IsInputParameter(SyntaxTree tree, int node)
     {
@@ -15,7 +15,7 @@ internal static class CSharp7RefPolicy
     }
 
     internal static void Check(SyntaxTree tree, int node, string kind, List<ParseIssue> issues,
-        Dictionary<int, bool>? iteratorOwners)
+        Dictionary<int, bool>? iteratorOwners, bool scopedValueLocal)
     {
         string Kind(int index) => tree.Language!.GetKindName(tree.Kind(index));
         void Error(string message) => issues.Add(new("CSN2072", message, tree.Span(node), IssueCategory.Syntax));
@@ -141,10 +141,17 @@ internal static class CSharp7RefPolicy
         }
         bool refLocal = IsRefLocal(kind);
         bool inputParameter = kind == "FixedParameter";
-        if (!refReturn && !valueReturn && !refLocal && !inputParameter) return;
+        if (!refReturn && !valueReturn && !refLocal && !inputParameter && !scopedValueLocal) return;
         int owner = tree.Parent(node);
         while (owner >= 0 && !FunctionBoundary(Kind(owner))) owner = tree.Parent(owner);
         string ownerKind = owner < 0 ? "" : Kind(owner);
+        if (scopedValueLocal)
+        {
+            if (owner >= 0 && CSharp5ContextPolicy.IsAsyncFunction(tree, owner))
+                issues.Add(CSharpSyntaxPolicy.UnavailableFeature(
+                    "Scoped locals in async functions require C# 13.", tree.Span(node)));
+            return;
+        }
         if (refLocal || inputParameter)
         {
             if (iteratorOwners is not null && owner >= 0)
@@ -178,6 +185,7 @@ internal static class CSharp7RefPolicy
     {
         bool hasAwait = false;
         List<int>? refLocals = null;
+        List<int>? scopedValueLocals = null;
         var pending = new Stack<int>();
         pending.Push(sequence);
         while (pending.TryPop(out int node))
@@ -190,6 +198,8 @@ internal static class CSharp7RefPolicy
             hasAwait |= CSharp5ContextPolicy.IsAwaitOperation(kind);
             if (IsRefLocal(kind))
                 (refLocals ??= []).Add(node);
+            else if (CSharp11ScopedPolicy.IsScopedValueLocal(tree, node, kind))
+                (scopedValueLocals ??= []).Add(node);
             for (int child = tree.ChildCount(node) - 1; child >= 0; child--)
             {
                 int index = tree.Child(node, child);
@@ -202,5 +212,9 @@ internal static class CSharp7RefPolicy
             foreach (int node in refLocals)
                 issues.Add(new("CSN2072", "Ref local declarations in async top-level statements require C# 13.",
                     tree.Span(node), IssueCategory.Syntax));
+        if (hasAwait && scopedValueLocals is not null)
+            foreach (int node in scopedValueLocals)
+                issues.Add(CSharpSyntaxPolicy.UnavailableFeature(
+                    "Scoped locals in async top-level statements require C# 13.", tree.Span(node)));
     }
 }
