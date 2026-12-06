@@ -29,6 +29,8 @@ public static class CSharpSyntaxPolicy
         bool IsUnaryOperand(int node, string kind) => IsPrimaryKind(kind, version) ||
             IsPrefixUnaryKind(kind) || (version.Major >= 5 && kind == "AwaitExpression") ||
             CSharp6ContextPolicy.SanctionedAmbiguity(tree, node);
+        void PatternError(int node, string message) =>
+            issues.Add(new("CSN2075", message, tree.Span(node), IssueCategory.Syntax));
         void CheckRangeOrIndexOperand(int node, string message)
         {
             if (node >= 0 && !IsUnaryOperand(node, Kind(node)))
@@ -166,8 +168,10 @@ public static class CSharpSyntaxPolicy
                 "PropertyPattern" or "PositionalPattern" or "ConstantSubpattern" or "DesignationFreeTypePattern" or "IncompleteNotPattern"))
             {
                 string? error = CSharp7PatternPolicy.Check(tree, n, kind, version);
-                if (error is not null) issues.Add(new("CSN2075", error, tree.Span(n), IssueCategory.Syntax));
+                if (error is not null) PatternError(n, error);
             }
+            if (kind is "ListPatternElements" or "SlicePattern")
+                CSharp7PatternPolicy.CheckSlices(tree, n, kind, PatternError);
             if (version.Major == 7 && version.Minor < 3 && kind == "Argument" && CSharp7OutVariablePolicy.RequiresCSharp73(tree, n))
                 issues.Add(UnavailableFeature("An out variable declaration in this initializer or query clause requires C# 7.3.",
                     tree.Span(n)));

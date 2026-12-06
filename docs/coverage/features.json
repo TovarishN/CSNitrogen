@@ -1775,10 +1775,26 @@
       "inventoryLine": 52,
       "requires": [],
       "conflicts": [],
-      "grammars": [],
-      "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "grammars": [
+        "Grammars/ListPatterns.ngr"
+      ],
+      "policies": [
+        "generated-syntax-context-checks"
+      ],
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/CSharp11ListPatternTests.cs",
+        "tests/CSNitrogen.Oracle.Tests/CSharp11ListPatternObservationTests.cs"
+      ],
+      "status": "implemented",
+      "scopeNote": "Adds typed list and slice patterns in is tests, switch cases, switch arms, and nested patterns. Source checks require slices to be direct list elements and limit each list to one slice. Indexer and slicing compatibility, binding, subsumption and lowering require the compiler.",
+      "coverage": {
+        "capabilities": [
+          "csharp11.list-patterns"
+        ],
+        "policies": [
+          "generated-syntax-context-checks"
+        ]
+      }
     },
     {
       "id": "csharp-11.0.newlines-in-interpolations",

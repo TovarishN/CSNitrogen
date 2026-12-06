@@ -31,10 +31,11 @@ syntax module CSharp.LogicalPatterns
  syntax TypeOperand = (context(CSharp.RecursivePatterns.AfterIs) (ConditionalTypePattern /
    with(CSharp.Expressions.TypeOperatorType = true) LogicalTypePattern)) /
    (!context(CSharp.RecursivePatterns.AfterIs) LogicalTypePattern);
+ extensible syntax AdditionalPrimaryPattern { }
  syntax Primary = !NotKeyword (CSharp.RecursivePatterns.DiscardSubpattern /
    CSharp.ParenthesizedPatterns.ParenthesizedPattern / with(CSharp.RecursivePatterns.AfterIs = false) CSharp.RelationalPatterns.RelationalPattern /
    (!CSharp.RecursivePatterns.CastPatternPrefix CSharp.RecursivePatterns.RecursivePattern) /
-   BindingOperand / TypeOperand / ConstantOperand);
+   AdditionalPrimaryPattern / BindingOperand / TypeOperand / ConstantOperand);
 
  extensible syntax LogicalPattern
  {

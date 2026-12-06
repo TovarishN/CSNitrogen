@@ -36,6 +36,8 @@ internal static class CSharp7PatternPolicy
         };
         while (ParenthesizedExpressionExpression.Is(tree, value))
             value = ParenthesizedExpressionExpression.Create(tree, value).Value.Index;
+        if (version.Major >= 11 && StartsWithSliceOperator(tree, value))
+            return "A leading slice operator must form a direct list element.";
         if (TupleExpressionExpression.Is(tree, value))
             return "This pattern requires positional-pattern support.";
         if (InvocationExpressionExpression.Is(tree, value))
@@ -55,6 +57,56 @@ internal static class CSharp7PatternPolicy
         if (DefaultLiteralExpressionExpression.Is(tree, value))
             return "A default literal cannot be used as a constant pattern.";
         return null;
+    }
+
+    internal static void CheckSlices(SyntaxTree tree, int node, string kind, Action<int, string> error)
+    {
+        if (kind == "SlicePattern")
+        {
+            int parent = tree.Parent(node);
+            if (parent >= 0 && tree.Kind(parent) == SyntaxKinds.List) parent = tree.Parent(parent);
+            if (!ListPatternElementsNode.Is(tree, parent))
+                error(node, "A slice pattern must be a direct element of a list pattern.");
+            return;
+        }
+
+        if (tree.ChildCount(node) == 0) return;
+        bool sawSlice = false;
+        foreach (var item in ListPatternElementsNode.Create(tree, node).Items)
+        {
+            if (!SlicePatternNode.Is(tree, item.Index)) continue;
+            if (sawSlice) error(item.Index, "A list pattern permits only one slice.");
+            sawSlice = true;
+        }
+    }
+
+    // A malformed pattern can fall back to a constant expression that starts with "..".
+    // Follow the left edge only. Ranges in an index, a checked expression, or a right operand
+    // are ordinary expressions and still go through the normal constant-pattern checks.
+    private static bool StartsWithSliceOperator(SyntaxTree tree, int node)
+    {
+        while (node >= 0)
+        {
+            if (RangeToExpressionExpression.Is(tree, node) || UnboundedRangeExpressionExpression.Is(tree, node))
+                return true;
+            if (ParenthesizedExpressionExpression.Is(tree, node))
+            {
+                node = ParenthesizedExpressionExpression.Create(tree, node).Value.Index;
+                continue;
+            }
+
+            if (tree.ChildCount(node) == 0) return false;
+            int first = tree.Child(node, 0);
+            if (first < 0 || tree.Span(first).Start != tree.Span(node).Start) return false;
+
+            // The expression grammar can interpret "not .." as a named range start.
+            if ((RangeExpressionExpression.Is(tree, node) || RangeFromExpressionExpression.Is(tree, node))
+                && tree.GetText(first).SequenceEqual("not"))
+                return true;
+
+            node = first;
+        }
+        return false;
     }
 
     private static string? CheckType(SyntaxTree tree, int operand, bool declaration = false)
