@@ -9,6 +9,8 @@ internal static class CSharpCompilationUnitPolicy
     internal static IReadOnlyList<ParseIssue> Check(SyntaxTree tree, Version version)
     {
         var issues = new List<ParseIssue>();
+        bool hasRequiredMembers = version.Major >= 11 &&
+            tree.Language!.Modules.Any(module => module.Name == "CSharp.RequiredMembers");
         if (CompilationUnitNode.Is(tree, tree.Root) && tree.ChildCount(tree.Root) >= 5)
             CheckRootMembers(CompilationUnitNode.Create(tree, tree.Root));
         for (int index = 0; index < tree.NodeCount; index++)
@@ -19,9 +21,16 @@ internal static class CSharpCompilationUnitPolicy
                 if (alias.HasValue && tree.ChildCount(alias.Value.Index) > 0)
                 {
                     int name = tree.Child(alias.Value.Index, 0);
-                    if (name >= 0 && tree.GetText(name).SequenceEqual("file"))
-                        issues.Add(new("CSN2012", "A using alias cannot be named file unless the identifier is escaped.",
-                            tree.Span(name), IssueCategory.Syntax));
+                    if (name >= 0)
+                    {
+                        var spelling = tree.GetText(name);
+                        if (spelling.SequenceEqual("file"))
+                            issues.Add(new("CSN2012", "A using alias cannot be named file unless the identifier is escaped.",
+                                tree.Span(name), IssueCategory.Syntax));
+                        if (hasRequiredMembers && spelling.SequenceEqual("required"))
+                            issues.Add(new("CSN2012", "A using alias cannot be named required unless the identifier is escaped.",
+                                tree.Span(name), IssueCategory.Syntax));
+                    }
                 }
             }
 

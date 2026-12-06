@@ -1935,10 +1935,26 @@
       "inventoryLine": 55,
       "requires": [],
       "conflicts": [],
-      "grammars": [],
-      "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "grammars": [
+        "Grammars/RequiredMembers.ngr"
+      ],
+      "policies": [
+        "generated-syntax-context-checks"
+      ],
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/CSharp11RequiredMemberTests.cs",
+        "tests/CSNitrogen.Oracle.Tests/CSharp11RequiredMemberObservationTests.cs"
+      ],
+      "status": "implemented",
+      "scopeNote": "Adds a typed contextual required modifier on existing field and property nodes. Source-local checks cover declaration kind, duplicate modifiers, instance fields and properties, setters, static and readonly owners, and restricted type and using-alias names. Effective member and setter visibility, inheritance, initialization, constructor exemptions, and metadata require the compiler. Required ref fields depend on the separate ref-field syntax feature. Mixed field-backed property accessors retain the existing C# 14 coverage limits.",
+      "coverage": {
+        "capabilities": [
+          "csharp11.required-members"
+        ],
+        "policies": [
+          "generated-syntax-context-checks"
+        ]
+      }
     },
     {
       "id": "csharp-11.0.static-abstract-members-in-interfaces",

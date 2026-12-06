@@ -52,6 +52,7 @@ internal static class CSharpDeclarationPolicy
         bool allowsStructInitializers = version.Major >= 10;
         bool hasFileLocalTypes = version.Major >= 11 ||
             tree.Language!.Modules.Any(module => module.Name == "CSharp.FileLocalTypes");
+        bool hasRequiredMembers = tree.Language!.Modules.Any(module => module.Name == "CSharp.RequiredMembers");
         Dictionary<int, int>? structInitializers = null;
         HashSet<int>? instanceConstructors = null;
         string Kind(int node) => tree.Language!.GetKindName(tree.Kind(node));
@@ -191,6 +192,93 @@ internal static class CSharpDeclarationPolicy
                 Error(file, "The file modifier is allowed only on namespace-level type declarations.");
             else if (accessibility >= 0)
                 Error(accessibility, "A file-local type cannot declare an accessibility modifier.");
+        }
+
+        void CheckRequiredModifiers(int node, string kind, SyntaxList<ModifierNode> modifiers)
+        {
+            int required = SyntaxTree.NoNode;
+            foreach (var modifier in modifiers)
+            {
+                if (!RequiredModifierModifier.Is(tree, modifier.Index)) continue;
+                if (required >= 0) Error(modifier.Index, "The required modifier can occur only once.");
+                else required = modifier.Index;
+            }
+            if (required < 0) return;
+            if (version.Major < 11)
+            {
+                issues.Add(new("CSN2011", "Required members require C# 11.", tree.Span(required), IssueCategory.UnavailableFeature));
+                return;
+            }
+
+            int owner = ContainingType(node);
+            if (kind != "MemberDeclaration" || owner < 0 || Kind(owner) == "InterfaceDeclaration")
+            {
+                Error(required, "The required modifier is allowed on instance fields and properties of classes, structs and records.");
+                return;
+            }
+
+            int body = MemberDeclarationNode.Create(tree, node).Body.Index;
+            if (body < 0) return;
+            string bodyKind = Kind(body);
+            if (HasModifier(modifiers, "static") || bodyKind is not ("FieldDeclaration" or "PropertyDeclaration" or "ExpressionBodiedProperty"))
+            {
+                Error(required, "The required modifier is allowed only on instance fields and properties.");
+                return;
+            }
+
+            bool readonlyStruct = false;
+            if (DeclarationModifiers(owner, Kind(owner)) is { } ownerModifiers)
+            {
+                if (HasModifier(ownerModifiers, "static"))
+                {
+                    Error(required, "A static type cannot declare a required member.");
+                    return;
+                }
+                readonlyStruct = (Kind(owner) == "StructDeclaration" || IsRecordStruct(tree, owner)) &&
+                    HasModifier(ownerModifiers, "readonly");
+            }
+
+            if (bodyKind == "FieldDeclaration")
+            {
+                if (readonlyStruct)
+                    Error(required, "A readonly struct cannot declare a required field.");
+                foreach (var modifier in modifiers)
+                {
+                    string name = Text(modifier.Index);
+                    if (name == "readonly")
+                        Error(modifier.Index, "A required field cannot be readonly.");
+                    else if (name is not ("required" or "new" or "public" or "internal" or "protected" or "private" or "unsafe" or "volatile"))
+                        Error(modifier.Index, "This modifier is unavailable on a required field.");
+                }
+                return;
+            }
+
+            if (bodyKind == "PropertyDeclaration")
+            {
+                var property = PropertyDeclarationNode.Create(tree, body);
+                if (property.NamePrefix.HasValue || property.NameExtension.HasValue || property.Name.Parts.Count > 1)
+                {
+                    Error(required, "An explicit interface property cannot be required.");
+                    return;
+                }
+                bool hasSetter = false;
+                bool hasSet = false;
+                bool automatic = !HasModifier(modifiers, "extern");
+                foreach (var accessor in property.Accessors)
+                {
+                    string keyword = Text(accessor.Keyword.Index);
+                    hasSetter |= keyword is "set" or "init";
+                    hasSet |= keyword == "set";
+                    automatic &= Text(accessor.Body.Index) == ";";
+                }
+                if (!property.Ref.HasValue && hasSetter)
+                {
+                    if (readonlyStruct && automatic && hasSet)
+                        Error(required, "A required auto-property in a readonly struct cannot have a set accessor.");
+                    return;
+                }
+            }
+            Error(required, "A required property must have a set or init accessor.");
         }
 
         int TypeName(int node, string kind) => kind switch
@@ -341,15 +429,24 @@ internal static class CSharpDeclarationPolicy
         for(int node=0;node<tree.NodeCount;node++)
         {
             string kind=Kind(node);
-            if (hasFileLocalTypes && tree.ChildCount(node) >= 3)
+            if ((hasFileLocalTypes || hasRequiredMembers) && tree.ChildCount(node) >= 3)
             {
-                if (DeclarationModifiers(node, kind) is { } fileLocalModifiers)
-                    CheckFileLocalModifiers(node, kind, fileLocalModifiers);
+                if (DeclarationModifiers(node, kind) is { } modifiers)
+                {
+                    if (hasFileLocalTypes) CheckFileLocalModifiers(node, kind, modifiers);
+                    if (hasRequiredMembers) CheckRequiredModifiers(node, kind, modifiers);
+                }
                 if (version.Major >= 11)
                 {
                     int typeName = TypeName(node, kind);
-                    if (typeName >= 0 && tree.GetText(typeName).SequenceEqual("file"))
-                        Error(typeName, "A type or type parameter cannot be named file unless the identifier is escaped.");
+                    if (typeName >= 0)
+                    {
+                        var name = tree.GetText(typeName);
+                        if (hasFileLocalTypes && name.SequenceEqual("file"))
+                            Error(typeName, "A type or type parameter cannot be named file unless the identifier is escaped.");
+                        if (hasRequiredMembers && name.SequenceEqual("required"))
+                            Error(typeName, "A type or type parameter cannot be named required unless the identifier is escaped.");
+                    }
                 }
             }
             if (kind is ("CheckedOperatorDeclaration" or "CheckedConversionDeclaration") && tree.ChildCount(node) >= 6)
