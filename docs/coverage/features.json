@@ -1930,12 +1930,22 @@
       "reviewed": false,
       "reference": "https://github.com/dotnet/csharplang/blob/main/proposals/csharp-11.0/utf8-string-literals.md",
       "inventoryLine": 49,
-      "requires": [],
+      "requires": [
+        "csharp-11.0.raw-string-literals"
+      ],
       "conflicts": [],
-      "grammars": [],
-      "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "grammars": [
+        "Grammars/Utf8StringLiterals.ngr"
+      ],
+      "policies": [
+        "generated-syntax-context-checks"
+      ],
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/CSharp11Utf8StringTests.cs",
+        "tests/CSNitrogen.Oracle.Tests/CSharp11Utf8StringObservationTests.cs"
+      ],
+      "status": "blocked",
+      "scopeNote": "A selectable module handles the adjacent u8 or U8 suffix on regular and verbatim strings and exposes the authored UTF-16 span. Raw UTF-8 strings require the pending raw-string lexer. Encoding, binding and lowering remain compiler responsibilities."
     },
     {
       "id": "csharp-12.0.collection-expressions",
