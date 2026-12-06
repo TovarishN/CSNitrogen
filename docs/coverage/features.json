@@ -1887,10 +1887,18 @@
       "inventoryLine": 48,
       "requires": [],
       "conflicts": [],
-      "grammars": [],
-      "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "grammars": [
+        "Grammars/RawStringLiterals.ngr"
+      ],
+      "policies": [
+        "generated-syntax-context-checks"
+      ],
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/CSharp11RawStringTests.cs",
+        "tests/CSNitrogen.Oracle.Tests/CSharp11RawStringObservationTests.cs"
+      ],
+      "status": "blocked",
+      "scopeNote": "Typed plain and interpolated literals handle counted quote and brace runs, authored UTF-16 spans, multiline indentation and directive scanning. An alias-shaped expression before a depth-zero format colon still needs a bounded syntax parse. That case reports unsupported coverage. String value construction and binding require the compiler."
     },
     {
       "id": "csharp-11.0.ref-fields",
@@ -2078,17 +2086,28 @@
       ],
       "conflicts": [],
       "grammars": [
-        "Grammars/Utf8StringLiterals.ngr"
+        "Grammars/Utf8StringLiterals.ngr",
+        "Grammars/RawUtf8StringLiterals.ngr"
       ],
       "policies": [
         "generated-syntax-context-checks"
       ],
       "fixtures": [
         "tests/CSNitrogen.Tests/Syntax/CSharp11Utf8StringTests.cs",
-        "tests/CSNitrogen.Oracle.Tests/CSharp11Utf8StringObservationTests.cs"
+        "tests/CSNitrogen.Oracle.Tests/CSharp11Utf8StringObservationTests.cs",
+        "tests/CSNitrogen.Oracle.Tests/CSharp11RawStringObservationTests.cs"
       ],
-      "status": "blocked",
-      "scopeNote": "A selectable module handles the adjacent u8 or U8 suffix on regular and verbatim strings and exposes the authored UTF-16 span. Raw UTF-8 strings require the pending raw-string lexer. Encoding, binding and lowering remain compiler responsibilities."
+      "status": "implemented",
+      "scopeNote": "Selectable modules handle adjacent u8 or U8 on regular, verbatim and plain raw literals. The raw expression has separate authored literal and suffix spans. Encoding, binding and lowering require the compiler.",
+      "coverage": {
+        "capabilities": [
+          "csharp11.utf8-regular-and-verbatim-string-literals",
+          "csharp11.utf8-raw-string-literals"
+        ],
+        "policies": [
+          "generated-syntax-context-checks"
+        ]
+      }
     },
     {
       "id": "csharp-12.0.collection-expressions",

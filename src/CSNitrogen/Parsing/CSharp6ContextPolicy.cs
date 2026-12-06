@@ -26,15 +26,19 @@ internal static class CSharp6ContextPolicy
   // §11.7.3: a format colon is recognised when it is not nested in any bracket within the interpolation, so an
   // unparenthesized conditional's colon would start the format and leave its condition incomplete. One in-order walk
   // per interpolation tracks bracket depth over its own tokens; nested interpolations are walked separately.
-  void CheckInterpolation(int interpolation)
+  void CheckInterpolation(int interpolation,int expression=SyntaxTree.NoNode,int alignment=SyntaxTree.NoNode)
   {
    var unnested=new List<int>();int depth=0;
    void Walk(int node)
    {
+    if(Kind(node) is "RawStringExpression" or "Utf8RawStringExpression" or "RawInterpolatedStringExpression")return;
     int count=tree.ChildCount(node);
     if(count==0)
     {
-     var s=tree.Span(node);if(s.Length!=1)return;
+     var s=tree.Span(node);
+     if(expression!=SyntaxTree.NoNode&&depth==0&&s.Length==2&&tree.GetText(node).SequenceEqual("::"))
+      issues.Add(CSharp11RawStringPolicy.UnsupportedAliasFormat(s));
+     if(s.Length!=1)return;
      char c=tree.Text[s.Start];
      if(c is '(' or '[' or '{')depth++;
      else if(c is ')' or ']' or '}')depth--;
@@ -43,7 +47,8 @@ internal static class CSharp6ContextPolicy
     }
     for(int i=0;i<count;i++){int child=tree.Child(node,i);if(child!=SyntaxTree.NoNode&&Kind(child)!="Interpolation")Walk(child);}
    }
-   Walk(interpolation);
+   Walk(expression==SyntaxTree.NoNode?interpolation:expression);
+   if(alignment!=SyntaxTree.NoNode)Walk(alignment);
    var set=unnested.ToHashSet();
    foreach(int conditional in unnested)
    {
@@ -56,6 +61,12 @@ internal static class CSharp6ContextPolicy
   {
    string kind=Kind(n);
    if(kind=="Interpolation")CheckInterpolation(n);
+   else if(kind=="RawInterpolatedStringExpression_Hole")
+   {
+    var hole=RawInterpolatedStringExpression_HoleNode.Create(tree,n);
+    if(hole.Expression.Index!=SyntaxTree.NoNode)
+     CheckInterpolation(n,hole.Expression.Index,hole.Alignment.HasValue?hole.Alignment.Value.Index:SyntaxTree.NoNode);
+   }
    else if(kind=="PropertyInitializer")
    {
     // §14.7.4: only an automatically implemented property (every accessor body a semicolon, not abstract or extern) has an initializer.

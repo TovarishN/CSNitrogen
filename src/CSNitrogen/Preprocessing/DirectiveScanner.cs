@@ -5,12 +5,12 @@ public sealed record DirectiveScanResult(IReadOnlyList<DirectiveRecord> Directiv
 /// <summary>Scans directive boundaries, not C# declarations or expressions.</summary>
 public sealed class DirectiveScanner
 {
-    private enum State { Normal, BlockComment, RegularString, VerbatimString, Character, InterpolatedString }
+    private enum State { Normal, BlockComment, RegularString, VerbatimString, Character, DelimitedString }
     private readonly string _source;
     private readonly Version _version;
     private State _state;
     private int _opened;
-    private int _interpolatedEnd;
+    private int _delimitedEnd;
     internal List<ParseIssue> Issues {get;}=[];
     internal List<int> HistoricalWhitespace {get;}=[];
     internal bool SawToken {get;private set;}
@@ -18,7 +18,7 @@ public sealed class DirectiveScanner
     internal int LineState=>(int)_state;
     internal int Opened=>_opened;
     // The string end was computed from its opening delimiter, which may precede the edit.
-    internal static bool CanResume(int state) => state != (int)State.InterpolatedString;
+    internal static bool CanResume(int state) => state != (int)State.DelimitedString;
     /// <summary>Continues a scan from a line start whose carried state an earlier scan recorded.</summary>
     internal void Resume(int state,int opened){_state=(State)state;_opened=opened;}
     internal DirectiveScanner(string source,Version? version=null){_source=source;_version=version??new(14,0);}
@@ -42,12 +42,12 @@ public sealed class DirectiveScanner
             }
             if(_state==State.BlockComment)
             { prefix=false;if(c=='*'&&i+1<line.End&&_source[i+1]=='/'){_state=State.Normal;i++;}continue; }
-            if (_state == State.InterpolatedString)
+            if (_state == State.DelimitedString)
             {
                 prefix = false;
-                if (_interpolatedEnd > line.End)
+                if (_delimitedEnd > line.End)
                     return null;
-                i = _interpolatedEnd - 1;
+                i = _delimitedEnd - 1;
                 _state = State.Normal;
                 continue;
             }
@@ -76,19 +76,20 @@ public sealed class DirectiveScanner
                 if(_source[i+1]=='*'){_state=State.BlockComment;_opened=i;i++;continue;}
             }
             SawToken=true;
-            if (_version.Major >= 8 && c is ('$' or '@'))
+            bool allowRaw = _version.Major >= 11;
+            if (_version.Major >= 8 && InterpolatedStringBoundary.StartsOpening(_source, i, allowRaw))
             {
-                int length = InterpolatedStringBoundary.PrefixLength(_source.AsSpan(i, line.End - i));
-                if (length != 0)
+                var opening = InterpolatedStringBoundary.FindOpening(_source.AsSpan(i, line.End - i), allowRaw);
+                if (opening.Length != 0)
                 {
                     _opened = i;
-                    var (end, closed) = InterpolatedStringBoundary.FindEnd(_source, i, length);
+                    var (end, closed) = InterpolatedStringBoundary.FindEnd(_source, i, opening, allowRaw);
                     if (!closed)
                         Issues.Add(Unterminated(end));
                     if (end > line.End)
                     {
-                        _interpolatedEnd = end;
-                        _state = State.InterpolatedString;
+                        _delimitedEnd = end;
+                        _state = State.DelimitedString;
                         return null;
                     }
                     i = end - 1;
@@ -139,5 +140,5 @@ public sealed class DirectiveScanner
 
     private bool IsDirectiveNamePart(char c)=>c=='\\'||UnicodePolicy.IsPart(c,_version);
     private ParseIssue Unterminated(int end)=>new("CSN1002","Unterminated string, character, or block comment.",new(_opened,end-_opened),IssueCategory.Syntax);
-    internal void Finish(){if(_state is not (State.Normal or State.InterpolatedString))Issues.Add(Unterminated(_source.Length));}
+    internal void Finish(){if(_state is not (State.Normal or State.DelimitedString))Issues.Add(Unterminated(_source.Length));}
 }

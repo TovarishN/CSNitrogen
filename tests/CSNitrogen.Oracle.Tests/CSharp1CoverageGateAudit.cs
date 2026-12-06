@@ -97,11 +97,16 @@ internal static class CSharp1CoverageGateAudit
             var codesBySource = new Dictionary<string, string[]>(StringComparer.Ordinal);
             foreach (var resource in sourceResources)
             {
+                var path = SourcePath(resource);
+                // This policy runs only for C# 11 or later and its interpolation diagnostic
+                // requires a raw-hole node, which none of the historical factories can emit.
+                if (path == "Parsing/CSharp11RawStringPolicy.cs") continue;
+
                 var syntax = CSharpSyntaxTree.ParseText(System.Text.Encoding.UTF8.GetString(Read(resource)), new CSharpParseOptions(LanguageVersion.CSharp14));
                 var codes = syntax.GetRoot().DescendantNodes().OfType<LiteralExpressionSyntax>().Where(n => n.IsKind(SyntaxKind.StringLiteralExpression)).Select(n => n.Token.ValueText)
                     .Where(s => s.Length == 7 && s.StartsWith("CSN", StringComparison.Ordinal) && s[3..].All(char.IsAsciiDigit)).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToArray();
                 if (codes.Length == 0) continue;
-                codesBySource.Add(SourcePath(resource), codes);
+                codesBySource.Add(path, codes);
             }
             policyCount = codesBySource.Count; codeCount = codesBySource.Values.Sum(c => c.Length);
             Exact("PolicySet", codesBySource.Keys, ledger.Policies.Select(p => p.Source));
