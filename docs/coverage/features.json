@@ -1823,9 +1823,23 @@
       "requires": [],
       "conflicts": [],
       "grammars": [],
-      "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "policies": [
+        "generated-syntax-context-checks"
+      ],
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/CSharp11InterpolationNewlineTests.cs",
+        "tests/CSNitrogen.Oracle.Tests/CSharp11InterpolationNewlineObservationTests.cs"
+      ],
+      "status": "implemented",
+      "scopeNote": "The existing interpolated-string grammar parses multiline expressions and alignment inside regular holes. The profile policy rejects this form in C# 8 through 10. C# 11 permits holes to cross lines while regular text segments and format specifiers still exclude physical newlines. Raw strings are a separate feature.",
+      "coverage": {
+        "capabilities": [
+          "csharp11.interpolation-newlines"
+        ],
+        "policies": [
+          "generated-syntax-context-checks"
+        ]
+      }
     },
     {
       "id": "csharp-11.0.numeric-intptr",
