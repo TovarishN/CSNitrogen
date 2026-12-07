@@ -2152,16 +2152,19 @@
       "id": "csharp-12.0.inline-arrays",
       "title": "Inline Arrays",
       "introduced": "12.0",
-      "classification": "syntax-or-policy",
-      "reviewed": false,
+      "classification": "semantic-or-tooling",
+      "reviewed": true,
       "reference": "https://github.com/dotnet/csharplang/blob/main/proposals/csharp-12.0/inline-arrays.md",
       "inventoryLine": 40,
       "requires": [],
       "conflicts": [],
       "grammars": [],
       "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "fixtures": [
+        "tests/CSNitrogen.Oracle.Tests/CSharp12BindingObservationTests.cs"
+      ],
+      "status": "unimplemented",
+      "scopeNote": "Existing attribute, struct, element access and range syntax already represents this feature. Recognizing InlineArrayAttribute, validating layout and bounds, and lowering accesses require compiler binding."
     },
     {
       "id": "csharp-12.0.lambda-optional-parameters",
@@ -2198,16 +2201,19 @@
       "id": "csharp-12.0.nameof-accessing-instance-members",
       "title": "Nameof accessing instance members",
       "introduced": "12.0",
-      "classification": "syntax-or-policy",
-      "reviewed": false,
+      "classification": "semantic-or-tooling",
+      "reviewed": true,
       "reference": "https://github.com/dotnet/csharplang/issues/4037",
       "inventoryLine": 43,
       "requires": [],
       "conflicts": [],
       "grammars": [],
       "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "fixtures": [
+        "tests/CSNitrogen.Oracle.Tests/CSharp12BindingObservationTests.cs"
+      ],
+      "status": "unimplemented",
+      "scopeNote": "Existing nameof syntax already represents member chains in static contexts and attributes. Resolution of the receiver and suppression of the instance-member diagnostic require compiler binding."
     },
     {
       "id": "csharp-12.0.primary-constructors",
