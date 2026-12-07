@@ -60,6 +60,8 @@ internal static class CSharpDeclarationPolicy
         bool allowsStaticInterfaceMembers = CSharp11StaticInterfacePolicy.IsEnabled(tree, version);
         Dictionary<int, int>? structInitializers = null;
         HashSet<int>? instanceConstructors = null;
+        HashSet<int>? parameterlessPrimaryStructConstructors = null;
+        List<(int Type, int Initializer)>? emptyPrimaryStructChains = null;
         string Kind(int node) => tree.Language!.GetKindName(tree.Kind(node));
         string Text(int node) { if(node==SyntaxTree.NoNode)return ""; var span=tree.Span(node); return tree.Text.Substring(span.Start,span.Length); }
         // Descends first children; stops at an absent first slot (formerly a zero-width Empty node).
@@ -93,6 +95,14 @@ internal static class CSharpDeclarationPolicy
         {
             if (type >= 0 && (Kind(type) == "StructDeclaration" || IsRecordStruct(tree, type)))
                 (structInitializers ??= new()).TryAdd(type, initializer);
+        }
+        bool HasPrimaryConstructor(int type)
+        {
+            if (type < 0 || tree.ChildCount(type) < 6) return false;
+            if (ClassDeclarationNode.Is(tree, type))
+                return ClassDeclarationNode.Create(tree, type).PrimaryConstructor.HasValue;
+            return StructDeclarationNode.Is(tree, type) &&
+                StructDeclarationNode.Create(tree, type).PrimaryConstructor.HasValue;
         }
         bool HasKeywordToken(int node, string keyword)
         {
@@ -564,6 +574,12 @@ internal static class CSharpDeclarationPolicy
                 else
                     CSharp8InterfacePolicy.Check(tree, node, version, allowsStaticInterfaceMembers, Error);
             }
+            if (kind == "ClassDeclaration" && HasPrimaryConstructor(node))
+            {
+                var declaration = ClassDeclarationNode.Create(tree, node);
+                if (HasModifier(declaration.Modifiers, "static"))
+                    Error(declaration.PrimaryConstructor.Value.Index, "A static class cannot declare a primary constructor.");
+            }
             if (kind == "StructDeclaration" && tree.ChildCount(node) >= 2 && version.Major < 13)
             {
                 var declaration = StructDeclarationNode.Create(tree, node);
@@ -882,6 +898,13 @@ internal static class CSharpDeclarationPolicy
                 else
                 {
                     int type = ContainingType(node);
+                    bool hasPrimaryConstructor = HasPrimaryConstructor(type);
+                    int initializer = constructor.Initializer.HasValue
+                        ? constructor.Initializer.Value.Index : SyntaxTree.NoNode;
+                    string target = initializer >= 0 && tree.ChildCount(initializer) >= 2
+                        ? Text(tree.Child(initializer, 1)) : "";
+                    if (hasPrimaryConstructor && target != "this")
+                        Error(constructor.Name.Index, "An instance constructor must chain to the primary constructor with this(...).");
                     bool isRecordStruct = IsRecordStruct(tree, type);
                     if (type < 0 || (!isRecordStruct && Kind(type) != "StructDeclaration")) continue;
                     if (!allowsStructInitializers)
@@ -891,21 +914,30 @@ internal static class CSharpDeclarationPolicy
                     }
 
                     (instanceConstructors ??= new()).Add(type);
+                    if (hasPrimaryConstructor && !parameters)
+                        (parameterlessPrimaryStructConstructors ??= new()).Add(type);
                     int member = Ancestor(node, "MemberDeclaration");
                     if (!parameters && member >= 0 && tree.ChildCount(member) >= 3 &&
                         !HasModifier(MemberDeclarationNode.Create(tree, member).Modifiers, "public"))
                         Error(node, "An explicit parameterless struct constructor must be public.");
                     if (constructor.Initializer.HasValue)
                     {
-                        int initializer = constructor.Initializer.Value.Index;
-                        if (tree.ChildCount(initializer) >= 3)
+                        if (target == "base")
+                        {
+                            if (!hasPrimaryConstructor)
+                                Error(initializer, "A struct constructor cannot call a base constructor.");
+                        }
+                        else if (initializer >= 0 && tree.ChildCount(initializer) >= 3)
                         {
                             int arguments = tree.Child(initializer, 2);
-                            if (Text(tree.Child(initializer, 1)) == "base")
-                                Error(initializer, "A struct constructor cannot call a base constructor.");
-                            else if (!parameters && ArgumentsNode.Is(tree, arguments) &&
-                                tree.ChildCount(arguments) >= 3 && ArgumentsNode.Create(tree, arguments).Items.Count == 0)
-                                Error(initializer, "A parameterless struct constructor cannot call itself.");
+                            if (ArgumentsNode.Is(tree, arguments) && tree.ChildCount(arguments) >= 3 &&
+                                ArgumentsNode.Create(tree, arguments).Items.Count == 0)
+                            {
+                                if (!parameters)
+                                    Error(initializer, "A parameterless struct constructor cannot call itself.");
+                                else if (hasPrimaryConstructor && target == "this")
+                                    (emptyPrimaryStructChains ??= new()).Add((type, initializer));
+                            }
                         }
                     }
                     else if (isRecordStruct && RecordDeclarationNode.Create(tree, type).Parameters.HasValue)
@@ -924,10 +956,22 @@ internal static class CSharpDeclarationPolicy
                     RequiresCSharp10(node, "Struct instance field initializers");
             }
         }
+        if (emptyPrimaryStructChains is not null)
+            foreach (var (type, initializer) in emptyPrimaryStructChains)
+            {
+                var declaration = StructDeclarationNode.Create(tree, type);
+                if (parameterlessPrimaryStructConstructors?.Contains(type) == true ||
+                    HasModifier(declaration.Modifiers, "partial"))
+                    continue;
+
+                var primary = PrimaryStructConstructorStructPrimaryConstructor.Create(tree, declaration.PrimaryConstructor.Value.Index);
+                if (tree.ChildCount(primary.Index) > 0 && primary.Parameters.Index >= 0 && HasParameters(primary.Parameters.Index))
+                    Error(initializer, "A struct constructor cannot chain to an implicit parameterless constructor when a primary constructor has parameters.");
+            }
         if (structInitializers is not null)
             foreach (var (type, initializer) in structInitializers)
             {
-                if (instanceConstructors?.Contains(type) == true ||
+                if (instanceConstructors?.Contains(type) == true || HasPrimaryConstructor(type) ||
                     (IsRecordStruct(tree, type) && RecordDeclarationNode.Create(tree, type).Parameters.HasValue))
                     continue;
                 // Another part may provide the constructor, including in a different file.

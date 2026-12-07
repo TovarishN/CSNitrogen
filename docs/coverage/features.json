@@ -2219,10 +2219,26 @@
       "inventoryLine": 39,
       "requires": [],
       "conflicts": [],
-      "grammars": [],
-      "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "grammars": [
+        "Grammars/PrimaryConstructors.ngr"
+      ],
+      "policies": [
+        "generated-syntax-context-checks"
+      ],
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/CSharp12PrimaryConstructorTests.cs",
+        "tests/CSNitrogen.Oracle.Tests/CSharp12PrimaryConstructorObservationTests.cs"
+      ],
+      "status": "implemented",
+      "scopeNote": "Adds typed primary headers and invoked base clauses, along with semicolon bodies on ordinary classes, structs, interfaces and enums. Parameter capture, constructor binding and merging partial declarations require the compiler.",
+      "coverage": {
+        "capabilities": [
+          "csharp12.primary-constructors"
+        ],
+        "policies": [
+          "generated-syntax-context-checks"
+        ]
+      }
     },
     {
       "id": "csharp-12.0.ref-readonly-parameters",
