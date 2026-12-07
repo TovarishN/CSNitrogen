@@ -768,11 +768,26 @@ internal static class CSharpDeclarationPolicy
                 });
                 if(!parameters)Error(node,"Constraint clauses require type parameters on the owning declaration.");
             }
-            if(version.Major>=2 && kind=="FixedParameter")
+            if (version.Major >= 2 && kind == "FixedParameter")
             {
-                var parameter=SyntaxView.Cast<FixedParameterNode>(tree,node);
-                if(parameter.Mode.HasValue && Kind(parameter.Mode.Value.Index)!="InParameter" && Ancestor(node,"IndexerParameterList")>=0)
-                    Error(node,"Indexer parameters cannot have ref or out modifiers.");
+                var parameter = FixedParameterNode.Create(tree, node);
+                if (parameter.Mode.HasValue)
+                {
+                    int mode = parameter.Mode.Value.Index;
+                    if (Kind(mode) is not ("InParameter" or "RefReadonlyParameter") &&
+                        Ancestor(node, "IndexerParameterList") >= 0)
+                        Error(node, "Indexer parameters cannot have ref or out modifiers.");
+                    if (RefReadonlyParameterNode.Is(tree, mode))
+                    {
+                        int list = Ancestor(node, "ParameterList");
+                        int owner = list < 0 ? SyntaxTree.NoNode : tree.Parent(list);
+                        if (owner >= 0 && Kind(owner) is ("OperatorDeclaration" or "ConversionDeclaration" or
+                            "CheckedOperatorDeclaration" or "CheckedConversionDeclaration" or
+                            "ExplicitInterfaceOperatorDeclaration" or "ExplicitInterfaceCheckedOperatorDeclaration" or
+                            "ExplicitInterfaceConversionDeclaration" or "ExplicitInterfaceCheckedConversionDeclaration"))
+                            Error(mode, "An operator parameter cannot be passed by ref readonly.");
+                    }
+                }
             }
             if(kind=="ConstraintClause")
             {
