@@ -10,7 +10,7 @@ Requires the .NET SDK 10.0.100, the .NET 10.0.0 reference pack (oracle tests), a
 
 ```sh
 git -c core.autocrlf=false -c core.eol=lf clone https://github.com/TovarishN/Nitrogen.git .dependencies/NitrogenSource
-git -C .dependencies/NitrogenSource checkout --detach b3494870dfb5f187bae9065227d4ef7f742aa048
+git -C .dependencies/NitrogenSource checkout --detach 6cd21a48ae83af5425f928b8ba6105b4b73fd817
 python3 eng/prepare-dependencies.py --restore-pinned --source .dependencies/NitrogenSource
 python3 eng/prepare-dependencies.py --verify
 dotnet build CSNitrogen.slnx -m:1 -p:UseSharedCompilation=false -p:NuGetAudit=false
@@ -18,13 +18,15 @@ dotnet test tests/CSNitrogen.Tests -m:1 -p:UseSharedCompilation=false -p:NuGetAu
 dotnet test tests/CSNitrogen.Oracle.Tests -m:1 -p:UseSharedCompilation=false -p:NuGetAudit=false
 ```
 
-For an existing checkout of the exact pinned Nitrogen revision, pass its path to `--source` with `--restore-pinned`. Restoration validates all141 source hashes and preserves the reviewed manifest bytes across checkout locations. Default preparation without `--restore-pinned` records a new authoring snapshot and requires an explicit admission-pin refresh and validation. Neither mode modifies the source checkout.
+For an existing checkout of the exact pinned Nitrogen revision, pass its path to `--source` with `--restore-pinned`. Restoration validates all 145 source hashes and preserves the reviewed manifest bytes across checkout locations. Default preparation without `--restore-pinned` records a new authoring snapshot and requires an explicit admission-pin refresh and validation. Neither mode modifies the source checkout.
 
 `NuGetAudit=false` makes the commands independent of the remote vulnerability-metadata endpoint; it does not disable dependency restore. The local snapshot identity and source hashes are recorded in `docs/coverage/dependencies.json`. An explicit `-p:NitrogenRoot=/path/to/buildable/snapshot` overrides the snapshot location; use an isolated copy if that path must remain unchanged.
 
 ## Nitride
 
-`nitride.nproj` lists one [Nitride](https://github.com/TovarishN/Nitride) project per named profile under `src/CSNitrogen.Syntax/Languages`, so Nitride's CLI, language server and VS Code extension can prepare and parse every profile natively. `nitrogen.json` remains the source; regenerate the projects with `python3 eng/generate-nitride-projects.py` (`--check` verifies them). Extensions are `.csharp1` through `.csharp14`, `.csharp7_1`–`.csharp7_3` and `.csharp1safe`, so ordinary `.cs` files are not claimed.
+`nitride.nproj` lists one [Nitride](https://github.com/TovarishN/Nitride) project per named profile under `src/CSNitrogen.Syntax/Languages`, for use with Nitride's CLI, language server and VS Code extension. `nitrogen.json` remains the source; regenerate the projects with `python3 eng/generate-nitride-projects.py` (`--check` verifies them). Extensions are `.csharp1` through `.csharp14`, `.csharp7_1`–`.csharp7_3` and `.csharp1safe`, so ordinary `.cs` files are not claimed.
+
+CSharp11–14 raw strings and raw UTF-8 literals use counted delimiters and bounded interpolation parsing in the .NET generator. Native parsing of these profiles requires Nitride support for those grammar constructs.
 
 Nitride requires scoped parse context support for the C# 5 `await` and async contexts, which the shared `Core.ngr` declares for every profile. `nitride parse src/CSNitrogen.Syntax/Languages/CSharp5/CSharp5.nproj file.cs` prints its syntax tree. [Nitride parse parity](eng/nitride-parity/README.md) compares raw-grammar trees with Nitrogen's generated parser.
 

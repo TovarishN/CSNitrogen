@@ -5,10 +5,6 @@ namespace CSNitrogen.Parsing;
 
 internal static class CSharp11RawStringPolicy
 {
-    internal static ParseIssue UnsupportedAliasFormat(TextSpan span) =>
-        new("CSN2087", "A depth-zero colon in a raw interpolation begins its format. This alias-shaped format is unsupported.",
-            span, IssueCategory.UnsupportedCoverage);
-
     internal static void Check(SyntaxTree tree, Version version, List<ParseIssue> issues)
     {
         if (version.Major < 11)

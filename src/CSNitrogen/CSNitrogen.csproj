@@ -51,5 +51,6 @@
 <EmbeddedResource Include="../CSNitrogen.Syntax/nitrogen.json" LogicalName="CSNitrogen.composition.json"/>
 <EmbeddedResource Include="../../docs/coverage/dependencies.json" LogicalName="CSNitrogen.dependencies.json"/>
 <EmbeddedResource Include="../CSNitrogen.Syntax/Grammars/**/*.ngr"><LogicalName>CSNitrogen.grammar.%(RecursiveDir)%(Filename)%(Extension)</LogicalName></EmbeddedResource>
+<EmbeddedResource Include="../CSNitrogen.Syntax/InterpolatedStringBoundary.cs" LogicalName="CSNitrogen.source.Syntax/InterpolatedStringBoundary.cs"/>
 <EmbeddedResource Include="Parsing/**/*.cs;Preprocessing/**/*.cs;Profiles/**/*.cs"><LogicalName>CSNitrogen.source.%(Identity)</LogicalName></EmbeddedResource>
 </ItemGroup><ItemGroup><InternalsVisibleTo Include="CSNitrogen.Tests"/><InternalsVisibleTo Include="CSNitrogen.Oracle.Tests"/></ItemGroup></Project>

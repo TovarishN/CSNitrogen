@@ -1897,8 +1897,16 @@
         "tests/CSNitrogen.Tests/Syntax/CSharp11RawStringTests.cs",
         "tests/CSNitrogen.Oracle.Tests/CSharp11RawStringObservationTests.cs"
       ],
-      "status": "blocked",
-      "scopeNote": "Typed plain and interpolated literals handle counted quote and brace runs, authored UTF-16 spans, multiline indentation and directive scanning. An alias-shaped expression before a depth-zero format colon still needs a bounded syntax parse. That case reports unsupported coverage. String value construction and binding require the compiler."
+      "status": "implemented",
+      "scopeNote": "Typed plain and interpolated literals preserve counted quote and brace runs, authored UTF-16 spans and multiline indentation. Bounded expression and alignment parsing shares string and comment boundary handling with directive scanning. String value construction and binding require the compiler.",
+      "coverage": {
+        "capabilities": [
+          "csharp11.raw-string-literals"
+        ],
+        "policies": [
+          "generated-syntax-context-checks"
+        ]
+      }
     },
     {
       "id": "csharp-11.0.ref-fields",

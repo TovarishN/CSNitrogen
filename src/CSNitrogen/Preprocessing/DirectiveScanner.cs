@@ -1,4 +1,5 @@
 using CSNitrogen.Parsing;
+using CSNitrogen.Syntax;
 using Nitrogen;
 namespace CSNitrogen.Preprocessing;
 public sealed record DirectiveScanResult(IReadOnlyList<DirectiveRecord> Directives,IReadOnlyList<ParseIssue> Issues);

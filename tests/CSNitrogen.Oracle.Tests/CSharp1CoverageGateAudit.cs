@@ -86,7 +86,7 @@ internal static class CSharp1CoverageGateAudit
             string SourcePath(string resource)
             {
                 string path = resource["CSNitrogen.source.".Length..].Replace('\\', '/');
-                foreach (string dir in new[] { "Parsing", "Preprocessing", "Profiles" })
+                foreach (string dir in new[] { "Parsing", "Preprocessing", "Profiles", "Syntax" })
                 {
                     if (path.StartsWith(dir + "/", StringComparison.Ordinal)) return path;
                     if (path.StartsWith(dir + ".", StringComparison.Ordinal)) return dir + "/" + path[(dir.Length + 1)..];
@@ -98,8 +98,7 @@ internal static class CSharp1CoverageGateAudit
             foreach (var resource in sourceResources)
             {
                 var path = SourcePath(resource);
-                // This policy runs only for C# 11 or later and its interpolation diagnostic
-                // requires a raw-hole node, which none of the historical factories can emit.
+                // Raw string indentation is checked only for C# 11 and later.
                 if (path == "Parsing/CSharp11RawStringPolicy.cs") continue;
 
                 var syntax = CSharpSyntaxTree.ParseText(System.Text.Encoding.UTF8.GetString(Read(resource)), new CSharpParseOptions(LanguageVersion.CSharp14));
