@@ -64,7 +64,7 @@ public class CSharp11Utf8StringTests
     }
 
     [Fact]
-    public void The_suffix_module_is_selectable_and_the_raw_form_remains_a_reported_gap()
+    public void Raw_UTF8_can_be_selected_separately_and_has_an_authored_suffix()
     {
         const string source = "class C { object M() => \"x\"u8; }";
         var builder = CSharp10Composition.CreateBuilder();
@@ -76,15 +76,28 @@ public class CSharp11Utf8StringTests
         const string raw = """"
             class C { object M() => """raw"""u8; }
             """";
+        var withoutRawSuffix = builder.Add(RawStringLiteralsModule.Instance);
+        using var unsupported = withoutRawSuffix.Build().Parse(raw, CSharp10Composition.Start);
+        Assert.False(unsupported.Success && !unsupported.HasErrors);
+        using var composed = withoutRawSuffix.Add(RawUtf8StringLiteralsModule.Instance).Build().Parse(raw, CSharp10Composition.Start);
+        Assert.True(composed.Success && !composed.HasErrors);
+
         foreach (string profile in new[] { "CSharp11", "CSharp14" })
         {
             using var quoted = Parse(source, profile);
             Assert.True(quoted.Accepted, string.Join(Environment.NewLine, quoted.Issues));
-            using var unsupported = Parse(raw, profile);
-            Assert.False(unsupported.Accepted);
+            using var rawDocument = Parse(raw, profile);
+            Assert.True(rawDocument.Accepted, string.Join(Environment.NewLine, rawDocument.Issues));
+            var tree = rawDocument.Tree;
+            int index = Assert.Single(Enumerable.Range(0, tree.NodeCount),
+                node => Utf8RawStringExpressionExpression.Is(tree, node));
+            var expression = Utf8RawStringExpressionExpression.Create(tree, index);
+            Assert.Equal("\"\"\"raw\"\"\"", tree.GetText(expression.Value.Index).ToString());
+            Assert.Equal("u8", tree.GetText(expression.Suffix.Index).ToString());
             var resolved = Assert.IsType<LanguageProfile>(ProfileResolver.Resolve(profile).Profile);
             Assert.Contains("csharp11.utf8-regular-and-verbatim-string-literals", resolved.Features);
-            Assert.Contains("csharp-11.0.utf-8-string-literals", resolved.MissingFeatures);
+            Assert.Contains("csharp11.utf8-raw-string-literals", resolved.Features);
+            Assert.DoesNotContain("csharp-11.0.utf-8-string-literals", resolved.MissingFeatures);
         }
     }
 

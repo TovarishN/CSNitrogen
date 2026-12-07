@@ -21,6 +21,7 @@ public static class CSharpSyntaxPolicy
         issues.AddRange(CSharpCompilationUnitPolicy.Check(tree,version));
         issues.AddRange(CSharpDeclarationPolicy.Check(tree,version));
         CSharp11ScopedPolicy.Check(tree,version,issues);
+        CSharp11RawStringPolicy.Check(tree,version,issues);
         issues.AddRange(iteratorIssues);
         string Kind(int n)=>tree.Language!.GetKindName(tree.Kind(n));
         string Text(int n){var span=tree.Span(n);return tree.Text.Substring(span.Start,span.Length);}
@@ -37,6 +38,14 @@ public static class CSharpSyntaxPolicy
             if (node >= 0 && !IsUnaryOperand(node, Kind(node)))
                 issues.Add(new("CSN2076", message, tree.Span(node), IssueCategory.Syntax));
         }
+        bool EndsUtf8Literal(int node)
+        {
+            if (Kind(node) is "Utf8RegularString" or "Utf8VerbatimString")
+                return true;
+            int parent = tree.Parent(node);
+            return parent >= 0 && Utf8RawStringExpressionExpression.Is(tree, parent) &&
+                Utf8RawStringExpressionExpression.Create(tree, parent).Suffix.Index == node;
+        }
         int previous=-1;
         Dictionary<int,bool>? refIteratorOwners=null;
         for(int n=0;n<tree.NodeCount;n++)
@@ -49,7 +58,7 @@ public static class CSharpSyntaxPolicy
                     var before=tree.Span(previous);var current=tree.Span(n);
                     if(before.Start+before.Length==current.Start && IsIdentifierPartAt(tree.Text,before.Start+before.Length-1,version) &&
                         (IsIdentifierPartAt(tree.Text,current.Start,version) || tree.Text[current.Start]=='\\') &&
-                        Kind(previous) is not ("Utf8RegularString" or "Utf8VerbatimString"))
+                        !EndsUtf8Literal(previous))
                         issues.Add(new("CSN2002","Adjacent word tokens must be separated; Unicode escapes do not form keyword boundaries.",current,IssueCategory.Syntax));
                 }
                 previous=n;
@@ -511,7 +520,7 @@ public static class CSharpSyntaxPolicy
     private static bool IsStackAllocation(string kind) => kind is "StackAllocExpression" or "InitializedStackAllocExpression";
 
     private static bool IsPrimaryKind(string kind, Version version) => (version.Major >= 8 && IsStackAllocation(kind)) || kind is "GenericNameExpression" or "GenericBaseMemberExpression" or "GenericPredefinedMemberExpression" or "GenericMemberExpression" or "UnboundTypeOfExpression" or "AnonymousMethodExpression" or "StaticAnonymousMethodExpression" or "DefaultValueExpression" or "DefaultLiteralExpression" or "AliasNameExpression" or "GenericPointerMemberExpression" or "NameExpression" or "LiteralExpression" or
-        "NumericLiteralExpression" or "LeadingSeparatorNumericLiteralExpression" or "Utf8StringExpression" or "TupleExpression" or "ThisExpression" or
+        "NumericLiteralExpression" or "LeadingSeparatorNumericLiteralExpression" or "Utf8StringExpression" or "RawStringExpression" or "Utf8RawStringExpression" or "RawInterpolatedStringExpression" or "TupleExpression" or "ThisExpression" or
         "BaseMemberExpression" or "BaseIndexExpression" or "NamedBaseIndexExpression" or "MixedNamedBaseIndexExpression" or "InBaseIndexExpression" or "ParenthesizedExpression" or "ObjectCreationExpression" or "TargetTypedNewExpression" or "InitializedObjectExpression" or "AnonymousObjectExpression" or "ImplicitArrayExpression" or
         "SizedArrayExpression" or "InitializedArrayExpression" or "SizeOfBuiltinExpression" or "TypeOfExpression" or
         "CheckedExpression" or "UncheckedExpression" or "PredefinedMemberExpression" or "MemberExpression" or

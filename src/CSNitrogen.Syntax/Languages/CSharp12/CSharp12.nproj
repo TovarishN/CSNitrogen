@@ -41,6 +41,8 @@ language CSharp12
   grammar ../../Grammars/GlobalUsingDirectives.ngr;
   grammar ../../Grammars/UnsignedRightShift.ngr;
   grammar ../../Grammars/Utf8StringLiterals.ngr;
+  grammar ../../Grammars/RawStringLiterals.ngr;
+  grammar ../../Grammars/RawUtf8StringLiterals.ngr;
   grammar ../../Grammars/CheckedOperators.ngr;
   grammar ../../Grammars/RequiredMembers.ngr;
   grammar ../../Grammars/RefFields.ngr;

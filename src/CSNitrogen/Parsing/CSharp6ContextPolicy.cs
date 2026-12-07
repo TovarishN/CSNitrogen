@@ -31,10 +31,12 @@ internal static class CSharp6ContextPolicy
    var unnested=new List<int>();int depth=0;
    void Walk(int node)
    {
+    if(Kind(node) is "RawStringExpression" or "Utf8RawStringExpression" or "RawInterpolatedStringExpression")return;
     int count=tree.ChildCount(node);
     if(count==0)
     {
-     var s=tree.Span(node);if(s.Length!=1)return;
+     var s=tree.Span(node);
+     if(s.Length!=1)return;
      char c=tree.Text[s.Start];
      if(c is '(' or '[' or '{')depth++;
      else if(c is ')' or ']' or '}')depth--;
