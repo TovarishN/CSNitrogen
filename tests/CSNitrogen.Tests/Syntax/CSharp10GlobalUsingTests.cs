@@ -51,11 +51,14 @@ public class CSharp10GlobalUsingTests
         Assert.True(root.ExternAliases.HasValue);
         Assert.Equal(1, root.Members.Count);
         Assert.Equal(1, root.Usings.Count);
-        Assert.Equal("System.Text", parsed.Tree.GetText(root.Usings[0].Name.Index).ToString());
+        var ordinary = UsingDirectiveNode.Create(parsed.Tree, root.Usings[0].Index);
+        Assert.Equal("System.Text", parsed.Tree.GetText(ordinary.Name.Index).ToString());
         Assert.Equal("global", parsed.Tree.GetText(globals[0].Keyword.Index).ToString());
-        Assert.True(globals[0].Directive.Static.HasValue);
-        Assert.Equal("S =", parsed.Tree.GetText(globals[1].Directive.Alias.Value.Index).ToString());
-        Assert.True(globals[1].Directive.NamePrefix.HasValue);
+        var staticImport = UsingDirectiveNode.Create(parsed.Tree, globals[0].Directive.Index);
+        var alias = UsingDirectiveNode.Create(parsed.Tree, globals[1].Directive.Index);
+        Assert.True(staticImport.Static.HasValue);
+        Assert.Equal("S =", parsed.Tree.GetText(alias.Alias.Value.Index).ToString());
+        Assert.True(alias.NamePrefix.HasValue);
     }
 
     [Theory]

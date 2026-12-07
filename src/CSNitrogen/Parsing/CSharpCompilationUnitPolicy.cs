@@ -12,31 +12,23 @@ internal static class CSharpCompilationUnitPolicy
         bool hasRequiredMembers = version.Major >= 11 &&
             tree.Language!.Modules.Any(module => module.Name == "CSharp.RequiredMembers");
         bool hasScopedDeclarations = version.Major >= 11 && CSharp11ScopedPolicy.IsEnabled(tree);
+        bool hasUsingTypeAliases = version.Major >= 12 &&
+            tree.Language!.Modules.Any(module => module.Name == "CSharp.UsingTypeAliases");
         if (CompilationUnitNode.Is(tree, tree.Root) && tree.ChildCount(tree.Root) >= 5)
             CheckRootMembers(CompilationUnitNode.Create(tree, tree.Root));
         for (int index = 0; index < tree.NodeCount; index++)
         {
             if (version.Major >= 11 && UsingDirectiveNode.Is(tree, index) && tree.ChildCount(index) >= 7)
             {
-                var alias = UsingDirectiveNode.Create(tree, index).Alias;
-                if (alias.HasValue && tree.ChildCount(alias.Value.Index) > 0)
-                {
-                    int name = tree.Child(alias.Value.Index, 0);
-                    if (name >= 0)
-                    {
-                        var spelling = tree.GetText(name);
-                        if (spelling.SequenceEqual("file"))
-                            issues.Add(new("CSN2012", "A using alias cannot be named file unless the identifier is escaped.",
-                                tree.Span(name), IssueCategory.Syntax));
-                        if (hasRequiredMembers && spelling.SequenceEqual("required"))
-                            issues.Add(new("CSN2012", "A using alias cannot be named required unless the identifier is escaped.",
-                                tree.Span(name), IssueCategory.Syntax));
-                        if (hasScopedDeclarations && spelling.SequenceEqual("scoped"))
-                            issues.Add(new("CSN2012", "A using alias cannot be named scoped unless the identifier is escaped.",
-                                tree.Span(name), IssueCategory.Syntax));
-                    }
-                }
+                var directive = UsingDirectiveNode.Create(tree, index);
+                if (directive.Alias.HasValue && tree.ChildCount(directive.Alias.Value.Index) > 0)
+                    CheckAliasName(tree.Child(directive.Alias.Value.Index, 0));
+                if (hasUsingTypeAliases && (directive.Alias.HasValue || directive.Static.HasValue)
+                    && directive.NameExtension.HasValue)
+                    CheckUnsafeTarget(directive.NameExtension.Value.Index);
             }
+            if (UsingTypeAliasUsingDirectiveItem.Is(tree, index) && tree.ChildCount(index) >= 6)
+                CheckTypeAlias(UsingTypeAliasUsingDirectiveItem.Create(tree, index));
 
             // NamespaceMemberBody is transparent: a namespace member slot holds the
             // namespace or type alternative directly. Inspect only type alternatives
@@ -66,6 +58,55 @@ internal static class CSharpCompilationUnitPolicy
             else if (NamedBaseEnumDeclarationNode.Is(tree, declaration)) CheckSections(SyntaxView.Cast<NamedBaseEnumDeclarationNode>(tree, declaration).Attributes);
         }
         return issues.AsReadOnly();
+
+        void CheckAliasName(int name)
+        {
+            if (name < 0) return;
+            var spelling = tree.GetText(name);
+            if (spelling.SequenceEqual("file")
+                || (hasRequiredMembers && spelling.SequenceEqual("required"))
+                || (hasScopedDeclarations && spelling.SequenceEqual("scoped")))
+                issues.Add(new("CSN2012", $"A using alias cannot be named {spelling.ToString()} unless the identifier is escaped.",
+                    tree.Span(name), IssueCategory.Syntax));
+        }
+
+        void CheckTypeAlias(UsingTypeAliasUsingDirectiveItem alias)
+        {
+            CheckAliasName(alias.Alias.Index);
+            int target = alias.Target.Index;
+            if (target < 0) return;
+            if (CSharp8NullablePolicy.IsAnnotatedReference(tree, target))
+                issues.Add(new("CSN2012", "A using alias cannot target a nullable reference type.",
+                    tree.Span(target), IssueCategory.Syntax));
+            if (!alias.Unsafe.HasValue) CheckUnsafeTarget(target);
+        }
+
+        void CheckUnsafeTarget(int target)
+        {
+            if (ContainsPointer(target))
+                issues.Add(new("CSN2012", "A using directive containing a pointer type requires unsafe.",
+                    tree.Span(target), IssueCategory.Syntax));
+        }
+
+        bool ContainsPointer(int target)
+        {
+            var pending = new Stack<int>();
+            pending.Push(target);
+            while (pending.TryPop(out int node))
+            {
+                if (PointerTypeNameTypeBase.Is(tree, node) || VoidPointerTypeNameTypeBase.Is(tree, node)
+                    || FunctionPointerTypeNameTypeBase.Is(tree, node))
+                    return true;
+
+                for (int i = 0; i < tree.ChildCount(node); i++)
+                {
+                    int child = tree.Child(node, i);
+                    if (child >= 0) pending.Push(child);
+                }
+            }
+
+            return false;
+        }
 
         void CheckSections(SyntaxList<AttributeSectionNode> sections)
         {

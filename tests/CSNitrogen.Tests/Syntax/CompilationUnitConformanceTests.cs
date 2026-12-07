@@ -57,11 +57,11 @@ public class CompilationUnitConformanceTests
         var projected = Assert.Single(document.Classes); var name = projected.Name;
         document.Dispose();
         Assert.Throws<ObjectDisposedException>(() => root.Usings.Count);
-        Assert.Throws<ObjectDisposedException>(() => rootUsings[0].Name);
+        Assert.Throws<ObjectDisposedException>(() => rootUsings[0].Span);
         Assert.Throws<ObjectDisposedException>(() => members[0].Span);
         Assert.Throws<ObjectDisposedException>(() => attributes[0].Span);
         Assert.Throws<ObjectDisposedException>(() => namespaceName.Parts.Count);
-        Assert.Throws<ObjectDisposedException>(() => namespaceUsings[0].Name);
+        Assert.Throws<ObjectDisposedException>(() => namespaceUsings[0].Span);
         Assert.Throws<ObjectDisposedException>(() => namespaceMembers[0].Span);
         Assert.Throws<ObjectDisposedException>(() => projected.Name);
         Assert.Throws<ObjectDisposedException>(() => name.ToString());
