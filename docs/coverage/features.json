@@ -2173,10 +2173,26 @@
       "inventoryLine": 44,
       "requires": [],
       "conflicts": [],
-      "grammars": [],
-      "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "grammars": [
+        "Grammars/LambdaOptionalParameters.ngr"
+      ],
+      "policies": [
+        "generated-syntax-context-checks"
+      ],
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/CSharp12LambdaOptionalParameterTests.cs",
+        "tests/CSNitrogen.Oracle.Tests/CSharp12LambdaOptionalParameterObservationTests.cs"
+      ],
+      "status": "implemented",
+      "scopeNote": "Adds typed defaults and final params arrays to explicit lambda parameter lists. Named params type resolution, constant evaluation, synthesized delegate signatures and method-group conversion require compiler binding.",
+      "coverage": {
+        "capabilities": [
+          "csharp12.lambda-optional-parameters"
+        ],
+        "policies": [
+          "generated-syntax-context-checks"
+        ]
+      }
     },
     {
       "id": "csharp-12.0.nameof-accessing-instance-members",

@@ -6,7 +6,7 @@ namespace CSNitrogen.Profiles;
 internal static class CSharp4CoverageContract
 {
  internal const string PrimarySha256="cd82c06f12b83836f888d127ed59216c3505c4fc23a67c59c0fc3f46a087faf7";
- internal const string ApprovedLedgerSha256="8e07735eb9f96e62156b0f0f3fb8bc57a0cc396a3a46bce5e31158ce8c289cf1";
+ internal const string ApprovedLedgerSha256="82a16d3dd5470fa30c1bdfc0d29a80452dd20bef2e9f0ca0437728c7ef3d928a";
  // Predecessor/self contract literals are excluded so the pin graph stays directed:4 ->3 ->2 refresh order.
  internal static bool Eligible(string name)=>name is "CSNitrogen.coverage.json" or "CSNitrogen.dependencies.json"
   ||name.StartsWith("CSNitrogen.grammar.",StringComparison.Ordinal)
