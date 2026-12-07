@@ -1,8 +1,10 @@
 syntax module CSharp.Expressions
 {
  context BeforeSwitchArmArrow;
+ context ForceConditionalElementAccess;
  context InRelationalPatternOperand;
  extensible syntax ConditionalTypeOperand {}
+ extensible syntax NullableTypeOperatorContinuation {}
  extensible syntax ConditionalBranchStart {}
  syntax TypeOperatorOperand = Value:(ConditionalTypeOperand / CSharp.NamesTypes.TypeReference);
  token PlusOp = "+" !['+' '='];

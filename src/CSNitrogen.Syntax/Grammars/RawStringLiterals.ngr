@@ -10,7 +10,8 @@ syntax module CSharp.RawStringLiterals
 
  syntax InterpolationExpression =
      with(CSharp.Expressions.BeforeSwitchArmArrow = false)
-     with(CSharp.Expressions.InRelationalPatternOperand = false) CSharp.Expressions.Expression;
+     with(CSharp.Expressions.InRelationalPatternOperand = false)
+     with(CSharp.Expressions.ForceConditionalElementAccess = false) CSharp.Expressions.Expression;
 
  syntax RawPlain = lexical {
      fragment Piece = PlainCharacter / run('"', shorter, quotes);

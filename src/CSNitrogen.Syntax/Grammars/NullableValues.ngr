@@ -13,7 +13,7 @@ syntax module CSharp.NullableValues
  extend syntax CSharp.Expressions.ConditionalTypeOperand
  {
   | NonNullableConditionalOperand = Type:NullableElement
-    &("?" (CSharp.Expressions.Expression ":" / CSharp.Expressions.ConditionalBranchStart))
+    &(!CSharp.Expressions.NullableTypeOperatorContinuation "?" (CSharp.Expressions.Expression ":" / CSharp.Expressions.ConditionalBranchStart))
  }
  extend syntax CSharp.Expressions.CastHead
  {

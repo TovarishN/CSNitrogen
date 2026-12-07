@@ -9,7 +9,8 @@ syntax module CSharp.Lambdas
  extensible syntax LambdaReturnType { }
  extensible syntax AttributedLambdaSignature { }
  extensible syntax LambdaBodyExtension { }
- syntax LambdaBody = CSharp.Statements.Block / CSharp.Expressions.Expression / LambdaBodyExtension;
+ syntax LambdaBody = with(CSharp.Expressions.ForceConditionalElementAccess = false)
+   (CSharp.Statements.Block / CSharp.Expressions.Expression / LambdaBodyExtension);
  extend syntax CSharp.Expressions.Expression
  {
   | LambdaExpression =

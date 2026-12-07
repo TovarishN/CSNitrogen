@@ -118,7 +118,7 @@ public static class CSharpSyntaxPolicy
                     if (condition.Index >= 0)
                     {
                         string guardKind = Kind(condition.Index);
-                        if (IsAssignmentKind(guardKind) || guardKind is ("ConditionalExpression" or
+                        if (IsAssignmentKind(guardKind) || guardKind is ("ConditionalExpression" or "ConditionalExpressionWithElementAccess" or
                             "RefConditionalExpression" or "QueryExpression" or "LambdaExpression" or "StaticLambdaExpression"))
                             issues.Add(new("CSN2078", "Parenthesize this expression in a switch arm guard.",
                                 condition.Span, IssueCategory.Syntax));
@@ -520,7 +520,7 @@ public static class CSharpSyntaxPolicy
     private static bool IsStackAllocation(string kind) => kind is "StackAllocExpression" or "InitializedStackAllocExpression";
 
     private static bool IsPrimaryKind(string kind, Version version) => (version.Major >= 8 && IsStackAllocation(kind)) || kind is "GenericNameExpression" or "GenericBaseMemberExpression" or "GenericPredefinedMemberExpression" or "GenericMemberExpression" or "UnboundTypeOfExpression" or "AnonymousMethodExpression" or "StaticAnonymousMethodExpression" or "DefaultValueExpression" or "DefaultLiteralExpression" or "AliasNameExpression" or "GenericPointerMemberExpression" or "NameExpression" or "LiteralExpression" or
-        "NumericLiteralExpression" or "LeadingSeparatorNumericLiteralExpression" or "Utf8StringExpression" or "RawStringExpression" or "Utf8RawStringExpression" or "RawInterpolatedStringExpression" or "TupleExpression" or "ThisExpression" or
+        "CollectionExpression" or "NumericLiteralExpression" or "LeadingSeparatorNumericLiteralExpression" or "Utf8StringExpression" or "RawStringExpression" or "Utf8RawStringExpression" or "RawInterpolatedStringExpression" or "TupleExpression" or "ThisExpression" or
         "BaseMemberExpression" or "BaseIndexExpression" or "NamedBaseIndexExpression" or "MixedNamedBaseIndexExpression" or "InBaseIndexExpression" or "ParenthesizedExpression" or "ObjectCreationExpression" or "TargetTypedNewExpression" or "InitializedObjectExpression" or "AnonymousObjectExpression" or "ImplicitArrayExpression" or
         "SizedArrayExpression" or "InitializedArrayExpression" or "SizeOfBuiltinExpression" or "TypeOfExpression" or
         "CheckedExpression" or "UncheckedExpression" or "PredefinedMemberExpression" or "MemberExpression" or
