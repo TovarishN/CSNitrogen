@@ -5,7 +5,7 @@ syntax module CSharp.NullableReferenceTypes
   | NullableReferenceKeyword = "string" / "object"
  }
 
- syntax ConditionalQuestion = "?" (CSharp.Expressions.Expression ":" / CSharp.Expressions.ConditionalBranchStart);
+ syntax ConditionalQuestion = !CSharp.Expressions.NullableTypeOperatorContinuation "?" (CSharp.Expressions.Expression ":" / CSharp.Expressions.ConditionalBranchStart);
  syntax ArrayAnnotationMark = !(context(CSharp.Expressions.TypeOperatorType) ConditionalQuestion) CSharp.NullableValues.NullableMark;
  syntax PlainRankBeforeAnnotation = Value:CSharp.NamesTypes.ArrayRank !ArrayAnnotationMark;
  syntax AnnotatedArrayRank = Rank:CSharp.NamesTypes.ArrayRank Mark:ArrayAnnotationMark;

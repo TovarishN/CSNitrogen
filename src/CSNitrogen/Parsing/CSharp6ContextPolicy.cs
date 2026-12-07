@@ -40,7 +40,7 @@ internal static class CSharp6ContextPolicy
      char c=tree.Text[s.Start];
      if(c is '(' or '[' or '{')depth++;
      else if(c is ')' or ']' or '}')depth--;
-     else if(c==':'&&depth==0&&tree.Parent(node) is int owner&&owner>=0&&Kind(owner) is "ConditionalExpression" or "RefConditionalExpression")unnested.Add(owner);
+     else if(c==':'&&depth==0&&tree.Parent(node) is int owner&&owner>=0&&Kind(owner) is "ConditionalExpression" or "ConditionalExpressionWithElementAccess" or "RefConditionalExpression")unnested.Add(owner);
      return;
     }
     for(int i=0;i<count;i++){int child=tree.Child(node,i);if(child!=SyntaxTree.NoNode&&Kind(child)!="Interpolation")Walk(child);}

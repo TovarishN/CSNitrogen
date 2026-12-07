@@ -20,10 +20,10 @@ syntax module CSharp.StaticAnonymousFunctions
   | StaticAnonymousMethodExpression =
     (&StaticAsyncPrefix with(CSharp.Core.Await = true)
       (Modifiers:StaticAnonymousModifiers "delegate" Parameters:CSharp.AnonymousMethods.AnonymousParameters?
-       Body:with(CSharp.Expressions.BeforeSwitchArmArrow = false) with(CSharp.Expressions.InRelationalPatternOperand = false) CSharp.Statements.Block)) /
+       Body:with(CSharp.Expressions.BeforeSwitchArmArrow = false) with(CSharp.Expressions.InRelationalPatternOperand = false) with(CSharp.Expressions.ForceConditionalElementAccess = false) CSharp.Statements.Block)) /
     (!StaticAsyncPrefix
       (Modifiers:StaticAnonymousModifiers "delegate" Parameters:CSharp.AnonymousMethods.AnonymousParameters?
-       Body:with(CSharp.Expressions.BeforeSwitchArmArrow = false) with(CSharp.Expressions.InRelationalPatternOperand = false) CSharp.Statements.Block))
+       Body:with(CSharp.Expressions.BeforeSwitchArmArrow = false) with(CSharp.Expressions.InRelationalPatternOperand = false) with(CSharp.Expressions.ForceConditionalElementAccess = false) CSharp.Statements.Block))
  }
 
  extend syntax CSharp.Expressions.AdditionalCastFollower

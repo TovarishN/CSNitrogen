@@ -1,7 +1,9 @@
 syntax module CSharp.Expressions
 {
  extensible syntax ConditionalTypeOperand {}
+ extensible syntax NullableTypeOperatorContinuation {}
  extensible syntax ConditionalBranchStart {}
+ extensible syntax ConditionalElementAccessConflict {}
  extensible syntax IsPatternStart {}
  syntax TypeOperatorOperand = Value:(ConditionalTypeOperand / with(TypeOperatorType = true) CSharp.NamesTypes.TypeReference);
  token PlusOp = "+" !['+' '='];
@@ -77,7 +79,7 @@ syntax module CSharp.Expressions
   | LessEqualExpression = Left:Expression !context(InRelationalPatternOperand) "<=" Right:Expression precedence 130 left
   | GreaterEqualExpression = Left:Expression !context(InRelationalPatternOperand) ">=" Right:Expression precedence 130 left
   | IsExpression = Value:Expression !context(InRelationalPatternOperand) "is" !IsPatternStart Type:TypeOperatorOperand precedence 130 left
-  | AsExpression = Value:Expression !context(InRelationalPatternOperand) "as" Type:TypeOperatorOperand precedence 130 left
+  | AsExpression = Value:Expression !context(InRelationalPatternOperand) "as" Type:with(AfterAsOperator = true) TypeOperatorOperand precedence 130 left
   | EqualExpression = Left:Expression !context(InRelationalPatternOperand) "==" Right:Expression precedence 120 left
   | NotEqualExpression = Left:Expression !context(InRelationalPatternOperand) "!=" Right:Expression precedence 120 left
   | BitAndExpression = Left:Expression !context(InRelationalPatternOperand) BitAndOp Right:Expression precedence 110 left
@@ -85,7 +87,8 @@ syntax module CSharp.Expressions
   | BitOrExpression = Left:Expression !context(InRelationalPatternOperand) BitOrOp Right:Expression precedence 90 left
   | AndExpression = Left:Expression !context(InRelationalPatternOperand) "&&" Right:Expression precedence 80 left
   | OrExpression = Left:Expression !context(InRelationalPatternOperand) "||" Right:Expression precedence 70 left
-  | ConditionalExpression = Condition:Expression !context(InRelationalPatternOperand) "?" True:Expression ":" False:ConditionalOperand precedence 60 right
+  | ConditionalExpression = Condition:Expression !context(InRelationalPatternOperand)
+      !(context(ForceConditionalElementAccess) "?" "[") "?" True:Expression ":" False:ConditionalOperand precedence 60 right
   | AssignmentExpression = Target:Expression !context(InRelationalPatternOperand) Operator:AssignmentOperator Value:Expression precedence 50 right
  }
  syntax ExpressionFragment = Value:Expression;
@@ -97,6 +100,8 @@ syntax module CSharp.Expressions
  // A pattern combinator can disambiguate a leading parenthesized constant from a cast.
  context PreferPatternGrouping;
  context TypeOperatorType;
+ context AfterAsOperator;
  // A switch arm reserves its outer arrow. Delimited expressions restore ordinary lambda syntax.
  context BeforeSwitchArmArrow;
+ context ForceConditionalElementAccess;
 }

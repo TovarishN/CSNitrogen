@@ -2127,10 +2127,26 @@
       "inventoryLine": 38,
       "requires": [],
       "conflicts": [],
-      "grammars": [],
-      "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "grammars": [
+        "Grammars/CollectionExpressions.ngr"
+      ],
+      "policies": [
+        "generated-syntax-context-checks"
+      ],
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/CSharp12CollectionExpressionTests.cs",
+        "tests/CSNitrogen.Oracle.Tests/CSharp12CollectionExpressionObservationTests.cs"
+      ],
+      "status": "implemented",
+      "scopeNote": "Adds selectable typed collection and spread expressions with authored spans, nested values, and trailing commas. A scoped retry resolves conditional indexing in a ternary true arm while preserving the original conditional node for ordinary parses. Conversion, target typing, and lowering require the compiler.",
+      "coverage": {
+        "capabilities": [
+          "csharp12.collection-expressions"
+        ],
+        "policies": [
+          "generated-syntax-context-checks"
+        ]
+      }
     },
     {
       "id": "csharp-12.0.inline-arrays",

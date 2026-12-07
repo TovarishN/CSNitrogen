@@ -24,12 +24,17 @@ internal static class CSharp7ThrowExpressionPolicy
         if (parent < 0) return false;
         if (ConditionalExpressionExpression.Is(tree, parent))
             return ConditionalExpressionExpression.Create(tree, parent).True.Index == node;
+        if (ConditionalExpressionWithElementAccessExpression.Is(tree, parent))
+            return ConditionalExpressionWithElementAccessExpression.Create(tree, parent).True.Index == node;
         if (ConditionalOperandNode.Is(tree, parent))
         {
             int conditional = tree.Parent(parent);
-            return conditional >= 0 && ConditionalExpressionExpression.Is(tree, conditional) &&
-                ConditionalExpressionExpression.Create(tree, conditional).False.Index == parent &&
-                ConditionalOperandNode.Create(tree, parent).Value.Index == node;
+            if (conditional < 0 || ConditionalOperandNode.Create(tree, parent).Value.Index != node)
+                return false;
+            return (ConditionalExpressionExpression.Is(tree, conditional) &&
+                    ConditionalExpressionExpression.Create(tree, conditional).False.Index == parent) ||
+                (ConditionalExpressionWithElementAccessExpression.Is(tree, conditional) &&
+                    ConditionalExpressionWithElementAccessExpression.Create(tree, conditional).False.Index == parent);
         }
         if (NullCoalescingExpressionExpression.Is(tree, parent))
             return NullCoalescingExpressionExpression.Create(tree, parent).Right.Index == node;
