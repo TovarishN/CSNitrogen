@@ -3,7 +3,7 @@
   "profile": "CSharp6",
   "status": "approved",
   "reviewer": "Dmitri Kamenetski",
-  "approvedOn": "2026-12-07",
-  "ledgerSha256": "def163a5ed5031239ec7f4db9d6cf639987cec6d41c89070f91c75fd0a67fb19",
-  "notes": "Approved in the CSNitrogen chat for PR #214 at 1f262352e923af7717ed57561c0cdb5dcf149047, merged as 0cbeca24305f0eee1cac360d0a3a82c8dc5be62e."
+  "approvedOn": "2026-12-08",
+  "ledgerSha256": "c2900561cb0c678a5159fd9eb12009ded7c711cdd9b431aac71fabd920407e2a",
+  "notes": "Approved in the CSNitrogen chat for PR #217 at e2fdf57d7acb3e9faa059fbb95521787c14080e8, merged as da8ecb25f4c5b197e7ef903cb044b1742d9e5f4f."
 }
