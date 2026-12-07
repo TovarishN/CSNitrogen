@@ -3,7 +3,7 @@
   "profile": "CSharp6",
   "status": "approved",
   "reviewer": "Dmitri Kamenetski",
-  "approvedOn": "2026-12-06",
-  "ledgerSha256": "6402c38d385bd4ecfbe467b2f5aaa09e245008616a9adfab47777ca8fa556759",
-  "notes": "Approved in Codex for the exact CSharp6 ledger on merged PR #202 (b2a54c980927e5f01450d909afa8341f4bfe7f31)."
+  "approvedOn": "2026-12-07",
+  "ledgerSha256": "337e34d222417010f0aff98a3f69fccdddeab6929e61c22252fb3617857eea65",
+  "notes": "Approved in Codex for the exact CSharp6 ledger on merged PR #205 (a4af6a1a58a84f24594f27ec4baccf3f60921b03)."
 }
