@@ -38,6 +38,15 @@ public static class CSharpSyntaxPolicy
             if (node >= 0 && !IsUnaryOperand(node, Kind(node)))
                 issues.Add(new("CSN2076", message, tree.Span(node), IssueCategory.Syntax));
         }
+        void CheckBaseType(TypeReferenceNode type)
+        {
+            if (CSharp8NullablePolicy.IsAnnotatedReference(tree, type.Index))
+                issues.Add(new("CSN2077", "A base list cannot name an annotated reference type directly.",
+                    type.Span, IssueCategory.Syntax));
+            else if (type.Index >= 0 && tree.GetText(type.Index).StartsWith("(", StringComparison.Ordinal))
+                issues.Add(new("CSN2073", "A base list cannot name a tuple type directly.",
+                    type.Span, IssueCategory.Syntax));
+        }
         bool EndsUtf8Literal(int node)
         {
             if (Kind(node) is "Utf8RegularString" or "Utf8VerbatimString")
@@ -274,12 +283,15 @@ public static class CSharpSyntaxPolicy
             if (version.Major >= 7 && kind == "Bases")
             {
                 foreach (var type in BasesNode.Create(tree, n).Types)
-                    if (CSharp8NullablePolicy.IsAnnotatedReference(tree, type.Index))
-                        issues.Add(new("CSN2077", "A base list cannot name an annotated reference type directly.",
-                            type.Span, IssueCategory.Syntax));
-                    else if (type.Index >= 0 && tree.GetText(type.Index).StartsWith("(", StringComparison.Ordinal))
-                        issues.Add(new("CSN2073", "A base list cannot name a tuple type directly.",
-                            type.Span, IssueCategory.Syntax));
+                    CheckBaseType(type);
+            }
+            if (kind == "PrimaryBaseCall" && tree.ChildCount(n) >= 4)
+            {
+                var baseCall = PrimaryBaseCallNode.Create(tree, n);
+                CheckBaseType(baseCall.Type);
+                if (baseCall.Interfaces.HasValue && tree.ChildCount(baseCall.Interfaces.Value.Index) >= 2)
+                    foreach (var type in baseCall.Interfaces.Value.Types)
+                        CheckBaseType(type);
             }
             if(tree.ChildCount(n)>0 && kind is "MultiplyExpression" or "DivideExpression" or "RemainderExpression" or
                 "AddExpression" or "SubtractExpression" or "ShiftLeftExpression" or "ShiftRightExpression" or "UnsignedRightShiftExpression")
