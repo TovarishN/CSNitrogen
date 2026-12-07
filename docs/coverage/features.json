@@ -2251,10 +2251,26 @@
       "inventoryLine": 41,
       "requires": [],
       "conflicts": [],
-      "grammars": [],
-      "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "grammars": [
+        "Grammars/UsingTypeAliases.ngr"
+      ],
+      "policies": [
+        "generated-syntax-context-checks"
+      ],
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/CSharp12UsingTypeAliasTests.cs",
+        "tests/CSNitrogen.Oracle.Tests/CSharp12UsingTypeAliasObservationTests.cs"
+      ],
+      "status": "implemented",
+      "scopeNote": "Adds typed aliases to type syntax and unsafe named static imports. Named directives retain their existing fields. Resolving nullable named types and other binding rules requires the compiler.",
+      "coverage": {
+        "capabilities": [
+          "csharp12.using-type-aliases"
+        ],
+        "policies": [
+          "generated-syntax-context-checks"
+        ]
+      }
     },
     {
       "id": "csharp-13.0.better-conversion-from-collection-expression-element",

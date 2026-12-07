@@ -409,12 +409,14 @@
       "module": "CSharp.CompilationUnits",
       "productions": [
         "alternative:NamespaceMember.NamespaceMemberBody",
+        "alternative:UsingDirectiveItem.NamedUsingDirective",
         "rule:CompilationUnit",
         "rule:ExternalAliasDirectives",
         "rule:GlobalUsingDirectives",
         "rule:NamespaceDeclaration",
         "rule:NamespaceMember",
         "rule:UsingDirective",
+        "rule:UsingDirectiveItem",
         "rule:UsingKind"
       ],
       "status": "verified",

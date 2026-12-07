@@ -43,12 +43,14 @@ internal static class CompilationUnitShapeAssert
         }
     }
 
-    private static void Usings(Microsoft.CodeAnalysis.SyntaxList<UsingDirectiveSyntax> expected, Nitrogen.SyntaxList<UsingDirectiveNode> actual)
+    private static void Usings(Microsoft.CodeAnalysis.SyntaxList<UsingDirectiveSyntax> expected, Nitrogen.SyntaxList<UsingDirectiveItemNode> actual)
     {
         Assert.Equal(expected.Count, actual.Count);
         for (int i = 0; i < actual.Count; i++)
         {
-            var item = actual[i]; var reference = expected[i];
+            Assert.True(UsingDirectiveNode.Is(actual[i].Tree, actual[i].Index));
+            var item = UsingDirectiveNode.Create(actual[i].Tree, actual[i].Index);
+            var reference = expected[i];
             ParameterShapeAssert.Span(reference.Span, item.Span);
             ParameterShapeAssert.Text(reference.Name!, N(item.Name));
             Assert.Equal(reference.Alias is not null, item.Alias.HasValue);

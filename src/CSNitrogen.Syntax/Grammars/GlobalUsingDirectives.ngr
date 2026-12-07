@@ -1,7 +1,7 @@
 syntax module CSharp.GlobalUsingDirectives
 {
  token GlobalKeyword = "global" !(CSharp.Lexical.IdPart / CSharp.Lexical.ScalarPart / CSharp.Lexical.UnicodePart);
- syntax GlobalUsingDirective = Keyword:GlobalKeyword Directive:CSharp.CompilationUnits.UsingDirective;
+ syntax GlobalUsingDirective = Keyword:GlobalKeyword Directive:CSharp.CompilationUnits.UsingDirectiveItem;
 
  extend syntax CSharp.CompilationUnits.GlobalUsingDirectives
  {
