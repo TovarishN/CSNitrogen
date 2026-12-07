@@ -80,7 +80,7 @@ internal static class CSharp11ScopedPolicy
                     if (!CheckAnnotation(parameter.Scope, parameter.Mode.HasValue ? SyntaxTree.NoNode : parameter.Type.Index) ||
                         !parameter.Mode.HasValue) break;
                     int mode = parameter.Mode.Value.Index;
-                    if (Kind(mode) is "RefThisParameter" or "InThisParameter")
+                    if (Kind(mode) is "RefThisParameter" or "InThisParameter" or "RefReadonlyThisParameter")
                         Error(mode, "An extension receiver must put this before scoped.");
                     if (tree.GetText(mode) is ("ref" or "out") && IsOperatorParameter(node))
                         Error(mode, "An operator parameter cannot be passed by ref or out.");

@@ -77,10 +77,10 @@ internal static class CSharp3DeclarationPolicy
    {
     var parameter=SyntaxView.Cast<FixedParameterNode>(tree,n);
     string mode=parameter.Mode.HasValue?Kind(parameter.Mode.Value.Index):"";
-    bool trailingReceiver=mode is "InThisParameter" or "RefThisParameter";
+    bool trailingReceiver=mode is "InThisParameter" or "RefThisParameter" or "RefReadonlyThisParameter";
     if(!parameter.Receiver.HasValue&&!trailingReceiver)continue;
     bool byReference=version>=new Version(7,2)&&parameter.Mode.HasValue&&
-     (trailingReceiver||mode=="InParameter"||Text(parameter.Mode.Value.Index)=="ref");
+     (trailingReceiver || mode is ("InParameter" or "RefReadonlyParameter") || Text(parameter.Mode.Value.Index) == "ref");
     int method=Ancestor(n,"MethodDeclaration","ConstructorDeclaration","DelegateDeclaration","IndexerDeclaration","OperatorDeclaration","CheckedOperatorDeclaration","CheckedConversionDeclaration","InterfaceMethod");
     if(method<0||Kind(method)!="MethodDeclaration"){Error(n,"An extension receiver requires a method declaration.");continue;}
     var declaration=SyntaxView.Cast<MethodDeclarationNode>(tree,method);
@@ -98,7 +98,8 @@ internal static class CSharp3DeclarationPolicy
        receiverType.Ranks.Count==0 && Kind(receiverType.Element.Index) is "PointerTypeName" or "VoidPointerTypeName" or "FunctionPointerTypeName")valid=false;
     if(!valid)Error(n,version<new Version(7,2)
      ?"The receiver must be the first unmodified, non-pointer parameter of a static method in a non-generic, non-nested static class."
-     :"The receiver must be the first non-pointer parameter of a static method in a non-generic, non-nested static class. A by-reference receiver requires one this modifier, ref or in mode, and no default.");
+     :"The receiver must be the first non-pointer parameter of a static method in a non-generic, non-nested static class. A by-reference receiver requires one this modifier, " +
+       (version.Major >= 12 ? "ref, in or ref readonly" : "ref or in") + " mode, and no default.");
    }
    if(kind=="MemberDeclaration")
    {

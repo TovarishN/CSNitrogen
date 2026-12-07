@@ -2218,10 +2218,28 @@
       "inventoryLine": 42,
       "requires": [],
       "conflicts": [],
-      "grammars": [],
-      "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "grammars": [
+        "Grammars/RefReadonlyParameters.ngr",
+        "Grammars/RefReadonlyFunctionPointerParameters.ngr"
+      ],
+      "policies": [
+        "generated-syntax-context-checks"
+      ],
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/CSharp12RefReadonlyParameterTests.cs",
+        "tests/CSNitrogen.Oracle.Tests/CSharp12RefReadonlyParameterObservationTests.cs"
+      ],
+      "status": "implemented",
+      "scopeNote": "Adds typed ref readonly modifiers to explicit parameters, including indexers, extension receivers, and function-pointer parameters. The function-pointer companion preserves the existing return modifier. Call-site diagnostics, overload resolution, receiver type binding, and metadata require the compiler.",
+      "coverage": {
+        "capabilities": [
+          "csharp12.ref-readonly-parameters",
+          "csharp12.ref-readonly-function-pointer-parameters"
+        ],
+        "policies": [
+          "generated-syntax-context-checks"
+        ]
+      }
     },
     {
       "id": "csharp-12.0.using-aliases-for-any-type",
