@@ -46,6 +46,9 @@ language CSharp13
   grammar ../../Grammars/UsingTypeAliases.ngr;
   grammar ../../Grammars/LambdaOptionalParameters.ngr;
   grammar ../../Grammars/PrimaryConstructors.ngr;
+  grammar ../../Grammars/EscapeSequence.ngr;
+  grammar ../../Grammars/EscapeUtf8Strings.ngr;
+  grammar ../../Grammars/EscapeInterpolatedStrings.ngr;
   grammar ../../Grammars/RefReadonlyParameters.ngr;
   grammar ../../Grammars/RefReadonlyFunctionPointerParameters.ngr;
   grammar ../../Grammars/RawUtf8StringLiterals.ngr;
