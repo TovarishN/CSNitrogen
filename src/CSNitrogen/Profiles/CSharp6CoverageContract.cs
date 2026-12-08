@@ -7,7 +7,7 @@ namespace CSNitrogen.Profiles;
 /// <summary>Admission of the reviewed ECMA-334 sixth-edition normalized syntax snapshot.</summary>
 internal static class CSharp6CoverageContract
 {
-    internal const string ApprovedLedgerSha256 = "c2900561cb0c678a5159fd9eb12009ded7c711cdd9b431aac71fabd920407e2a";
+    internal const string ApprovedLedgerSha256 = "d0ff0d70bc5db075ee39e3f53c29837b58f0c75a7881b6b0187d80c9891edc34";
     internal const string ApprovalResource = "CSNitrogen.csharp6-approval.json";
     private const string Profile = "CSharp6";
     private const string PrimarySha256 = "4b859dfce21f9935f234b48af55c6a9de36e2eda1eb58d3b565e5aab2b44922f";
