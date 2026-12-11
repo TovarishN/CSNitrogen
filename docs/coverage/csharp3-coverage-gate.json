@@ -337,7 +337,7 @@
     ]
   },
   "reviewInputs": {
-    "CSNitrogen.coverage.json": "12a96c7c9d3f4cd9e8f9f8cbdad3945fa2a6fd6507019ec209f7fc6920f6b13a",
+    "CSNitrogen.coverage.json": "57103dd6be8a2e69aeadbc80a059d74c20cfa571046152e7124304bb9cd1c007",
     "CSNitrogen.csharp3-evidence.declaration-production-cases.json": "3d6e84dc39f5d36e5f1b0c2aeefb816a63dda56e262a0065835f4c62ed0c117d",
     "CSNitrogen.csharp3-evidence.expression-production-cases.json": "ed5ec61b89a1af6db35e771742dc11c4d0ff38a803db790bfa7ef108920d00ef",
     "CSNitrogen.csharp3-evidence.finite-alternative-cases.json": "1f57a55da4a3e8e6deb9d879137c5f169eb180a23b9bb65930d7fda44615425c",
@@ -509,9 +509,9 @@
     "CSNitrogen.source.Preprocessing/DirectiveScanner.cs": "ef66028bcf6309d3ec4a4349f48203b8a28c9e59fcc6ede42fc183361220bd18",
     "CSNitrogen.source.Preprocessing/PreprocessRequest.cs": "c08dd55af7403cd37d269b6000489137878630db6fcaf9e26e827131763e9862",
     "CSNitrogen.source.Preprocessing/PreprocessResult.cs": "d045fdeaaec276820276a311ab5ed303552c0db03d32baf9fa04ed9da74eefd6",
-    "CSNitrogen.source.Profiles/CSharp4CoverageContract.cs": "ab593e5a6156802edb5e82255e55b0344558effa1bbdf61533d12e7e1678cf5e",
-    "CSNitrogen.source.Profiles/CSharp5CoverageContract.cs": "788464836fbf144e27b2798ae2b664220539eba9504fc26443bbbfed100db2eb",
-    "CSNitrogen.source.Profiles/CSharp6CoverageContract.cs": "833787ba2c76b1c4b9d46cf05be033af31c445f7205418fa6dcc669ae2c1393c",
+    "CSNitrogen.source.Profiles/CSharp4CoverageContract.cs": "55e63a468337a65b7eabf3a2413e54bd962331f50123b987ecc7c41da3ee10db",
+    "CSNitrogen.source.Profiles/CSharp5CoverageContract.cs": "d61ff48b98f9941cf6d57791a578eadfa808ea69a45d41aeca8250942f65e93c",
+    "CSNitrogen.source.Profiles/CSharp6CoverageContract.cs": "771cf715260c48af528b01bf4f530326edf956224f8e4a9e834278e184d57915",
     "CSNitrogen.source.Profiles/ContractJson.cs": "45f174833c6a0354a328df29d600cfdce97cbd9f870d1f7cf43143b35dfd22cd",
     "CSNitrogen.source.Profiles/CoverageContract.cs": "500657ca8422479f783c9137bbc3c6cef9f37b043c421792233d727564a6a948",
     "CSNitrogen.source.Profiles/CoverageHash.cs": "9701a4e33ba66b6f87a01fe604b24e4935ad7731ba91c62312d72df47ffdd686",
