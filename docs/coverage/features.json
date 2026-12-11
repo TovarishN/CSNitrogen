@@ -2510,20 +2510,24 @@
       "requires": [],
       "conflicts": [],
       "grammars": [
-        "Grammars/RefStructDeclarations.ngr"
+        "Grammars/RefStructDeclarations.ngr",
+        "Grammars/AllowsRefStruct.ngr"
       ],
       "policies": [
         "generated-syntax-context-checks"
       ],
       "fixtures": [
         "tests/CSNitrogen.Tests/Syntax/CSharp72RefStructTests.cs",
-        "tests/CSNitrogen.Oracle.Tests/CSharp7ReleaseObservationTests.cs"
+        "tests/CSNitrogen.Oracle.Tests/CSharp7ReleaseObservationTests.cs",
+        "tests/CSNitrogen.Tests/Syntax/CSharp13AllowsRefStructTests.cs",
+        "tests/CSNitrogen.Oracle.Tests/CSharp13AllowsRefStructObservationTests.cs"
       ],
       "status": "implemented",
-      "scopeNote": "The interface list on a ref struct is admitted from C# 13. Interface implementation, conversions and ref safety require binding.",
+      "scopeNote": "C# 13 admits interface lists on ref structs and the allows ref struct anti-constraint on generic parameters. The parser checks source-local ordering and class constraint conflicts. Interface implementation, generic substitution, conversions and ref safety require compiler binding.",
       "coverage": {
         "capabilities": [
-          "csharp72.ref-struct-declarations"
+          "csharp72.ref-struct-declarations",
+          "csharp13.allows-ref-struct"
         ],
         "policies": [
           "generated-syntax-context-checks"

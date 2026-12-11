@@ -874,9 +874,23 @@ internal static class CSharpDeclarationPolicy
             {
                 var items=SyntaxView.Cast<ConstraintClauseNode>(tree,node).Items;
                 bool hasStruct=false;foreach(var item in items)hasStruct |= Text(item.Index).Trim()=="struct";
+                bool AllowsRefStruct(int constraint) => constraint >= 0 && tree.ChildCount(constraint) > 0 &&
+                    AllowsRefStructConstraintConstraintExtension.Is(tree, tree.Child(constraint, 0));
+                int lastConstructorPosition = items.Count - 1;
+                if (lastConstructorPosition >= 0 && AllowsRefStruct(items[lastConstructorPosition].Index))
+                    lastConstructorPosition--;
+                bool hasClassConstraint = false;
                 for(int i=0;i<items.Count;i++)
                 {
-                    string text=Text(items[i].Index).Trim();
+                    int item = items[i].Index;
+                    if (AllowsRefStruct(item))
+                    {
+                        if (i != items.Count - 1) Error(item, "The allows ref struct anti-constraint must be last.");
+                        if (hasClassConstraint) Error(item, "The allows ref struct anti-constraint cannot be combined with a class constraint.");
+                        continue;
+                    }
+                    string text=Text(item).Trim();
+                    hasClassConstraint |= text == "class";
                     if((text is "class" or "struct") && i!=0)Error(items[i].Index,"A class or struct constraint must be first.");
                     int first=FirstLeaf(items[i].Index);
                     if(Text(first)=="new" && hasStruct)
@@ -887,6 +901,7 @@ internal static class CSharpDeclarationPolicy
                         string constraintKind = Kind(part);
                         if (constraintKind is ("NullableClassConstraint" or "NotNullConstraint" or "UnmanagedConstraintCandidate"))
                         {
+                            hasClassConstraint |= constraintKind == "NullableClassConstraint";
                             if (version.Major >= 8 && i != 0)
                                 Error(items[i].Index, "A primary constraint must be first.");
                             break;
@@ -910,7 +925,7 @@ internal static class CSharpDeclarationPolicy
                         }
                         for(int child=tree.ChildCount(part)-1;child>=0;child--){int c=tree.Child(part,child);if(c!=SyntaxTree.NoNode)pending.Push(c);}
                     }
-                    if(Text(first)=="new" && i!=items.Count-1)
+                    if(Text(first)=="new" && i!=lastConstructorPosition)
                         Error(items[i].Index,"A constructor constraint must be last.");
                 }
             }
