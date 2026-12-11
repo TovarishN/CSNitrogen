@@ -1,3 +1,4 @@
+using System.Globalization;
 using CSNitrogen.Syntax;
 using Nitrogen;
 namespace CSNitrogen.Parsing;
@@ -26,8 +27,41 @@ internal static class CSharp6ContextPolicy
   // §11.7.3: a format colon is recognised when it is not nested in any bracket within the interpolation, so an
   // unparenthesized conditional's colon would start the format and leave its condition incomplete. One in-order walk
   // per interpolation tracks bracket depth over its own tokens; nested interpolations are walked separately.
+  static bool IsFormatWhitespace(char value) => char.IsWhiteSpace(value) || value=='\uFEFF';
+
+  static bool EndsWithFormatWhitespace(ReadOnlySpan<char> text)
+  {
+   if(text.IsEmpty)return false;
+   if(IsFormatWhitespace(text[^1]))return true;
+   int slash=text.LastIndexOf('\\');
+   if(slash<0||slash==text.Length-1)return false;
+   int start=slash;
+   while(start>0&&text[start-1]=='\\')start--;
+   if(((slash-start)&1)!=0)return false;
+
+   var escape=text[(slash+1)..];
+   if(escape.Length==1)return escape[0] is 'f' or 'n' or 'r' or 't' or 'v';
+   var digits=escape[1..];
+   bool validWidth=escape[0] switch
+   {
+    'u'=>digits.Length==4,
+    'U'=>digits.Length==8,
+    'x'=>digits.Length is >=1 and <=4,
+    _=>false
+   };
+   return validWidth&&uint.TryParse(digits,NumberStyles.HexNumber,CultureInfo.InvariantCulture,out uint scalar)
+       &&scalar<=char.MaxValue&&IsFormatWhitespace((char)scalar);
+  }
+  static bool IsInterpolation(string kind) => kind is "Interpolation" or "EscapeInterpolation";
   void CheckInterpolation(int interpolation)
   {
+   if(EscapeInterpolationNode.Is(tree,interpolation)&&tree.ChildCount(interpolation)>=3)
+   {
+    var format=EscapeInterpolationNode.Create(tree,interpolation).Format;
+    if(format.HasValue&&EndsWithFormatWhitespace(tree.GetText(format.Value.Index)))
+     Error("CSN2062",format.Value.Index,"An interpolation format cannot end with whitespace.");
+   }
+
    var unnested=new List<int>();int depth=0;
    void Walk(int node)
    {
@@ -43,7 +77,7 @@ internal static class CSharp6ContextPolicy
      else if(c==':'&&depth==0&&tree.Parent(node) is int owner&&owner>=0&&Kind(owner) is "ConditionalExpression" or "ConditionalExpressionWithElementAccess" or "RefConditionalExpression")unnested.Add(owner);
      return;
     }
-    for(int i=0;i<count;i++){int child=tree.Child(node,i);if(child!=SyntaxTree.NoNode&&Kind(child)!="Interpolation")Walk(child);}
+    for(int i=0;i<count;i++){int child=tree.Child(node,i);if(child!=SyntaxTree.NoNode&&!IsInterpolation(Kind(child)))Walk(child);}
    }
    Walk(interpolation);
    var set=unnested.ToHashSet();
@@ -57,7 +91,7 @@ internal static class CSharp6ContextPolicy
   for(int n=0;n<tree.NodeCount;n++)
   {
    string kind=Kind(n);
-   if(kind=="Interpolation")CheckInterpolation(n);
+   if(IsInterpolation(kind))CheckInterpolation(n);
    else if(kind=="PropertyInitializer")
    {
     // §14.7.4: only an automatically implemented property (every accessor body a semicolon, not abstract or extern) has an initializer.

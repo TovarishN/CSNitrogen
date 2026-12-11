@@ -2335,10 +2335,30 @@
       "inventoryLine": 25,
       "requires": [],
       "conflicts": [],
-      "grammars": [],
-      "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "grammars": [
+        "Grammars/EscapeSequence.ngr",
+        "Grammars/EscapeUtf8Strings.ngr",
+        "Grammars/EscapeInterpolatedStrings.ngr"
+      ],
+      "policies": [
+        "generated-syntax-context-checks"
+      ],
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/CSharp13EscapeSequenceTests.cs",
+        "tests/CSNitrogen.Oracle.Tests/CSharp13EscapeSequenceObservationTests.cs"
+      ],
+      "status": "implemented",
+      "scopeNote": "Adds the lowercase ESC escape to character, regular, UTF-8 and regular interpolated literal syntax. Verbatim and raw text keep their existing interpretation. Literal decoding and UTF-8 encoding require the compiler.",
+      "coverage": {
+        "capabilities": [
+          "csharp13.esc-escape-sequence",
+          "csharp13.esc-utf8-strings",
+          "csharp13.esc-interpolated-strings"
+        ],
+        "policies": [
+          "generated-syntax-context-checks"
+        ]
+      }
     },
     {
       "id": "csharp-13.0.implicit-indexer-access-in-object-initializers",
