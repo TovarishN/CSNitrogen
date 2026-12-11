@@ -48,6 +48,7 @@ language CSharp13
   grammar ../../Grammars/NamedParamsTypes.ngr;
   grammar ../../Grammars/PrimaryConstructors.ngr;
   grammar ../../Grammars/ScopedParamsCollections.ngr;
+  grammar ../../Grammars/PartialProperties.ngr;
   grammar ../../Grammars/EscapeSequence.ngr;
   grammar ../../Grammars/EscapeUtf8Strings.ngr;
   grammar ../../Grammars/EscapeInterpolatedStrings.ngr;
