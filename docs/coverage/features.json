@@ -2445,10 +2445,28 @@
       "inventoryLine": 29,
       "requires": [],
       "conflicts": [],
-      "grammars": [],
-      "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "grammars": [
+        "Grammars/NamedParamsTypes.ngr",
+        "Grammars/ScopedParamsCollections.ngr"
+      ],
+      "policies": [
+        "generated-syntax-context-checks"
+      ],
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/CSharp13ParamsCollectionsTests.cs",
+        "tests/CSNitrogen.Oracle.Tests/CSharp13ParamsCollectionsObservationTests.cs"
+      ],
+      "status": "implemented",
+      "scopeNote": "Named params types also parse in C# 12 so the compiler can resolve array aliases. C# 13 adds params scoped in ordinary declarations and lambdas. The compiler determines collection eligibility, ref-like eligibility, expansion and overload resolution.",
+      "coverage": {
+        "capabilities": [
+          "csharp12.named-params-types",
+          "csharp13.params-collections"
+        ],
+        "policies": [
+          "generated-syntax-context-checks"
+        ]
+      }
     },
     {
       "id": "csharp-13.0.partial-properties",

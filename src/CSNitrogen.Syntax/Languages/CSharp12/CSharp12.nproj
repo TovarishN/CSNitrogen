@@ -45,6 +45,7 @@ language CSharp12
   grammar ../../Grammars/CollectionExpressions.ngr;
   grammar ../../Grammars/UsingTypeAliases.ngr;
   grammar ../../Grammars/LambdaOptionalParameters.ngr;
+  grammar ../../Grammars/NamedParamsTypes.ngr;
   grammar ../../Grammars/PrimaryConstructors.ngr;
   grammar ../../Grammars/RefReadonlyParameters.ngr;
   grammar ../../Grammars/RefReadonlyFunctionPointerParameters.ngr;

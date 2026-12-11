@@ -29,7 +29,9 @@ internal static class CSharpDeclarationPolicy
         while (pending.TryPop(out int node))
         {
             if (ParameterArrayNode.Is(tree, node) ||
-                AnnotatedParameterArrayAdditionalParameterArray.Is(tree, node)) return -1;
+                AnnotatedParameterArrayAdditionalParameterArray.Is(tree, node) ||
+                NamedParamsParameterAdditionalParameterArray.Is(tree, node) ||
+                ScopedParamsParameterNode.Is(tree, node)) return -1;
             if (FixedParameterNode.Is(tree, node))
             {
                 count++;
@@ -71,6 +73,15 @@ internal static class CSharpDeclarationPolicy
             for (int parent=tree.Parent(node);parent>=0;parent=tree.Parent(parent))
                 if (kinds.Contains(Kind(parent),StringComparer.Ordinal)) return parent;
             return -1;
+        }
+        bool IsOperatorParameter(int node)
+        {
+            int list = Ancestor(node, "ParameterList", "IndexerParameterList", "OptionalLambdaSignature");
+            int owner = list < 0 || Kind(list) != "ParameterList" ? SyntaxTree.NoNode : tree.Parent(list);
+            return owner >= 0 && Kind(owner) is ("OperatorDeclaration" or "ConversionDeclaration" or
+                "CheckedOperatorDeclaration" or "CheckedConversionDeclaration" or
+                "ExplicitInterfaceOperatorDeclaration" or "ExplicitInterfaceCheckedOperatorDeclaration" or
+                "ExplicitInterfaceConversionDeclaration" or "ExplicitInterfaceCheckedConversionDeclaration");
         }
         bool HasModifier(SyntaxList<ModifierNode> modifiers, string name)
         {
@@ -118,7 +129,8 @@ internal static class CSharpDeclarationPolicy
             var pending=new Stack<int>();pending.Push(root);
             while(pending.TryPop(out int node))
             {
-                if(Kind(node) is "FixedParameter" or "ParameterArray" or "AnnotatedParameterArray")return true;
+                if (Kind(node) is "FixedParameter" or "ParameterArray" or "AnnotatedParameterArray" or
+                    "NamedParamsParameter" or "ScopedParamsParameter") return true;
                 for(int child=0;child<tree.ChildCount(node);child++){int c=tree.Child(node,child);if(c!=SyntaxTree.NoNode)pending.Push(c);}
             }
             return false;
@@ -784,6 +796,9 @@ internal static class CSharpDeclarationPolicy
                 });
                 if(!parameters)Error(node,"Constraint clauses require type parameters on the owning declaration.");
             }
+            if (kind is ("NamedParamsParameter" or "ScopedParamsParameter") && IsOperatorParameter(node))
+                Error(node, "An operator parameter cannot have the params modifier.");
+
             if (version.Major >= 2 && kind == "FixedParameter")
             {
                 var parameter = FixedParameterNode.Create(tree, node);
@@ -793,16 +808,8 @@ internal static class CSharpDeclarationPolicy
                     if (Kind(mode) is not ("InParameter" or "RefReadonlyParameter") &&
                         Ancestor(node, "IndexerParameterList") >= 0)
                         Error(node, "Indexer parameters cannot have ref or out modifiers.");
-                    if (RefReadonlyParameterNode.Is(tree, mode))
-                    {
-                        int list = Ancestor(node, "ParameterList");
-                        int owner = list < 0 ? SyntaxTree.NoNode : tree.Parent(list);
-                        if (owner >= 0 && Kind(owner) is ("OperatorDeclaration" or "ConversionDeclaration" or
-                            "CheckedOperatorDeclaration" or "CheckedConversionDeclaration" or
-                            "ExplicitInterfaceOperatorDeclaration" or "ExplicitInterfaceCheckedOperatorDeclaration" or
-                            "ExplicitInterfaceConversionDeclaration" or "ExplicitInterfaceCheckedConversionDeclaration"))
-                            Error(mode, "An operator parameter cannot be passed by ref readonly.");
-                    }
+                    if (RefReadonlyParameterNode.Is(tree, mode) && IsOperatorParameter(node))
+                        Error(mode, "An operator parameter cannot be passed by ref readonly.");
                 }
             }
             if(kind=="ConstraintClause")
