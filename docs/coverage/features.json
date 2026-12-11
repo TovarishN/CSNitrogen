@@ -2315,15 +2315,18 @@
       "title": "Better conversion from collection expression element",
       "introduced": "13.0",
       "classification": "semantic-or-tooling",
-      "reviewed": false,
+      "reviewed": true,
       "reference": "https://github.com/dotnet/csharplang/blob/main/proposals/csharp-13.0/collection-expressions-better-conversion.md",
       "inventoryLine": 34,
       "requires": [],
       "conflicts": [],
       "grammars": [],
       "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "fixtures": [
+        "tests/CSNitrogen.Oracle.Tests/CSharp13BindingBoundaryTests.cs"
+      ],
+      "status": "unimplemented",
+      "scopeNote": "Existing collection expressions and overload declarations represent the source. Comparing element conversions and selecting an overload require compiler binding."
     },
     {
       "id": "csharp-13.0.esc-escape-sequence",
@@ -2383,45 +2386,54 @@
       "title": "Lock object",
       "introduced": "13.0",
       "classification": "semantic-or-tooling",
-      "reviewed": false,
+      "reviewed": true,
       "reference": "https://github.com/dotnet/csharplang/blob/main/proposals/csharp-13.0/lock-object.md",
       "inventoryLine": 27,
       "requires": [],
       "conflicts": [],
       "grammars": [],
       "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "fixtures": [
+        "tests/CSNitrogen.Oracle.Tests/CSharp13BindingBoundaryTests.cs"
+      ],
+      "status": "unimplemented",
+      "scopeNote": "Existing lock statement syntax represents this feature. Resolving System.Threading.Lock and selecting scope-based lowering depend on compiler binding."
     },
     {
       "id": "csharp-13.0.method-group-natural-type-improvements",
       "title": "Method group natural type improvements",
       "introduced": "13.0",
       "classification": "semantic-or-tooling",
-      "reviewed": false,
+      "reviewed": true,
       "reference": "https://github.com/dotnet/csharplang/blob/main/proposals/csharp-13.0/method-group-natural-type-improvements.md",
       "inventoryLine": 26,
       "requires": [],
       "conflicts": [],
       "grammars": [],
       "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "fixtures": [
+        "tests/CSNitrogen.Oracle.Tests/CSharp13BindingBoundaryTests.cs"
+      ],
+      "status": "unimplemented",
+      "scopeNote": "Existing member and variable declaration syntax represents natural method groups. Pruning generic candidates and inferring a delegate type require compiler binding."
     },
     {
       "id": "csharp-13.0.overload-resolution-priority",
       "title": "Overload resolution priority",
       "introduced": "13.0",
       "classification": "semantic-or-tooling",
-      "reviewed": false,
+      "reviewed": true,
       "reference": "https://github.com/dotnet/csharplang/blob/main/proposals/csharp-13.0/overload-resolution-priority.md",
       "inventoryLine": 32,
       "requires": [],
       "conflicts": [],
       "grammars": [],
       "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "fixtures": [
+        "tests/CSNitrogen.Oracle.Tests/CSharp13BindingBoundaryTests.cs"
+      ],
+      "status": "unimplemented",
+      "scopeNote": "Existing attributes and invocation expressions represent this feature. Attribute applicability and overload selection require compiler binding."
     },
     {
       "id": "csharp-13.0.params-collections",
