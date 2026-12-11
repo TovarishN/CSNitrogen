@@ -50,6 +50,7 @@ language CSharp13
   grammar ../../Grammars/ScopedParamsCollections.ngr;
   grammar ../../Grammars/PartialProperties.ngr;
   grammar ../../Grammars/AllowsRefStruct.ngr;
+  grammar ../../Grammars/AwaitReferenceForeach.ngr;
   grammar ../../Grammars/EscapeSequence.ngr;
   grammar ../../Grammars/EscapeUtf8Strings.ngr;
   grammar ../../Grammars/EscapeInterpolatedStrings.ngr;
@@ -104,6 +105,7 @@ language CSharp13
   grammar ../../Grammars/RefStructDeclarations.ngr;
   grammar ../../Grammars/RefConditionals.ngr;
   grammar ../../Grammars/RefReassignment.ngr;
+  grammar ../../Grammars/ReferenceForeach.ngr;
   grammar ../../Grammars/UnmanagedConstraints.ngr;
   grammar ../../Grammars/StackAllocationInitializers.ngr;
   grammar ../../Grammars/NullCoalescingAssignment.ngr;

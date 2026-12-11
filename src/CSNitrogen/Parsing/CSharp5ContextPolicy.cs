@@ -67,8 +67,32 @@ internal static class CSharp5ContextPolicy
   return leading>=0?leading:UnsafePart(local.Trailing);
  }
 
+ internal static bool IntroducesUnsafeContext(SyntaxTree tree,int node)
+ {
+  bool HasUnsafe(SyntaxList<ModifierNode> modifiers)
+  {
+   foreach(var modifier in modifiers)
+    if(UnsafeModifierModifier.Is(tree,modifier.Index))return true;
+   return false;
+  }
+
+  return tree.Language!.GetKindName(tree.Kind(node)) switch
+  {
+   "UnsafeBlock"=>true,
+   "MemberDeclaration"=>HasUnsafe(MemberDeclarationNode.Create(tree,node).Modifiers),
+   "ClassDeclaration"=>HasUnsafe(ClassDeclarationNode.Create(tree,node).Modifiers),
+   "StructDeclaration"=>HasUnsafe(StructDeclarationNode.Create(tree,node).Modifiers),
+   "RecordDeclaration"=>HasUnsafe(RecordDeclarationNode.Create(tree,node).Modifiers),
+   "InterfaceDeclaration"=>HasUnsafe(InterfaceDeclarationNode.Create(tree,node).Modifiers),
+   "DelegateDeclaration"=>HasUnsafe(DelegateDeclarationNode.Create(tree,node).Modifiers),
+   "SynchronousLocalFunction" or "AsynchronousLocalFunction" or "ExternLocalFunction"=>UnsafeLocalModifier(tree,node)>=0,
+   _=>false,
+  };
+ }
+
  internal static bool IsAwaitOperation(string kind) => kind is "AwaitExpression" or "AwaitUsingDeclaration" or
-  "AwaitUsingStatement" or "AwaitForeachStatement" or "AwaitDeconstructingForeachStatement" or "AwaitScopedReferenceForeachStatement";
+  "AwaitUsingStatement" or "AwaitForeachStatement" or "AwaitReferenceForeachStatement" or
+  "AwaitDeconstructingForeachStatement" or "AwaitScopedReferenceForeachStatement";
 
  internal static IReadOnlyList<ParseIssue> Check(SyntaxTree tree,Version version,IReadOnlySet<int>? safeIteratorBodies=null)
  {
@@ -88,8 +112,6 @@ internal static class CSharp5ContextPolicy
    return -1;
   }
   int Member(int n)=>ContainingMember(tree,n);
-  bool Has(SyntaxList<ModifierNode> modifiers,string kind)
-  {foreach(var modifier in modifiers)if(Kind(modifier.Index)==kind)return true;return false;}
   bool Async(int owner)=>owner>=0&&(Kind(owner)=="TopLevelStatementSequence"||IsAsyncFunction(tree,owner));
   int Body(int owner)=>Kind(owner) switch
   {
@@ -132,19 +154,7 @@ internal static class CSharp5ContextPolicy
    for(int p=tree.Parent(n);p>=0;p=tree.Parent(p))
    {
     if(safeIteratorBodies?.Contains(p)==true)return false;
-    bool marked=Kind(p) switch
-    {
-     "UnsafeBlock"=>true,
-     "MemberDeclaration"=>Has(SyntaxView.Cast<MemberDeclarationNode>(tree,p).Modifiers,"UnsafeModifier"),
-     "ClassDeclaration"=>Has(SyntaxView.Cast<ClassDeclarationNode>(tree,p).Modifiers,"UnsafeModifier"),
-     "StructDeclaration"=>Has(SyntaxView.Cast<StructDeclarationNode>(tree,p).Modifiers,"UnsafeModifier"),
-     "RecordDeclaration"=>Has(RecordDeclarationNode.Create(tree,p).Modifiers,"UnsafeModifier"),
-     "InterfaceDeclaration"=>Has(SyntaxView.Cast<InterfaceDeclarationNode>(tree,p).Modifiers,"UnsafeModifier"),
-     "DelegateDeclaration"=>Has(SyntaxView.Cast<DelegateDeclarationNode>(tree,p).Modifiers,"UnsafeModifier"),
-     "SynchronousLocalFunction" or "AsynchronousLocalFunction" or "ExternLocalFunction"=>UnsafeLocalModifier(tree,p)>=0,
-     _=>false,
-    };
-    if(marked)return true;
+    if(IntroducesUnsafeContext(tree,p))return true;
    }
    return false;
   }
@@ -171,6 +181,7 @@ internal static class CSharp5ContextPolicy
      "AwaitUsingDeclaration"=>AwaitUsingDeclarationStatement.Create(tree,n).Await.Index,
      "AwaitUsingStatement"=>AwaitUsingStatementEmbeddedStatement.Create(tree,n).Await.Index,
      "AwaitForeachStatement"=>AwaitForeachStatementEmbeddedStatement.Create(tree,n).Await.Index,
+     "AwaitReferenceForeachStatement"=>AwaitReferenceForeachStatementEmbeddedStatementExtension.Create(tree,n).Await.Index,
      "AwaitScopedReferenceForeachStatement"=>AwaitScopedReferenceForeachStatementEmbeddedStatementExtension.Create(tree,n).Await.Index,
      "AwaitDeconstructingForeachStatement"=>AwaitDeconstructingForeachStatementEmbeddedStatement.Create(tree,n).Await.Index,
      _=>AwaitExpressionExpression.Create(tree,n).Keyword.Index,
@@ -205,6 +216,11 @@ internal static class CSharp5ContextPolicy
     foreach(var modifier in SyntaxView.Cast<MemberDeclarationNode>(tree,Member(n)).Modifiers)
      if(Kind(modifier.Index)=="AsyncModifier")Error("CSN2053",modifier.Index,"A method with a semicolon body cannot have the async modifier.");
    }
+   else if(kind=="ScopedParamsParameter" && Async(Function(n)))
+   {
+    int scope=ScopedParamsParameterNode.Create(tree,n).Scope.Index;
+    Error("CSN2052",scope,"An async function cannot have a scoped parameter of ref struct type.");
+   }
    else if(kind is "FixedParameter" or "AnonymousParameter")
    {
     owner=Function(n);if(!Async(owner))continue;
@@ -216,13 +232,13 @@ internal static class CSharp5ContextPolicy
      :"The formal parameter list of an async function cannot contain ref or out parameters.");
     else if(scope.HasValue)
      Error("CSN2052",scope.Value.Index,"An async function cannot have a scoped parameter of ref struct type.");
-    if(ExternLocalFunctionLocalFunctionDeclaration.Is(tree,owner)&&kind=="FixedParameter")
+    if(version.Major>=13||ExternLocalFunctionLocalFunctionDeclaration.Is(tree,owner)&&kind=="FixedParameter")
     {
-     var parameter=FixedParameterNode.Create(tree,n);
-     if(SyntaxView.TryCast<TypeSyntaxTypeReference>(tree,parameter.Type.Index,out var type)&&
-      tree.ChildCount(type.Index)>=2&&type.Element.Index>=0&&type.Ranks.Count==0&&
-      Kind(type.Element.Index) is ("PointerTypeName" or "VoidPointerTypeName" or "FunctionPointerTypeName"))
-      Error("CSN2052",type.Index,"The formal parameter list of an async function cannot contain pointer parameters.");
+     int type=kind=="FixedParameter"
+      ? FixedParameterNode.Create(tree,n).Type.Index
+      : AnonymousParameterNode.Create(tree,n).Type.Index;
+     if(CSharpSyntaxPolicy.IsDirectPointerType(tree,type))
+      Error("CSN2052",type,"The formal parameter list of an async function cannot contain pointer parameters.");
     }
    }
   }

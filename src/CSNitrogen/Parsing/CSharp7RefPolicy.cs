@@ -6,7 +6,7 @@ namespace CSNitrogen.Parsing;
 /// <summary>Source-local ref restrictions. Referent binding, writability and escape analysis are separate.</summary>
 internal static class CSharp7RefPolicy
 {
-    internal static bool IsRefLocal(string kind) => kind is "RefLocalStatement" or "ReadonlyRefLocalStatement" or "RefForInitializer" or "ScopedReferenceDeclaration" or "ScopedReferenceForeach";
+    internal static bool IsRefLocal(string kind) => kind is "RefLocalStatement" or "ReadonlyRefLocalStatement" or "RefForInitializer" or "ReferenceForeach" or "ScopedReferenceDeclaration" or "ScopedReferenceForeach";
 
     internal static bool IsInputParameter(SyntaxTree tree, int node)
     {

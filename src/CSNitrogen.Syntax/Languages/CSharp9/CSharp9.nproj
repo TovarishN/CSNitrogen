@@ -74,6 +74,7 @@ language CSharp9
   grammar ../../Grammars/RefStructDeclarations.ngr;
   grammar ../../Grammars/RefConditionals.ngr;
   grammar ../../Grammars/RefReassignment.ngr;
+  grammar ../../Grammars/ReferenceForeach.ngr;
   grammar ../../Grammars/UnmanagedConstraints.ngr;
   grammar ../../Grammars/StackAllocationInitializers.ngr;
   grammar ../../Grammars/NullCoalescingAssignment.ngr;

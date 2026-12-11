@@ -442,6 +442,7 @@ public static class CSharpSyntaxPolicy
         }
 
         var iterators=new HashSet<int>();
+        var iteratorIndexers=new HashSet<int>();
         for(int node=0;node<tree.NodeCount;node++)
         {
             string kind=Kind(node);
@@ -464,7 +465,17 @@ public static class CSharpSyntaxPolicy
             if (iterators.Add(owner))
             {
                 if (safeBodies is not null && IteratorBody(owner) is var body && body >= 0)
+                {
                     safeBodies.Add(body);
+                    if (Kind(owner) == "Accessor")
+                        for (int parent = tree.Parent(owner); parent >= 0; parent = tree.Parent(parent))
+                        {
+                            if (Kind(parent) == "PropertyDeclaration") break;
+                            if (Kind(parent) != "IndexerDeclaration") continue;
+                            iteratorIndexers.Add(parent);
+                            break;
+                        }
+                }
                 if (version.Major is >= 7 and < 13 && UnsafeModifier(owner) is var modifier && modifier >= 0)
                     issues.Add(UnavailableFeature("The unsafe modifier on an iterator declaration requires C# 13.",tree.Span(modifier)));
             }
@@ -492,21 +503,57 @@ public static class CSharpSyntaxPolicy
             if (unsafeYieldReturn) Error(node,"A yield return statement cannot occur in an unsafe block.");
         }
         if (iterators.Count == 0) return;
+
+        bool InSafeIteratorContext(int node)
+        {
+            for (int parent = tree.Parent(node); parent >= 0; parent = tree.Parent(parent))
+            {
+                if (Kind(parent) == "TypeOfExpression" || CSharp5ContextPolicy.IntroducesUnsafeContext(tree, parent))
+                    return false;
+                if (safeBodies?.Contains(parent) == true) return true;
+            }
+            return false;
+        }
+
+        bool IsIteratorIndexerParameter(int node, int owner)
+        {
+            for (int parent = tree.Parent(node); parent >= 0 && parent != owner; parent = tree.Parent(parent))
+                if (Kind(parent) == "IndexerParameterList")
+                    return iteratorIndexers.Contains(tree.Parent(parent));
+            return false;
+        }
+
         for(int node=0;node<tree.NodeCount;node++)
         {
             string kind=Kind(node);
+            if (version.Major >= 7 && kind is ("PointerTypeName" or "VoidPointerTypeName" or "PointerNonArrayType" or
+                "FunctionPointerType" or "PointerIndirectionExpression" or "PointerMemberExpression" or
+                "GenericPointerMemberExpression" or "AddressExpression"))
+            {
+                if (tree.Parent(node) >= 0 && Kind(tree.Parent(node)) == "PointerTypeName") continue;
+                if (safeBodies is not null && InSafeIteratorContext(node))
+                    Error(node,"Pointer syntax in an iterator body requires an explicit unsafe context.");
+                else if (safeBodies is null && iterators.Contains(Owner(node, inheritAnonymousUnsafeContext: true)))
+                    issues.Add(UnavailableFeature("Pointer syntax in an iterator body requires C# 13.",tree.Span(node)));
+                continue;
+            }
             if(kind is not ("FixedParameter" or "JumpStatement" or "RefReturnStatement" or "UnsafeBlock"))continue;
             // Before C# 13 anonymous functions inherit their enclosing iterator's unsafe restriction.
             bool inheritAnonymousUnsafeContext=kind=="UnsafeBlock" && version.Major is >=7 and <13;
             int owner=Owner(node,inheritAnonymousUnsafeContext);
-            if(!iterators.Contains(owner))continue;
+            bool ownedByIterator = iterators.Contains(owner);
             if(kind=="FixedParameter")
             {
                 var parameter=SyntaxView.Cast<FixedParameterNode>(tree,node);
+                if (safeBodies is not null && IsDirectPointerType(tree, parameter.Type.Index) &&
+                    (ownedByIterator || IsIteratorIndexerParameter(node,owner)))
+                    Error(parameter.Type.Index,"An iterator cannot declare a pointer parameter.");
+                if (!ownedByIterator) continue;
                 if(parameter.Mode.HasValue && (version.Major<7 ||
                     (!CSharp7RefPolicy.IsInputParameter(tree,node) && !CSharp5ContextPolicy.IsAsyncFunction(tree,owner))))
                     Error(node,"An iterator member cannot declare ref or out parameters.");
             }
+            if (!ownedByIterator) continue;
             if(kind=="JumpStatement")
             {
                 int first=node;while(first!=SyntaxTree.NoNode && tree.ChildCount(first)>0)first=tree.Child(first,0);
@@ -516,6 +563,15 @@ public static class CSharpSyntaxPolicy
             if(kind=="UnsafeBlock" && version.Major<13)Error(node,"An iterator block cannot contain an unsafe context.");
         }
     }
+    internal static bool IsDirectPointerType(SyntaxTree tree, int node)
+    {
+        if (!TypeSyntaxTypeReference.Is(tree, node) || tree.ChildCount(node) < 2) return false;
+        var type = TypeSyntaxTypeReference.Create(tree, node);
+        return type.Ranks.Count == 0 && type.Element.Index >= 0 &&
+            tree.Language!.GetKindName(tree.Kind(type.Element.Index)) is
+                ("PointerTypeName" or "VoidPointerTypeName" or "FunctionPointerTypeName");
+    }
+
     internal static ParseIssue UnavailableFeature(string message, TextSpan span) =>
         new("CSN2003", message, span, IssueCategory.UnavailableFeature);
 
