@@ -97,6 +97,8 @@ internal static class CSharp6ContextPolicy
     // §14.7.4: only an automatically implemented property (every accessor body a semicolon, not abstract or extern) has an initializer.
     int property=Ancestor(n,"PropertyDeclaration"),member=Ancestor(n,"MemberDeclaration");
     if(property<0)continue;
+    if(member>=0 && CSharpDeclarationPolicy.FindPartialPropertyModifier(tree,
+         MemberDeclarationNode.Create(tree,member).Modifiers)>=0)continue;
     bool automatic=true;
     foreach(var accessor in SyntaxView.Cast<PropertyDeclarationNode>(tree,property).Accessors)if(Text(accessor.Body.Index)!=";")automatic=false;
     if(member>=0)foreach(var modifier in SyntaxView.Cast<MemberDeclarationNode>(tree,member).Modifiers)if(Text(modifier.Index) is "abstract" or "extern")automatic=false;

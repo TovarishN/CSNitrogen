@@ -138,7 +138,8 @@ internal static class CSharp3DeclarationPolicy
    {
     var property=SyntaxView.Cast<PropertyDeclarationNode>(tree,n);int member=Ancestor(n,"MemberDeclaration");
     if(member<0)continue;var modifiers=SyntaxView.Cast<MemberDeclarationNode>(tree,member).Modifiers;
-    if(Has(modifiers,"abstract")||Has(modifiers,"extern"))continue;
+    if(Has(modifiers,"abstract")||Has(modifiers,"extern")||
+       CSharpDeclarationPolicy.FindPartialPropertyModifier(tree,modifiers)>=0)continue;
     if(ExtendedInterfaceMemberInterfaceMemberExtension.Is(tree,tree.Parent(member))&&!Has(modifiers,"static"))continue;
     int semicolons = 0;
     bool hasInitAccessor = false;

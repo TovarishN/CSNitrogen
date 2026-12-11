@@ -32,6 +32,8 @@ internal static class CSharp8InterfacePolicy
         bool isVirtual = modifiers.Contains("virtual");
         bool isSealed = modifiers.Contains("sealed");
         bool isPartial = modifiers.Contains("partial");
+        bool partialProperty = isPartial && kind is ("PropertyDeclaration" or "IndexerDeclaration" or
+            "ExpressionBodiedProperty" or "ExpressionBodiedIndexer");
         bool polymorphicStatic = allowsStaticInterfaceMembers && isStatic && (isAbstract || isVirtual);
         bool hasProtected = modifiers.Contains("protected");
         bool hasPrivate = modifiers.Contains("private");
@@ -195,7 +197,7 @@ internal static class CSharp8InterfacePolicy
         if (modifiers.Contains("override"))
             error(body, "Interface member declarations cannot use the override modifier.");
         bool hasExtendedPartialSignature = version.Major >= 9 && kind == "MethodDeclaration" && isPartial && accessCount > 0;
-        if (isPartial && outerNew && !hasExtendedPartialSignature)
+        if (isPartial && !partialProperty && outerNew && !hasExtendedPartialSignature)
             error(body, version.Major >= 9
                 ? "A partial interface method with the new modifier requires explicit accessibility."
                 : "A partial interface method cannot declare the new modifier.");
@@ -215,13 +217,13 @@ internal static class CSharp8InterfacePolicy
             error(body, "An abstract or extern interface member cannot have a body.");
         if (hasBody && hasSemicolonAccessor)
             error(body, "An interface property or indexer cannot mix implemented and bodyless accessors.");
-        if (!hasBody && !isExtern && (!isStatic || polymorphicStatic && isAbstract) && privateAccessor >= 0)
+        if (!hasBody && !isExtern && !partialProperty && (!isStatic || polymorphicStatic && isAbstract) && privateAccessor >= 0)
             error(privateAccessor, "An abstract interface property or indexer cannot have a private accessor.");
         if (!hasBody && modifiers.Contains("async"))
             error(body, "An async interface member requires a body.");
 
         bool staticStorage = isStatic && kind is ("PropertyDeclaration" or "EventFieldDeclaration");
-        if (!hasBody && !isExtern && !staticStorage && !hasExtendedPartialSignature &&
+        if (!hasBody && !isExtern && !staticStorage && !hasExtendedPartialSignature && !partialProperty &&
             (isStatic && !isPartial && !(polymorphicStatic && isAbstract) || isPrivate || isVirtual || isSealed || explicitName && !isAbstract))
             error(body, "This interface member requires an implementation body.");
         if (modifiers.Overlaps(["volatile", "readonly"]))

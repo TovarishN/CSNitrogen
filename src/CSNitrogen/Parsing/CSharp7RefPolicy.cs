@@ -104,7 +104,8 @@ internal static class CSharp7RefPolicy
                     int member = Ancestor(property, "MemberDeclaration");
                     if (member >= 0)
                         foreach (var modifier in MemberDeclarationNode.Create(tree, member).Modifiers)
-                            if (tree.GetText(modifier.Index) is "abstract" or "extern") return;
+                            if (tree.GetText(modifier.Index) is "abstract" or "extern" ||
+                                PartialPropertyModifierModifier.Is(tree, modifier.Index)) return;
                     Error("A concrete ref-returning accessor requires a body.");
                 }
             }

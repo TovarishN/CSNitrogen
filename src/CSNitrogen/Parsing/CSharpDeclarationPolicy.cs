@@ -16,6 +16,13 @@ internal static class CSharpDeclarationPolicy
         return kind.HasValue && RecordStructKindExplicitRecordKind.Is(tree, kind.Value.Index);
     }
 
+    internal static int FindPartialPropertyModifier(SyntaxTree tree, SyntaxList<ModifierNode> modifiers)
+    {
+        foreach (var modifier in modifiers)
+            if (PartialPropertyModifierModifier.Is(tree, modifier.Index)) return modifier.Index;
+        return SyntaxTree.NoNode;
+    }
+
     internal static int CountOperatorParameters(SyntaxTree tree, ParameterListNode parameters,
         Action<FixedParameterNode>? visit = null)
     {
@@ -152,6 +159,53 @@ internal static class CSharpDeclarationPolicy
             "DelegateDeclaration" => DelegateDeclarationNode.Create(tree, node).Modifiers,
             _ => null,
         };
+
+        void CheckPartialProperty(MemberDeclarationNode member, string kind)
+        {
+            int partial = FindPartialPropertyModifier(tree, member.Modifiers);
+            if (partial < 0) return;
+
+            int owner = ContainingType(member.Index);
+            if (owner < 0 || DeclarationModifiers(owner, Kind(owner)) is not { } modifiers ||
+                !HasModifier(modifiers, "partial"))
+                Error(partial, "A partial property or indexer requires a partial containing type.");
+
+            int body = member.Body.Index;
+            if (HasModifier(member.Modifiers, "abstract"))
+                Error(partial, "A partial property or indexer cannot be abstract.");
+            if (CSharp11StaticInterfacePolicy.HasExplicitName(tree, body, kind))
+                Error(partial, "A partial property or indexer cannot explicitly implement an interface member.");
+
+            bool indexer = kind is "IndexerDeclaration" or "ExpressionBodiedIndexer";
+            if (indexer && HasModifier(member.Modifiers, "static"))
+                Error(partial, "An indexer cannot be static.");
+
+            bool isExtern = HasModifier(member.Modifiers, "extern");
+            if (kind is "ExpressionBodiedProperty" or "ExpressionBodiedIndexer")
+            {
+                if (isExtern) Error(body, "An extern partial property or indexer cannot have a body.");
+                return;
+            }
+
+            var accessors = kind == "PropertyDeclaration"
+                ? PropertyDeclarationNode.Create(tree, body).Accessors
+                : IndexerDeclarationNode.Create(tree, body).Accessors;
+            int bodyless = SyntaxTree.NoNode;
+            bool hasBody = false;
+            foreach (var accessor in accessors)
+            {
+                if (Text(accessor.Body.Index) == ";") bodyless = accessor.Keyword.Index;
+                else hasBody = true;
+            }
+
+            if (isExtern && hasBody)
+                Error(body, "An extern partial property or indexer cannot have a body.");
+            if (hasBody && bodyless >= 0 && (indexer || version.Major < 14))
+                Error(bodyless, "An implementing partial property or indexer requires accessor bodies.");
+            if (!indexer && PropertyDeclarationNode.Create(tree, body).Initializer is { HasValue: true } initializer &&
+                (!hasBody || isExtern || version.Major < 14))
+                Error(initializer.Value.Index, "This partial property cannot have an initializer.");
+        }
 
         void CheckCheckedOperator(int node, bool conversion)
         {
@@ -342,7 +396,7 @@ internal static class CSharpDeclarationPolicy
                 }
                 bool hasSetter = false;
                 bool hasSet = false;
-                bool automatic = !HasModifier(modifiers, "extern");
+                bool automatic = !HasModifier(modifiers, "extern") && !HasModifier(modifiers, "partial");
                 foreach (var accessor in property.Accessors)
                 {
                     string keyword = Text(accessor.Keyword.Index);
@@ -538,6 +592,8 @@ internal static class CSharpDeclarationPolicy
                 if (member.Body.Index >= 0)
                 {
                     string bodyKind = Kind(member.Body.Index);
+                    if (bodyKind is "PropertyDeclaration" or "IndexerDeclaration" or "ExpressionBodiedProperty" or "ExpressionBodiedIndexer")
+                        CheckPartialProperty(member, bodyKind);
                     bool qualifiedOperator = CSharp11StaticInterfacePolicy.IsQualifiedOperator(bodyKind);
                     bool qualifiedEvent = bodyKind == "ExplicitInterfaceEventDeclaration";
                     if (qualifiedOperator || qualifiedEvent || HasModifier(member.Modifiers, "static") &&
@@ -684,6 +740,7 @@ internal static class CSharpDeclarationPolicy
                 bool isExtern = false;
                 bool isAbstract = false;
                 bool memberReadonly = false;
+                bool isPartialProperty = false;
                 int member = Ancestor(node, "MemberDeclaration");
                 if (member >= 0)
                     foreach (var modifier in MemberDeclarationNode.Create(tree, member).Modifiers)
@@ -694,6 +751,7 @@ internal static class CSharpDeclarationPolicy
                         isExtern |= text == "extern";
                         isAbstract |= text == "abstract";
                         memberReadonly |= text == "readonly";
+                        isPartialProperty |= PartialPropertyModifierModifier.Is(tree, modifier.Index);
                     }
 
                 int readonlyAccessorCount = 0;
@@ -740,13 +798,13 @@ internal static class CSharpDeclarationPolicy
                         else if (items.Count != 2 || readonlyAccessorCount > 1)
                             Error(readonlyKeyword, "Apply readonly to the member when all accessors are readonly.");
                     }
-                    if (!isExtern && (memberReadonly || readonlyKeyword >= 0) &&
+                    if (!isExtern && !isPartialProperty && (memberReadonly || readonlyKeyword >= 0) &&
                         item.Keyword.Index >= 0 && Kind(item.Keyword.Index) == "ContextualSet" &&
                         semicolon)
                         Error(readonlyKeyword >= 0 ? readonlyKeyword : item.Keyword.Index,
                             "An automatically implemented set accessor cannot be readonly.");
                 }
-                if (hasInitAccessor && bodylessAccessor >= 0 && !isAbstract && !isExtern)
+                if (hasInitAccessor && bodylessAccessor >= 0 && !isAbstract && !isExtern && !isPartialProperty)
                 {
                     int containingType = Ancestor(node, "ClassDeclaration", "StructDeclaration", "InterfaceDeclaration", "RecordDeclaration");
                     bool inInterface = containingType >= 0 && Kind(containingType) == "InterfaceDeclaration";
@@ -766,7 +824,7 @@ internal static class CSharpDeclarationPolicy
                         Error(node,"Explicit-interface properties cannot declare accessor accessibility.");
                 }
                 if (allowsStructInitializers && kind == "PropertyDeclaration" &&
-                    !isStatic && !hasAccessorBody && !isAbstract && !isExtern)
+                    !isStatic && !hasAccessorBody && !isAbstract && !isExtern && !isPartialProperty)
                 {
                     var initializer = PropertyDeclarationNode.Create(tree, node).Initializer;
                     if (initializer.HasValue)
