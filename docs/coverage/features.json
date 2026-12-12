@@ -2544,14 +2544,32 @@
       "inventoryLine": 30,
       "requires": [],
       "conflicts": [],
-      "grammars": [],
-      "policies": [],
+      "grammars": [
+        "Grammars/ReferenceForeach.ngr",
+        "Grammars/AwaitReferenceForeach.ngr"
+      ],
+      "policies": [
+        "generated-syntax-context-checks",
+        "csharp5.source-context-checks"
+      ],
       "fixtures": [
         "tests/CSNitrogen.Tests/Syntax/ModernIteratorContextTests.cs",
-        "tests/CSNitrogen.Oracle.Tests/ModernIteratorContextObservationTests.cs"
+        "tests/CSNitrogen.Oracle.Tests/ModernIteratorContextObservationTests.cs",
+        "tests/CSNitrogen.Tests/Syntax/CSharp13RefUnsafeTests.cs",
+        "tests/CSNitrogen.Oracle.Tests/CSharp13RefUnsafeObservationTests.cs"
       ],
-      "status": "unimplemented",
-      "scopeNote": "The iterator body starts a safe context. Explicit unsafe regions and yield placement are checked. The broader ref and unsafe capability remains incomplete."
+      "status": "implemented",
+      "scopeNote": "C# 13 admits ref locals and ref foreach in state-machine bodies and permits explicit unsafe iterator regions. The iterator body starts a safe context. The parser checks explicit pointer parameters and unsafe syntax at that boundary, along with await and yield placement. The compiler determines ref-like types, address-of target identity, flow across suspension and lowering. The pinned compiler emits no yield-in-lock warning for a monitor lock.",
+      "coverage": {
+        "capabilities": [
+          "csharp73.reference-foreach",
+          "csharp13.ref-unsafe-in-iterators-async"
+        ],
+        "policies": [
+          "generated-syntax-context-checks",
+          "csharp5.source-context-checks"
+        ]
+      }
     },
     {
       "id": "csharp-14.0.extension-methods-and-properties",
