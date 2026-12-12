@@ -3986,7 +3986,15 @@
       "fixtures": [
         "tests/CSNitrogen.Tests/Syntax/CSharp7DeconstructionTests.cs"
       ],
-      "status": "implemented"
+      "status": "implemented",
+      "coverage": {
+        "capabilities": [
+          "csharp7.deconstruction"
+        ],
+        "policies": [
+          "generated-syntax-context-checks"
+        ]
+      }
     },
     {
       "id": "csharp-7.0.digit-separators",
@@ -4034,7 +4042,15 @@
         "tests/CSNitrogen.Oracle.Tests/CSharp7ReleaseObservationTests.cs"
       ],
       "status": "implemented",
-      "notes": "Declaration sites preserve discard syntax. Bare underscore in assignment and out operands retains its identifier tree for name lookup."
+      "notes": "Declaration sites preserve discard syntax. Bare underscore in assignment and out operands retains its identifier tree for name lookup.",
+      "coverage": {
+        "capabilities": [
+          "csharp7.deconstruction",
+          "csharp7.out-variables",
+          "csharp7.pattern-matching"
+        ],
+        "policies": []
+      }
     },
     {
       "id": "csharp-7.0.generalized-async-return-types",
@@ -4077,7 +4093,19 @@
         "tests/CSNitrogen.Tests/Syntax/CSharp7LocalFunctionTests.cs"
       ],
       "status": "implemented",
-      "notes": "Implements value and void local functions, including separately selectable async and unsafe forms. Ref-returning local functions use the ref-return grammar."
+      "notes": "Implements value and void local functions, including separately selectable async and unsafe forms. Ref-returning local functions use the ref-return grammar.",
+      "coverage": {
+        "capabilities": [
+          "csharp7.local-functions",
+          "csharp7.unsafe-local-functions",
+          "csharp7.async-local-functions",
+          "csharp7.ref-returns-and-locals"
+        ],
+        "policies": [
+          "generated-syntax-context-checks",
+          "csharp5.source-context-checks"
+        ]
+      }
     },
     {
       "id": "csharp-7.0.more-expression-bodied-members",
@@ -4131,7 +4159,15 @@
       "fixtures": [
         "tests/CSNitrogen.Tests/Syntax/CSharp7OutVariableTests.cs"
       ],
-      "status": "implemented"
+      "status": "implemented",
+      "coverage": {
+        "capabilities": [
+          "csharp7.out-variables"
+        ],
+        "policies": [
+          "generated-syntax-context-checks"
+        ]
+      }
     },
     {
       "id": "csharp-7.0.pattern-matching",
@@ -4152,7 +4188,15 @@
       "fixtures": [
         "tests/CSNitrogen.Tests/Syntax/CSharp7PatternTests.cs"
       ],
-      "status": "implemented"
+      "status": "implemented",
+      "coverage": {
+        "capabilities": [
+          "csharp7.pattern-matching"
+        ],
+        "policies": [
+          "generated-syntax-context-checks"
+        ]
+      }
     },
     {
       "id": "csharp-7.0.ref-returns-and-locals",
@@ -4173,7 +4217,15 @@
       "fixtures": [
         "tests/CSNitrogen.Tests/Syntax/CSharp7RefReturnTests.cs"
       ],
-      "status": "implemented"
+      "status": "implemented",
+      "coverage": {
+        "capabilities": [
+          "csharp7.ref-returns-and-locals"
+        ],
+        "policies": [
+          "generated-syntax-context-checks"
+        ]
+      }
     },
     {
       "id": "csharp-7.0.throw-expressions",
@@ -4224,7 +4276,16 @@
       "fixtures": [
         "tests/CSNitrogen.Tests/Syntax/CSharp7TupleTests.cs"
       ],
-      "status": "implemented"
+      "status": "implemented",
+      "coverage": {
+        "capabilities": [
+          "csharp7.tuples",
+          "csharp7.nullable-tuples"
+        ],
+        "policies": [
+          "generated-syntax-context-checks"
+        ]
+      }
     },
     {
       "id": "csharp-7.1.async-main",
@@ -4359,7 +4420,16 @@
       "fixtures": [
         "tests/CSNitrogen.Tests/Syntax/CSharp72ReadonlyReferenceTests.cs"
       ],
-      "status": "implemented"
+      "status": "implemented",
+      "coverage": {
+        "capabilities": [
+          "csharp72.in-parameters",
+          "csharp72.readonly-references"
+        ],
+        "policies": [
+          "generated-syntax-context-checks"
+        ]
+      }
     },
     {
       "id": "csharp-7.2.non-trailing-named-arguments",
@@ -4443,7 +4513,16 @@
       "fixtures": [
         "tests/CSNitrogen.Tests/Syntax/CSharp72RefConditionalTests.cs"
       ],
-      "status": "implemented"
+      "status": "implemented",
+      "coverage": {
+        "capabilities": [
+          "csharp72.ref-conditionals"
+        ],
+        "policies": [
+          "csharp6.source-context-checks",
+          "generated-syntax-context-checks"
+        ]
+      }
     },
     {
       "id": "csharp-7.2.span-and-ref-like-types",
@@ -4598,7 +4677,15 @@
       "fixtures": [
         "tests/CSNitrogen.Tests/Syntax/CSharp73RefReassignmentTests.cs"
       ],
-      "status": "implemented"
+      "status": "implemented",
+      "coverage": {
+        "capabilities": [
+          "csharp73.ref-reassignment"
+        ],
+        "policies": [
+          "generated-syntax-context-checks"
+        ]
+      }
     },
     {
       "id": "csharp-7.3.stackalloc-initializers",
@@ -4610,11 +4697,26 @@
       "inventoryLine": 122,
       "requires": [],
       "conflicts": [],
-      "grammars": ["Grammars/StackAllocationInitializers.ngr"],
-      "policies": ["generated-syntax-context-checks"],
-      "fixtures": ["tests/CSNitrogen.Tests/Syntax/CSharp73StackAllocationTests.cs", "tests/CSNitrogen.Oracle.Tests/CSharp7ReleaseObservationTests.cs"],
+      "grammars": [
+        "Grammars/StackAllocationInitializers.ngr"
+      ],
+      "policies": [
+        "generated-syntax-context-checks"
+      ],
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/CSharp73StackAllocationTests.cs",
+        "tests/CSNitrogen.Oracle.Tests/CSharp7ReleaseObservationTests.cs"
+      ],
       "status": "implemented",
-      "notes": "The pinned seventh-edition grammar requires at least one initializer expression and independently permits omission of the type and size. Constant evaluation, element type inference, conversion and escape rules are semantic."
+      "notes": "The pinned seventh-edition grammar requires at least one initializer expression and independently permits omission of the type and size. Constant evaluation, element type inference, conversion and escape rules are semantic.",
+      "coverage": {
+        "capabilities": [
+          "csharp73.stackalloc-initializers"
+        ],
+        "policies": [
+          "generated-syntax-context-checks"
+        ]
+      }
     },
     {
       "id": "csharp-7.3.system-enum-system-delegate-and-unmanaged-https-github-com-dotnet-csharplang-blob-main-proposals-csharp-7-3-blittable-md-constraints",
@@ -4635,7 +4737,13 @@
         "tests/CSNitrogen.Oracle.Tests/CSharp7ReleaseObservationTests.cs"
       ],
       "status": "implemented",
-      "notes": "Bare unmanaged exposes a syntax candidate with a named-type child. Framework enum and delegate constraint identity, unmanaged fallback, and constraint compatibility are binding rules."
+      "notes": "Bare unmanaged exposes a syntax candidate with a named-type child. Framework enum and delegate constraint identity, unmanaged fallback, and constraint compatibility are binding rules.",
+      "coverage": {
+        "capabilities": [
+          "csharp73.unmanaged-constraint"
+        ],
+        "policies": []
+      }
     },
     {
       "id": "csharp-7.3.tuple-comparison",
@@ -5032,10 +5140,24 @@
       "requires": [],
       "conflicts": [],
       "grammars": [],
-      "policies": ["generated-syntax-context-checks"],
-      "fixtures": ["tests/CSNitrogen.Tests/Syntax/CSharp73StackAllocationTests.cs", "tests/CSNitrogen.Oracle.Tests/CSharp7ReleaseObservationTests.cs"],
+      "policies": [
+        "generated-syntax-context-checks"
+      ],
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/CSharp73StackAllocationTests.cs",
+        "tests/CSNitrogen.Oracle.Tests/CSharp7ReleaseObservationTests.cs"
+      ],
       "status": "implemented",
-      "notes": "C# 8 relaxes the containment restriction on allocation expressions. The catch and finally restriction still applies within the current function."
+      "notes": "C# 8 relaxes the containment restriction on allocation expressions. The catch and finally restriction still applies within the current function.",
+      "coverage": {
+        "capabilities": [
+          "baseline.unsafe-syntax",
+          "csharp73.stackalloc-initializers"
+        ],
+        "policies": [
+          "generated-syntax-context-checks"
+        ]
+      }
     },
     {
       "id": "csharp-8.0.static-local-functions",

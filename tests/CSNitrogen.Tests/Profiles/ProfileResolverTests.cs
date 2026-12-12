@@ -51,7 +51,7 @@ public class ProfileResolverTests
         Assert.DoesNotContain(first.RequestedFeatures,id=>id.StartsWith("csharp-14."));
         Assert.Contains(latest.RequestedFeatures,id=>id.StartsWith("csharp-14."));
         Assert.True(latest.RequestedFeatures.Count>first.RequestedFeatures.Count);
-        Assert.Contains("baseline.regular-strings",latest.Features); Assert.NotEmpty(latest.MissingFeatures);
+        Assert.Contains("baseline.regular-strings",latest.Features); Assert.Empty(latest.MissingFeatures);
         Assert.Equal(64,latest.CoverageIdentity.Length);
         using var doc=CSharpParser.Parse(new("class C {}","CSharp14","test.cs",[]));
         Assert.Equal(latest.CoverageIdentity,doc.CoverageIdentity);
