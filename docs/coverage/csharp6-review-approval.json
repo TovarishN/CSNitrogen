@@ -3,7 +3,7 @@
   "profile": "CSharp6",
   "status": "approved",
   "reviewer": "Dmitri Kamenetski",
-  "approvedOn": "2026-12-12",
-  "ledgerSha256": "46ae65a4f2dd4f775e2c297d4b3233f0802c91277283caad203944d7e6454364",
-  "notes": "Approved PR #254 head 35256ac545c7d8e11dda5cb2e9c6364a060fdea5 and verified identical squash merge 1d39fbbdba49346b331966a7db81df5cd7e460b1."
+  "approvedOn": "2026-12-13",
+  "ledgerSha256": "da999469237ddc0ee979c0679c6b7845dac867afedaf166968e95b60e541d75c",
+  "notes": "Approved PR #256 head b51ee1f8b9f36749763052a043ca89233d91e9ad and verified identical squash merge 3f46c0e671cbd5787f4fbd6c20fb322bc04e9b2c."
 }
