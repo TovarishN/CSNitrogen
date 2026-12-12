@@ -96,6 +96,7 @@ internal static class CSharpDeclarationPolicy
         bool hasExtensionMembers = tree.Language!.Modules.Any(module => module.Name == "CSharp.ExtensionMembers");
         bool hasExtensionOperators = tree.Language!.Modules.Any(module => module.Name == "CSharp.ExtensionOperators");
         bool hasFieldKeyword = HasFieldKeyword(tree);
+        bool hasImplicitLambdaModifiers = tree.Language!.Modules.Any(module => module.Name == "CSharp.ImplicitLambdaModifiers");
         bool allowsStaticInterfaceMembers = CSharp11StaticInterfacePolicy.IsEnabled(tree, version);
         Dictionary<int, int>? structInitializers = null;
         HashSet<int>? instanceConstructors = null;
@@ -447,6 +448,9 @@ internal static class CSharpDeclarationPolicy
                 "ConstantDeclarator" => ConstantDeclaratorNode.Create(tree, node).Name.Index,
                 "FixedDeclarator" => FixedDeclaratorNode.Create(tree, node).Name.Index,
                 "LambdaSingleSignature" => LambdaSingleSignatureNode.Create(tree, node).Name.Index,
+                "ModifiedImplicitLambdaParameter" => ModifiedImplicitLambdaParameterNode.Create(tree, node).Name.Index,
+                "AttributedImplicitParameter" when Ancestor(node, "ModifiedImplicitLambdaSignature") >= 0 =>
+                    AttributedImplicitParameterNode.Create(tree, node).Name.Index,
                 "UsingDeclarator" => UsingDeclaratorNode.Create(tree, node).Name.Index,
                 "LocalFunctionHeader" => LocalFunctionHeaderNode.Create(tree, node).Name.Index,
                 "FixedParameter" => FixedParameterNode.Create(tree, node).Name.Index,
@@ -945,6 +949,18 @@ internal static class CSharpDeclarationPolicy
             {
                 if (kind == "BackingFieldExpression") CheckBackingField(node);
                 else CheckPropertyLocalName(node, kind);
+            }
+            if (hasImplicitLambdaModifiers && kind == "LambdaImplicitSignature")
+            {
+                foreach (var parameter in LambdaImplicitSignatureNode.Create(tree, node).Items)
+                    if (Text(parameter.Index) == "scoped")
+                        Error(parameter.Index, "Escape scoped when using it as an unmodified parenthesized lambda parameter.");
+            }
+            if (hasImplicitLambdaModifiers && kind == "AttributedImplicitParameter")
+            {
+                int name = AttributedImplicitParameterNode.Create(tree, node).Name.Index;
+                if (Text(name) == "scoped")
+                    Error(name, "Escape scoped when using it as an unmodified parenthesized lambda parameter.");
             }
             if ((hasFileLocalTypes || hasRequiredMembers || hasScopedDeclarations || hasExtensionMembers) && tree.ChildCount(node) >= 3)
             {
