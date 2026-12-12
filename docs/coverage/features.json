@@ -2673,15 +2673,18 @@
       "title": "First-class Span types",
       "introduced": "14.0",
       "classification": "semantic-or-tooling",
-      "reviewed": false,
+      "reviewed": true,
       "reference": "https://github.com/dotnet/csharplang/blob/main/proposals/csharp-14.0/first-class-span-types.md",
       "inventoryLine": 17,
       "requires": [],
       "conflicts": [],
       "grammars": [],
       "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "fixtures": [
+        "tests/CSNitrogen.Oracle.Tests/CSharp14CompilerBoundaryTests.cs"
+      ],
+      "status": "unimplemented",
+      "scopeNote": "Generic types, calls, extension receivers and casts already use existing syntax. The compiler identifies System.Span and System.ReadOnlySpan, classifies conversions, infers type arguments and selects overloads. Span conversions do not participate in method-group receiver conversion."
     },
     {
       "id": "csharp-14.0.ignored-directives",
@@ -2718,15 +2721,18 @@
       "title": "Optional and named arguments in Expression trees",
       "introduced": "14.0",
       "classification": "semantic-or-tooling",
-      "reviewed": false,
+      "reviewed": true,
       "reference": "https://github.com/dotnet/csharplang/blob/main/proposals/csharp-14.0/optional-and-named-parameters-in-expression-trees.md",
       "inventoryLine": 22,
       "requires": [],
       "conflicts": [],
       "grammars": [],
       "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "fixtures": [
+        "tests/CSNitrogen.Oracle.Tests/CSharp14CompilerBoundaryTests.cs"
+      ],
+      "status": "unimplemented",
+      "scopeNote": "Lambdas, omitted arguments and named arguments already use existing syntax. The compiler identifies expression-tree targets, supplies optional defaults and rewrites in-order named arguments. The pinned compiler continues to reject named arguments out of position in expression trees."
     },
     {
       "id": "csharp-14.0.partial-events-and-constructors",
