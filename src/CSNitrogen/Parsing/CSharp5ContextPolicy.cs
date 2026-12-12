@@ -221,6 +221,15 @@ internal static class CSharp5ContextPolicy
     int scope=ScopedParamsParameterNode.Create(tree,n).Scope.Index;
     Error("CSN2052",scope,"An async function cannot have a scoped parameter of ref struct type.");
    }
+   else if(kind=="ModifiedImplicitLambdaParameter" && Async(Function(n)))
+   {
+    var parameter=ModifiedImplicitLambdaParameterNode.Create(tree,n);
+    if(parameter.Mode.HasValue)Error("CSN2052",parameter.Mode.Value.Index,tree.GetText(parameter.Mode.Value.Index).SequenceEqual("in")
+     ?"The formal parameter list of an async function cannot contain in parameters."
+     :"The formal parameter list of an async function cannot contain ref or out parameters.");
+    else if(parameter.Scope.HasValue)
+     Error("CSN2052",parameter.Scope.Value.Index,"An async function cannot have a scoped parameter of ref struct type.");
+   }
    else if(kind is "FixedParameter" or "AnonymousParameter")
    {
     owner=Function(n);if(!Async(owner))continue;

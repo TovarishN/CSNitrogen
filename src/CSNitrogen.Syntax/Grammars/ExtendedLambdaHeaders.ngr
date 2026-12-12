@@ -7,7 +7,8 @@ syntax module CSharp.ExtendedLambdaHeaders
     CSharp.StaticAnonymousFunctions.StaticKeyword CSharp.AnonymousMethods.AnonymousAsyncKeyword?)?
    CSharp.Lambdas.LambdaReturnType? "(";
 
- syntax AttributedExplicitParameter = Attributes:CSharp.Attributes.AttributeSection* Parameter:CSharp.AnonymousMethods.AnonymousParameter;
+ syntax AttributedExplicitParameter = Attributes:CSharp.Attributes.AttributeSection*
+   !CSharp.Lambdas.ExplicitLambdaParameterExclusion Parameter:CSharp.AnonymousMethods.AnonymousParameter;
  syntax AttributedImplicitParameter = Attributes:CSharp.Attributes.AttributeSection* Name:CSharp.Lexical.Identifier;
 
  extend syntax CSharp.Lambdas.LambdaAttributes

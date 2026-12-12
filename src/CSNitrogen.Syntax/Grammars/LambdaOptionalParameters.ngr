@@ -5,7 +5,7 @@ syntax module CSharp.LambdaOptionalParameters
  syntax OptionalLambdaParameter = Parameter:CSharp.ExtendedLambdaHeaders.AttributedExplicitParameter
    Default:CSharp.Attributes.ParameterDefault;
  syntax LambdaParameterArray = Attributes:CSharp.Attributes.AttributeSection* Keyword:ParamsKeyword
-   Type:CSharp.NamesTypes.TypeReference Name:CSharp.Lexical.Identifier &")";
+   !CSharp.Lambdas.ExplicitLambdaParameterExclusion Type:CSharp.NamesTypes.TypeReference Name:CSharp.Lexical.Identifier &")";
 
  extensible syntax AdditionalLambdaParams { }
  extensible syntax LambdaExtendedParameter

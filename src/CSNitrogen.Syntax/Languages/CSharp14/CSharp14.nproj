@@ -74,6 +74,7 @@ language CSharp14
   grammar ../../Grammars/MixedDeconstruction.ngr;
   grammar ../../Grammars/RecordKinds.ngr;
   grammar ../../Grammars/ExtendedLambdaHeaders.ngr;
+  grammar ../../Grammars/ImplicitLambdaModifiers.ngr;
   grammar ../../Grammars/ObjectInitializers.ngr;
   grammar ../../Grammars/AnonymousTypes.ngr;
   grammar ../../Grammars/ImplicitArrays.ngr;

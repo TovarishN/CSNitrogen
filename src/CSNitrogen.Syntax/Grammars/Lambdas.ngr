@@ -3,7 +3,9 @@ syntax module CSharp.Lambdas
  syntax LambdaEmptySignature = "(" ")";
  syntax LambdaSingleSignature = Name:CSharp.Lexical.Identifier;
  syntax LambdaImplicitSignature = "(" Items:(CSharp.Lexical.Identifier; ",")+ ")";
- syntax LambdaExplicitSignature = "(" Items:(CSharp.AnonymousMethods.AnonymousParameter; ",")+ ")";
+ extensible syntax ExplicitLambdaParameterExclusion { }
+ extensible syntax ExplicitLambdaSignatureExclusion { }
+ syntax LambdaExplicitSignature = "(" !ExplicitLambdaSignatureExclusion Items:(CSharp.AnonymousMethods.AnonymousParameter; ",")+ ")";
  syntax LambdaSignature = LambdaEmptySignature / LambdaExplicitSignature / LambdaImplicitSignature / AttributedLambdaSignature / LambdaSingleSignature;
  extensible syntax LambdaAttributes { }
  extensible syntax LambdaReturnType { }
