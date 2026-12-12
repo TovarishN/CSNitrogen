@@ -4040,16 +4040,19 @@
       "id": "csharp-7.0.generalized-async-return-types",
       "title": "Generalized async return types",
       "introduced": "7.0",
-      "classification": "syntax-or-policy",
-      "reviewed": false,
+      "classification": "semantic-or-tooling",
+      "reviewed": true,
       "reference": "https://github.com/dotnet/roslyn/blob/main/docs/features/task-types.md",
       "inventoryLine": 155,
       "requires": [],
       "conflicts": [],
       "grammars": [],
       "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "fixtures": [
+        "tests/CSNitrogen.Oracle.Tests/CSharp7CompilerBoundaryTests.cs"
+      ],
+      "status": "unimplemented",
+      "scopeNote": "Async methods, named return types and their builder attributes already use existing syntax. The compiler validates the task-like return and builder and emits the state machine. Pinned modern Roslyn accepts the tested custom builder in both C# 6 and C# 7 modes."
     },
     {
       "id": "csharp-7.0.local-functions",
@@ -4282,16 +4285,19 @@
       "id": "csharp-7.1.pattern-matching-with-generics",
       "title": "Pattern-matching with generics",
       "introduced": "7.1",
-      "classification": "syntax-or-policy",
-      "reviewed": false,
+      "classification": "semantic-or-tooling",
+      "reviewed": true,
       "reference": "https://github.com/dotnet/csharplang/blob/main/proposals/csharp-7.1/generics-pattern-match.md",
       "inventoryLine": 143,
       "requires": [],
       "conflicts": [],
       "grammars": [],
       "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "fixtures": [
+        "tests/CSNitrogen.Oracle.Tests/CSharp7CompilerBoundaryTests.cs"
+      ],
+      "status": "unimplemented",
+      "scopeNote": "Declaration patterns already accept type names and type parameters. C# 7.1 changes compiler pattern compatibility when the input or target type is open. Incompatible closed types remain invalid."
     },
     {
       "id": "csharp-7.1.reference-assemblies",
