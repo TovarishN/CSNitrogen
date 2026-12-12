@@ -94,7 +94,7 @@ internal static class CSharpDeclarationPolicy
         {
             int list = Ancestor(node, "ParameterList", "IndexerParameterList", "OptionalLambdaSignature");
             int owner = list < 0 || Kind(list) != "ParameterList" ? SyntaxTree.NoNode : tree.Parent(list);
-            return owner >= 0 && Kind(owner) is ("OperatorDeclaration" or "ConversionDeclaration" or "InstanceOperatorDeclaration" or
+            return owner >= 0 && Kind(owner) is ("OperatorDeclaration" or "ConversionDeclaration" or "InstanceOperatorDeclaration" or "ExplicitInterfaceInstanceOperatorDeclaration" or
                 "CheckedOperatorDeclaration" or "CheckedConversionDeclaration" or
                 "ExplicitInterfaceOperatorDeclaration" or "ExplicitInterfaceCheckedOperatorDeclaration" or
                 "ExplicitInterfaceConversionDeclaration" or "ExplicitInterfaceCheckedConversionDeclaration");
@@ -280,15 +280,8 @@ internal static class CSharpDeclarationPolicy
                     (!receiver.Mode.HasValue || Text(receiver.Mode.Value.Index) != "ref"))
                     Error(receiver.Index, "An instance extension operator on a value type requires a ref receiver.");
 
-                int count = CountOperatorParameters(tree, parameters, parameter =>
-                {
-                    if (parameter.Receiver.HasValue || parameter.Mode.HasValue &&
-                        Kind(parameter.Mode.Value.Index) is ("RefThisParameter" or "InThisParameter" or "RefReadonlyThisParameter"))
-                        Error(parameter.Index, "An extension operator cannot declare a this parameter.");
-                    if (parameter.Mode.HasValue && Text(parameter.Mode.Value.Index) is "ref" or "out")
-                        Error(parameter.Mode.Value.Index, "An operator parameter cannot be passed by ref or out.");
-                });
-                bool validArity = instance ? count == (token is "++" or "--" ? 0 : 1)
+                int count = CountOperatorParameters(tree, parameters, CheckOperatorParameter);
+                bool validArity = instance ? HasInstanceOperatorArity(count, token)
                     : HasStaticOperatorArity(count, token);
                 if (!validArity && parameters.Index >= 0)
                     Error(parameters.Index, "This extension operator requires a fixed parameter list of the appropriate arity.");
@@ -334,6 +327,78 @@ internal static class CSharpDeclarationPolicy
                 }
             }
         }
+
+        void CheckOrdinaryInstanceOperator(MemberDeclarationNode member, string kind)
+        {
+            int node = member.Body.Index;
+            bool explicitInterface = kind == "ExplicitInterfaceInstanceOperatorDeclaration";
+            var (token, parameters, body) = explicitInterface
+                ? QualifiedParts(ExplicitInterfaceInstanceOperatorDeclarationNode.Create(tree, node))
+                : InstanceParts(InstanceOperatorDeclarationNode.Create(tree, node));
+            int owner = ContainingType(node);
+            bool inInterface = owner >= 0 && Kind(owner) == "InterfaceDeclaration";
+            bool inStruct = InStruct(node);
+            var modifiers = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var modifier in member.Modifiers)
+            {
+                string text = Text(modifier.Index);
+                if (!modifiers.Add(text) && text != "readonly" && !inInterface)
+                    Error(modifier.Index, "An operator modifier can occur only once.");
+                if (text is not ("public" or "extern" or "unsafe" or "readonly" or "abstract" or
+                    "virtual" or "override" or "sealed" or "new"))
+                    Error(modifier.Index, "This modifier cannot appear on an instance operator.");
+                else if (explicitInterface && text is not ("extern" or "unsafe" or "readonly") &&
+                    !(inInterface && text is ("abstract" or "sealed")))
+                    Error(modifier.Index, "This modifier cannot appear on an explicit instance operator implementation.");
+            }
+
+            if (!explicitInterface && (!inInterface && !modifiers.Contains("public") ||
+                modifiers.Overlaps(["private", "protected", "internal"])))
+                Error(node, "An instance operator must be public.");
+            if (owner >= 0 && DeclarationModifiers(owner, Kind(owner)) is { } ownerModifiers)
+            {
+                if (HasModifier(ownerModifiers, "static"))
+                    Error(node, "A static class cannot declare an instance operator.");
+                if (!inInterface && modifiers.Contains("abstract") && !inStruct &&
+                    !HasModifier(ownerModifiers, "abstract") && !HasModifier(ownerModifiers, "partial"))
+                    Error(node, "An abstract instance operator requires an abstract class.");
+            }
+            if (inStruct && modifiers.Overlaps(["abstract", "virtual", "override", "sealed"]))
+                Error(node, "A struct instance operator cannot be abstract, virtual, override or sealed.");
+            if (!inInterface && modifiers.Contains("sealed") && !modifiers.Contains("override"))
+                Error(node, "A sealed instance operator must also be an override.");
+
+            int count = CountOperatorParameters(tree, parameters, CheckOperatorParameter);
+            if (!HasInstanceOperatorArity(count, token) && parameters.Index >= 0)
+                Error(parameters.Index, "This instance operator requires a fixed parameter list of the appropriate arity.");
+
+            if (body >= 0 && !inInterface)
+            {
+                bool bodyless = Text(body) == ";";
+                bool requiresBody = !modifiers.Contains("abstract") && !modifiers.Contains("extern");
+                if (bodyless && requiresBody)
+                    Error(body, "An instance operator requires a body.");
+                else if (!bodyless && !requiresBody)
+                    Error(body, "An abstract or extern instance operator cannot have a body.");
+            }
+
+            (string, ParameterListNode, int) InstanceParts(InstanceOperatorDeclarationNode op) =>
+                (Text(op.Operator.Index), op.Parameters, op.Body.Index);
+            (string, ParameterListNode, int) QualifiedParts(ExplicitInterfaceInstanceOperatorDeclarationNode op) =>
+                (Text(op.Operator.Index), op.Parameters, op.Body.Index);
+        }
+
+        void CheckOperatorParameter(FixedParameterNode parameter)
+        {
+            if (parameter.Receiver.HasValue || parameter.Mode.HasValue &&
+                Kind(parameter.Mode.Value.Index) is ("RefThisParameter" or "InThisParameter" or "RefReadonlyThisParameter"))
+                Error(parameter.Index, "An operator cannot declare a this parameter.");
+            if (parameter.Mode.HasValue && Text(parameter.Mode.Value.Index) is "ref" or "out")
+                Error(parameter.Mode.Value.Index, "An operator parameter cannot be passed by ref or out.");
+        }
+
+        static bool HasInstanceOperatorArity(int count, string token) =>
+            count == (token is "++" or "--" ? 0 : 1);
 
         void CheckPartialProperty(MemberDeclarationNode member, string kind)
         {
@@ -654,7 +719,8 @@ internal static class CSharpDeclarationPolicy
             if (bodyKind is "FieldDeclaration" or "RefFieldDeclaration") return;
             if (isStatic || !InStruct(node) || bodyKind is not ("MethodDeclaration" or
                 "PropertyDeclaration" or "IndexerDeclaration" or "ExpressionBodiedProperty" or
-                "ExpressionBodiedIndexer" or "EventPropertyDeclaration" or "ExpressionBodiedEventProperty"))
+                "ExpressionBodiedIndexer" or "EventPropertyDeclaration" or "ExpressionBodiedEventProperty" or
+                "InstanceOperatorDeclaration" or "ExplicitInterfaceInstanceOperatorDeclaration"))
                 Error(keyword, "The readonly member modifier requires an instance method, property, indexer or custom event in a struct.");
             else if (isProtected)
                 Error(keyword, "A readonly struct member cannot declare protected accessibility.");
@@ -773,6 +839,9 @@ internal static class CSharpDeclarationPolicy
                     string bodyKind = Kind(member.Body.Index);
                     if (bodyKind is "PropertyDeclaration" or "IndexerDeclaration" or "ExpressionBodiedProperty" or "ExpressionBodiedIndexer")
                         CheckPartialProperty(member, bodyKind);
+                    if (bodyKind is ("InstanceOperatorDeclaration" or "ExplicitInterfaceInstanceOperatorDeclaration") &&
+                        Ancestor(member.Index, "ExtensionBlock") < 0)
+                        CheckOrdinaryInstanceOperator(member, bodyKind);
                     bool qualifiedOperator = CSharp11StaticInterfacePolicy.IsQualifiedOperator(bodyKind);
                     bool qualifiedEvent = bodyKind == "ExplicitInterfaceEventDeclaration";
                     if (qualifiedOperator || qualifiedEvent || HasModifier(member.Modifiers, "static") &&

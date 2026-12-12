@@ -129,6 +129,13 @@ internal static class CSharp8InterfacePolicy
                 else
                     hasBody = HasBody(CheckedConversionDeclarationNode.Create(tree, body).Body.Index);
                 break;
+            case "InstanceOperatorDeclaration":
+                hasBody = HasBody(InstanceOperatorDeclarationNode.Create(tree, body).Body.Index);
+                break;
+            case "ExplicitInterfaceInstanceOperatorDeclaration":
+                explicitName = true;
+                hasBody = HasBody(ExplicitInterfaceInstanceOperatorDeclarationNode.Create(tree, body).Body.Index);
+                break;
             case "MethodDeclaration":
                 var method = MethodDeclarationNode.Create(tree, body);
                 explicitName = IsQualified(method.Name, method.NamePrefix.HasValue, method.NameExtension.HasValue);

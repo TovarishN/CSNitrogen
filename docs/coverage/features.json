@@ -2613,6 +2613,7 @@
       "requires": [],
       "conflicts": [],
       "grammars": [
+        "Grammars/InstanceOperatorSyntax.ngr",
         "Grammars/ExtensionOperators.ngr"
       ],
       "policies": [
@@ -2626,6 +2627,7 @@
       "scopeNote": "Adds extension operators with existing static operator views and a typed instance form for increment and compound assignment. The parser checks source-local modifier, arity and receiver restrictions. The compiler resolves receiver type identity, pairing and overload selection. Instance operators in ordinary types are covered separately.",
       "coverage": {
         "capabilities": [
+          "csharp14.instance-operator-syntax",
           "csharp14.extension-operators"
         ],
         "policies": [
@@ -2763,10 +2765,28 @@
       "inventoryLine": 16,
       "requires": [],
       "conflicts": [],
-      "grammars": [],
-      "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "grammars": [
+        "Grammars/InstanceOperatorSyntax.ngr",
+        "Grammars/OrdinaryInstanceOperators.ngr"
+      ],
+      "policies": [
+        "generated-syntax-context-checks"
+      ],
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/CSharp14InstanceOperatorTests.cs",
+        "tests/CSNitrogen.Oracle.Tests/CSharp14InstanceOperatorObservationTests.cs"
+      ],
+      "status": "implemented",
+      "scopeNote": "Adds ordinary instance increment, decrement and compound-assignment declarations, including explicit interface forms. Operator pairing, virtual dispatch, expression classification and overload selection require compiler binding.",
+      "coverage": {
+        "capabilities": [
+          "csharp14.instance-operator-syntax",
+          "csharp14.ordinary-instance-operators"
+        ],
+        "policies": [
+          "generated-syntax-context-checks"
+        ]
+      }
     },
     {
       "id": "csharp-2.0.anonymous-methods",

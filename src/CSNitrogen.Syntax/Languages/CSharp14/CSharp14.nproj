@@ -52,7 +52,9 @@ language CSharp14
   grammar ../../Grammars/AllowsRefStruct.ngr;
   grammar ../../Grammars/AwaitReferenceForeach.ngr;
   grammar ../../Grammars/ExtensionMembers.ngr;
+  grammar ../../Grammars/InstanceOperatorSyntax.ngr;
   grammar ../../Grammars/ExtensionOperators.ngr;
+  grammar ../../Grammars/OrdinaryInstanceOperators.ngr;
   grammar ../../Grammars/EscapeSequence.ngr;
   grammar ../../Grammars/EscapeUtf8Strings.ngr;
   grammar ../../Grammars/EscapeInterpolatedStrings.ngr;

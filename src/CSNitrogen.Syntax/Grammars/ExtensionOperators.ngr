@@ -1,17 +1,7 @@
 syntax module CSharp.ExtensionOperators
 {
- token IncrementOperator = "++" / "--";
- token CompoundAssignmentOperator = ">>>=" / ">>=" / "<<=" / "+=" / "-=" / "*=" / "/=" /
-   "%=" / "&=" / "|=" / "^=";
- token CheckedInstanceOperator = "++" / "--" / "+=" / "-=" / "*=" / "/=";
-
- syntax InstanceOperatorDeclaration = context(CSharp.ExtensionMembers.InExtensionBlock)
-   "void" "operator" Checked:(CSharp.CheckedOperators.CheckedKeyword &CheckedInstanceOperator)?
-   Operator:(IncrementOperator / CompoundAssignmentOperator)
-   Parameters:CSharp.Attributes.ParameterList Body:CSharp.Declarations.MethodBody;
-
- extend syntax CSharp.Declarations.MemberDeclarationExtension
+ extend syntax CSharp.InstanceOperatorSyntax.InstanceOperatorContext
  {
-  | transparent InstanceExtensionOperatorMember = Value:InstanceOperatorDeclaration
+  | ExtensionInstanceOperatorContext = context(CSharp.Declarations.InExtensionBlock) "void"
  }
 }
