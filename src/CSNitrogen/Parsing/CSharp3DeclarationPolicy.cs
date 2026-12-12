@@ -148,6 +148,8 @@ internal static class CSharp3DeclarationPolicy
      if (Text(accessor.Body.Index) == ";") semicolons++;
      hasInitAccessor |= Text(accessor.Keyword.Index) == "init";
     }
+    if (semicolons > 0 && semicolons < property.Accessors.Count &&
+        CSharpDeclarationPolicy.HasFieldKeyword(tree)) continue;
     if (hasInitAccessor && semicolons > 0 && semicolons < property.Accessors.Count)
     {
      if (version.Major < 14) Error(n, "Mixing an accessor body with a field-backed accessor requires C# 14.");

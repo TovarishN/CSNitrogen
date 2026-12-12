@@ -169,6 +169,7 @@
         "alternative:Expression.UncheckedExpression",
         "rule:AdditionalArrayConditionalPrefix",
         "rule:AdditionalCastFollower",
+        "rule:PrimaryNameExclusion",
         "rule:AdditionalPatternConstantContinuation",
         "rule:AfterNamedCast",
         "rule:Argument",

@@ -1010,6 +1010,7 @@
         "Grammars/InstanceOperatorSyntax.ngr",
         "Grammars/ExtensionOperators.ngr",
         "Grammars/OrdinaryInstanceOperators.ngr",
+        "Grammars/FieldKeyword.ngr",
         "Grammars/EscapeSequence.ngr",
         "Grammars/EscapeUtf8Strings.ngr",
         "Grammars/EscapeInterpolatedStrings.ngr",

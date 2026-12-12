@@ -2,6 +2,7 @@ syntax module CSharp.Declarations
 {
  context StructModifiers;
  context InExtensionBlock;
+ context InPropertyFieldContext;
  extensible syntax Modifier { | StandardModifier = !CSharp.Lexical.Identifier ("new" / "public" / "protected" / "internal" / "private" / "abstract" / "sealed" / "static" / "readonly" / "volatile" / "virtual" / "override" / "extern") }
  extensible syntax TypeParameters { }
  extensible syntax TypeConstraints { }
@@ -46,7 +47,7 @@ syntax module CSharp.Declarations
  syntax DestructorDeclaration = "~" Name:CSharp.Lexical.Identifier "(" ")" Body:MethodBody;
  syntax MethodDeclaration = (context(CSharp.Core.AsyncMethod) Ref:CSharp.NamesTypes.ReferenceModifier? Return:CSharp.NamesTypes.ReturnType NamePrefix:CSharp.NamesTypes.TypeNamePrefix? Name:CSharp.NamesTypes.QualifiedName NameExtension:MemberNameSuffix? TypeParameters:TypeParameters? Parameters:CSharp.Attributes.ParameterList Constraints:TypeConstraints? Body:with(CSharp.Core.Await = true) MethodBody) / (!context(CSharp.Core.AsyncMethod) Ref:CSharp.NamesTypes.ReferenceModifier? Return:CSharp.NamesTypes.ReturnType NamePrefix:CSharp.NamesTypes.TypeNamePrefix? Name:CSharp.NamesTypes.QualifiedName NameExtension:MemberNameSuffix? TypeParameters:TypeParameters? Parameters:CSharp.Attributes.ParameterList Constraints:TypeConstraints? Body:MethodBody);
  syntax Accessor = Attributes:CSharp.Attributes.AttributeSection* Modifiers:AccessorModifiers? Keyword:(CSharp.Lexical.ContextualGet / CSharp.Lexical.ContextualSet / AdditionalAccessorKeyword) Body:MethodBody;
- syntax PropertyDeclaration = Ref:CSharp.NamesTypes.ReferenceModifier? Type:CSharp.NamesTypes.TypeReference NamePrefix:CSharp.NamesTypes.TypeNamePrefix? Name:CSharp.NamesTypes.QualifiedName NameExtension:MemberNameSuffix? "{" Accessors:Accessor+ "}" Initializer:PropertyInitializerSeam?;
+ syntax PropertyDeclaration = Ref:CSharp.NamesTypes.ReferenceModifier? Type:CSharp.NamesTypes.TypeReference NamePrefix:CSharp.NamesTypes.TypeNamePrefix? Name:CSharp.NamesTypes.QualifiedName NameExtension:MemberNameSuffix? "{" Accessors:with(InPropertyFieldContext = true) Accessor+ "}" Initializer:PropertyInitializerSeam?;
  syntax IndexerName = (CSharp.NamesTypes.TypeNamePrefix? CSharp.NamesTypes.QualifiedName CSharp.NamesTypes.TypeNameSuffix? ".")? "this";
  syntax IndexerDeclaration = Ref:CSharp.NamesTypes.ReferenceModifier? Type:CSharp.NamesTypes.TypeReference Name:IndexerName Parameters:CSharp.Attributes.IndexerParameterList "{" Accessors:Accessor+ "}";
  syntax EventAccessor = Attributes:CSharp.Attributes.AttributeSection* Keyword:(CSharp.Lexical.ContextualAdd / CSharp.Lexical.ContextualRemove) Body:CSharp.Statements.Block;
