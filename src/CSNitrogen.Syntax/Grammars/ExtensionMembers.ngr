@@ -1,5 +1,6 @@
 syntax module CSharp.ExtensionMembers
 {
+ context InExtensionBlock;
  token ExtensionKeyword = "extension" !(CSharp.Lexical.IdPart / CSharp.Lexical.ScalarPart / CSharp.Lexical.UnicodePart);
 
  syntax ExtensionBlockReceiverMode = CSharp.RefReturns.RefKeyword CSharp.ReadonlyReferences.ReadonlyKeyword? /
@@ -9,7 +10,7 @@ syntax module CSharp.ExtensionMembers
 
  syntax ExtensionBlock = Keyword:ExtensionKeyword TypeParameters:CSharp.Declarations.TypeParameters?
    "(" Receiver:ExtensionBlockReceiver ")" Constraints:CSharp.Declarations.TypeConstraints?
-   "{" Members:CSharp.Declarations.MemberDeclaration* "}" ";"?;
+   "{" Members:with(InExtensionBlock = true) CSharp.Declarations.MemberDeclaration* "}" ";"?;
 
  extend syntax CSharp.Declarations.ContextualTypeDeclarationStart
  {

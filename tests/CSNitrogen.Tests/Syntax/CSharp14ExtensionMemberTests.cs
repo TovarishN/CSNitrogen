@@ -101,7 +101,7 @@ public sealed class CSharp14ExtensionMemberTests
         var profile = Assert.IsType<LanguageProfile>(ProfileResolver.Resolve("CSharp14").Profile);
         Assert.Contains("csharp14.extension-members", profile.Features);
         Assert.DoesNotContain("csharp-14.0.extension-methods-and-properties", profile.MissingFeatures);
-        Assert.Contains("csharp-14.0.extension-operators", profile.MissingFeatures);
+        Assert.DoesNotContain("csharp-14.0.extension-operators", profile.MissingFeatures);
     }
 
     [Fact]

@@ -2612,10 +2612,26 @@
       "inventoryLine": 13,
       "requires": [],
       "conflicts": [],
-      "grammars": [],
-      "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "grammars": [
+        "Grammars/ExtensionOperators.ngr"
+      ],
+      "policies": [
+        "generated-syntax-context-checks"
+      ],
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/CSharp14ExtensionOperatorTests.cs",
+        "tests/CSNitrogen.Oracle.Tests/CSharp14ExtensionOperatorObservationTests.cs"
+      ],
+      "status": "implemented",
+      "scopeNote": "Adds extension operators with existing static operator views and a typed instance form for increment and compound assignment. The parser checks source-local modifier, arity and receiver restrictions. The compiler resolves receiver type identity, pairing and overload selection. Instance operators in ordinary types are covered separately.",
+      "coverage": {
+        "capabilities": [
+          "csharp14.extension-operators"
+        ],
+        "policies": [
+          "generated-syntax-context-checks"
+        ]
+      }
     },
     {
       "id": "csharp-14.0.field-keyword-in-properties",
