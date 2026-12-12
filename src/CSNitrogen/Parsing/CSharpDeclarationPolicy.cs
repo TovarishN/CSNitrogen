@@ -66,6 +66,7 @@ internal static class CSharpDeclarationPolicy
             tree.Language!.Modules.Any(module => module.Name == "CSharp.FileLocalTypes");
         bool hasRequiredMembers = tree.Language!.Modules.Any(module => module.Name == "CSharp.RequiredMembers");
         bool hasScopedDeclarations = CSharp11ScopedPolicy.IsEnabled(tree);
+        bool hasExtensionMembers = tree.Language!.Modules.Any(module => module.Name == "CSharp.ExtensionMembers");
         bool allowsStaticInterfaceMembers = CSharp11StaticInterfacePolicy.IsEnabled(tree, version);
         Dictionary<int, int>? structInitializers = null;
         HashSet<int>? instanceConstructors = null;
@@ -159,6 +160,117 @@ internal static class CSharpDeclarationPolicy
             "DelegateDeclaration" => DelegateDeclarationNode.Create(tree, node).Modifiers,
             _ => null,
         };
+
+        void CheckExtensionBlock(int node)
+        {
+            var block = ExtensionBlockNode.Create(tree, node);
+            var receiver = block.Receiver;
+            int owner = ContainingType(node);
+            var container = ClassDeclarationNode.Is(tree, owner) ? ClassDeclarationNode.Create(tree, owner) : default;
+            if (owner < 0 || !ClassDeclarationNode.Is(tree, owner) || container.TypeParameters.HasValue ||
+                !HasModifier(container.Modifiers, "static") || ContainingType(owner) >= 0)
+                Error(block.Keyword.Index, "An extension block requires a non-generic, non-nested static class.");
+
+            if (!receiver.Name.HasValue && (receiver.Mode.HasValue || receiver.Scope.HasValue))
+                Error(receiver.Index, "An unnamed extension receiver cannot have parameter modifiers.");
+            if (CSharpSyntaxPolicy.IsDirectPointerType(tree, receiver.Type.Index))
+                Error(receiver.Type.Index, "An extension receiver cannot have a pointer type.");
+            if (receiver.Mode.HasValue && IsKnownReferenceType(receiver.Type.Index))
+                Error(receiver.Type.Index, "A by-reference extension receiver requires a value type.");
+
+            foreach (var member in block.Members)
+            {
+                int body = member.Body.Index;
+                string kind = Kind(body);
+                if (kind is "OperatorDeclaration" or "CheckedOperatorDeclaration")
+                {
+                    issues.Add(new("CSN2011", "Extension operators are a separate feature in this composition.",
+                        tree.Span(body), IssueCategory.UnsupportedCoverage));
+                    continue;
+                }
+
+                if (kind is not ("MethodDeclaration" or "PropertyDeclaration" or "ExpressionBodiedProperty"))
+                {
+                    Error(body, "This declaration cannot appear in an extension block.");
+                    continue;
+                }
+
+                foreach (var modifier in member.Modifiers)
+                    if (tree.GetText(modifier.Index) is "abstract" or "virtual" or "override" or "new" or "sealed" or
+                        "partial" or "protected" or "readonly" or "required" or "volatile")
+                        Error(modifier.Index, "This modifier cannot appear on an extension member.");
+                if (!receiver.Name.HasValue && !HasModifier(member.Modifiers, "static"))
+                    Error(body, "An instance extension member requires a named receiver.");
+                if (CSharp11StaticInterfacePolicy.HasExplicitName(tree, body, kind))
+                    Error(body, "An extension member cannot explicitly implement an interface member.");
+
+                var name = kind switch
+                {
+                    "MethodDeclaration" => MethodDeclarationNode.Create(tree, body).Name,
+                    "PropertyDeclaration" => PropertyDeclarationNode.Create(tree, body).Name,
+                    _ => ExpressionBodiedPropertyMemberDeclarationExtension.Create(tree, body).Name,
+                };
+                if (ClassDeclarationNode.Is(tree, owner) && name.Parts.Count == 1 &&
+                    UnicodePolicy.TryNormalize(tree.GetText(name.Parts[0].Index).ToString(), version, true, out string memberName) &&
+                    UnicodePolicy.TryNormalize(tree.GetText(container.Name.Index).ToString(), version, true, out string className) &&
+                    memberName == className)
+                    Error(name.Index, "An extension member cannot have the same name as its containing class.");
+
+                bool isExtern = HasModifier(member.Modifiers, "extern");
+                if (kind == "MethodDeclaration")
+                {
+                    var method = MethodDeclarationNode.Create(tree, body);
+                    CheckBody(method.Body.Index, isExtern, "method");
+                    CheckMethodParameters(method.Parameters);
+                }
+                else if (kind == "PropertyDeclaration")
+                {
+                    var property = PropertyDeclarationNode.Create(tree, body);
+                    if (property.Initializer.HasValue)
+                        Error(property.Initializer.Value.Index, "An extension property cannot have an initializer.");
+                    foreach (var accessor in property.Accessors)
+                    {
+                        if (tree.GetText(accessor.Keyword.Index).SequenceEqual("init"))
+                            Error(accessor.Keyword.Index, "An extension property cannot declare an init accessor.");
+                        CheckBody(accessor.Body.Index, isExtern, "property accessor");
+                    }
+                }
+                else if (isExtern)
+                    Error(body, "An extern extension property cannot have a body.");
+            }
+
+            bool IsKnownReferenceType(int index)
+            {
+                if (CSharp8NullablePolicy.IsAnnotatedArray(tree, index)) return true;
+                if (!TypeSyntaxTypeReference.Is(tree, index)) return false;
+                var type = TypeSyntaxTypeReference.Create(tree, index);
+                return type.Ranks.Count > 0 || Text(type.Element.Index) is "string" or "object";
+            }
+
+            void CheckBody(int index, bool isExtern, string declaration)
+            {
+                if (index < 0) return;
+                bool bodyless = tree.GetText(index).SequenceEqual(";");
+                if (bodyless && !isExtern)
+                    Error(index, $"An extension {declaration} requires a body.");
+                else if (!bodyless && isExtern)
+                    Error(index, $"An extern extension {declaration} cannot have a body.");
+            }
+
+            void CheckMethodParameters(ParameterListNode parameterList)
+            {
+                if (parameterList.Index < 0) return;
+                int end = parameterList.Span.End;
+                for (int index = parameterList.Index + 1; index < tree.NodeCount && tree.Span(index).Start < end; index++)
+                {
+                    if (!FixedParameterNode.Is(tree, index)) continue;
+                    var parameter = FixedParameterNode.Create(tree, index);
+                    if (parameter.Receiver.HasValue || parameter.Mode.HasValue && Kind(parameter.Mode.Value.Index) is
+                        ("InThisParameter" or "RefThisParameter" or "RefReadonlyThisParameter"))
+                        Error(index, "An extension-block method cannot declare a this parameter.");
+                }
+            }
+        }
 
         void CheckPartialProperty(MemberDeclarationNode member, string kind)
         {
@@ -562,7 +674,9 @@ internal static class CSharpDeclarationPolicy
         for(int node=0;node<tree.NodeCount;node++)
         {
             string kind=Kind(node);
-            if ((hasFileLocalTypes || hasRequiredMembers || hasScopedDeclarations) && tree.ChildCount(node) >= 3)
+            if (kind == "ExtensionBlock")
+                CheckExtensionBlock(node);
+            if ((hasFileLocalTypes || hasRequiredMembers || hasScopedDeclarations || hasExtensionMembers) && tree.ChildCount(node) >= 3)
             {
                 if (DeclarationModifiers(node, kind) is { } modifiers)
                 {
@@ -581,6 +695,8 @@ internal static class CSharpDeclarationPolicy
                             Error(typeName, "A type or type parameter cannot be named required unless the identifier is escaped.");
                         if (hasScopedDeclarations && name.SequenceEqual("scoped"))
                             Error(typeName, "A type or type parameter cannot be named scoped unless the identifier is escaped.");
+                        if (hasExtensionMembers && name.SequenceEqual("extension"))
+                            Error(typeName, "A type or type parameter cannot be named extension unless the identifier is escaped.");
                     }
                 }
             }
@@ -839,7 +955,7 @@ internal static class CSharpDeclarationPolicy
             }
             if(kind=="GenericConstraints")
             {
-                int owner=Ancestor(node,"ClassDeclaration","StructDeclaration","InterfaceDeclaration","RecordDeclaration","DelegateDeclaration","MethodDeclaration","InterfaceMethod","GenericLocalFunctionSignature");
+                int owner=Ancestor(node,"ClassDeclaration","StructDeclaration","InterfaceDeclaration","RecordDeclaration","DelegateDeclaration","MethodDeclaration","InterfaceMethod","GenericLocalFunctionSignature","ExtensionBlock");
                 bool parameters=owner>=0 && (Kind(owner) switch
                 {
                     "ClassDeclaration"=>SyntaxView.Cast<ClassDeclarationNode>(tree,owner).TypeParameters.HasValue,
@@ -850,6 +966,7 @@ internal static class CSharpDeclarationPolicy
                     "MethodDeclaration"=>SyntaxView.Cast<MethodDeclarationNode>(tree,owner).TypeParameters.HasValue,
                     "InterfaceMethod"=>SyntaxView.Cast<InterfaceMethodNode>(tree,owner).TypeParameters.HasValue,
                     "GenericLocalFunctionSignature"=>GenericLocalFunctionSignatureNode.Create(tree,owner).TypeParameters.Index!=SyntaxTree.NoNode,
+                    "ExtensionBlock"=>ExtensionBlockNode.Create(tree,owner).TypeParameters.HasValue,
                     _=>false
                 });
                 if(!parameters)Error(node,"Constraint clauses require type parameters on the owning declaration.");
@@ -969,6 +1086,15 @@ internal static class CSharpDeclarationPolicy
             if(kind=="ConstructorDeclaration" && tree.ChildCount(node)>=4)
             {
                 var constructor=SyntaxView.Cast<ConstructorDeclarationNode>(tree,node);
+                if (Text(constructor.Name.Index) == "extension")
+                {
+                    int containingType = ContainingType(node);
+                    int typeName = containingType < 0 ? SyntaxTree.NoNode : TypeName(containingType, Kind(containingType));
+                    if (hasExtensionMembers)
+                        Error(constructor.Name.Index, "An extension block cannot have declaration modifiers or attributes.");
+                    else if (!UnicodePolicy.TryNormalize(Text(typeName), version, true, out string name) || name != "extension")
+                        issues.Add(CSharpSyntaxPolicy.UnavailableFeature("Extension blocks require C# 14.", constructor.Name.Span));
+                }
                 bool parameters=HasParameters(constructor.Parameters.Index);
                 if(Static(node))
                 {

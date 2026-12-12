@@ -85,6 +85,10 @@ internal static class CSharp11ScopedPolicy
                     if (tree.GetText(mode) is ("ref" or "out") && IsOperatorParameter(node))
                         Error(mode, "An operator parameter cannot be passed by ref or out.");
                     break;
+                case "ExtensionBlockReceiver":
+                    var receiver = ExtensionBlockReceiverNode.Create(tree, node);
+                    CheckAnnotation(receiver.Scope, receiver.Mode.HasValue ? SyntaxTree.NoNode : receiver.Type.Index);
+                    break;
                 case "AnonymousParameter":
                     var anonymous = AnonymousParameterNode.Create(tree, node);
                     CheckAnnotation(anonymous.Scope, anonymous.Mode.HasValue ? SyntaxTree.NoNode : anonymous.Type.Index);

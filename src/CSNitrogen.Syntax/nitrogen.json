@@ -1006,6 +1006,7 @@
         "Grammars/PartialProperties.ngr",
         "Grammars/AllowsRefStruct.ngr",
         "Grammars/AwaitReferenceForeach.ngr",
+        "Grammars/ExtensionMembers.ngr",
         "Grammars/EscapeSequence.ngr",
         "Grammars/EscapeUtf8Strings.ngr",
         "Grammars/EscapeInterpolatedStrings.ngr",
