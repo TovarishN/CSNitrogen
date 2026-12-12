@@ -26,6 +26,21 @@ public class CanonicalCoverageTests
         Assert.Contains("not independently selectable",issue.Message);
         Assert.Contains(ProfileResolver.ResolveCustom("members",["baseline.members"]).Issues,i=>i.Code=="missing-requirement");
     }
+    [Theory]
+    [InlineData("csharp-7.0.discards", "csharp7.deconstruction", "csharp7.out-variables", "csharp7.pattern-matching")]
+    [InlineData("csharp-7.0.local-functions", "csharp7.local-functions", "csharp7.unsafe-local-functions", "csharp7.async-local-functions", "csharp7.ref-returns-and-locals")]
+    [InlineData("csharp-8.0.stackalloc-in-nested-contexts", "baseline.unsafe-syntax", "csharp73.stackalloc-initializers")]
+    public void Composite_inventory_rows_report_their_existing_capabilities(string inventoryId, params string[] capabilities)
+    {
+        var mapping = Assert.Single(FeatureCatalog.CoverageMappings, m => m.InventoryId == inventoryId);
+        Assert.Equal(capabilities.Order(StringComparer.Ordinal), mapping.Capabilities.Order(StringComparer.Ordinal));
+        var result = ProfileResolver.ResolveCustom("inventory-entry", [inventoryId]);
+        Assert.Null(result.Profile);
+        var issue = Assert.Single(result.Issues);
+        Assert.Equal("coverage-only-feature", issue.Code);
+        Assert.All(capabilities, capability => Assert.Contains(capability, issue.Message));
+    }
+
     [Fact]
     public void Complete_historical_syntax_profile_is_independent_of_source_acceptance()
     {
@@ -41,8 +56,11 @@ public class CanonicalCoverageTests
     {
         foreach(string name in Enumerable.Range(7,8).Select(n=>$"CSharp{n}").Concat(["CSharp7_1","CSharp7_2","CSharp7_3"]))
         {
-            var profile=ProfileResolver.Resolve(name).Profile!;
-            Assert.False(profile.Complete);Assert.NotEmpty(profile.MissingFeatures);
+            var resolution = ProfileResolver.Resolve(name);
+            Assert.Empty(resolution.Issues);
+            var profile = Assert.IsType<LanguageProfile>(resolution.Profile);
+            Assert.Empty(profile.MissingFeatures);
+            Assert.False(profile.Complete);
         }
         var sixth=ProfileResolver.Resolve("CSharp6").Profile!;
         Assert.Equal(FeatureCatalog.SourceReviewedFor(6), sixth.Complete);
