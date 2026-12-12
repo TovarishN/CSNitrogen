@@ -465,6 +465,76 @@ internal static class CSharpDeclarationPolicy
                 Error(name, "A local declaration in a property body must escape the name field.");
         }
 
+        int FindPartialMemberModifier(SyntaxList<ModifierNode> modifiers, string kind)
+        {
+            foreach (var modifier in modifiers)
+                if (Kind(modifier.Index) == kind)
+                    return modifier.Index;
+            return SyntaxTree.NoNode;
+        }
+
+        void CheckPartialMemberOwner(int type, int modifier)
+        {
+            if (type < 0 || DeclarationModifiers(type, Kind(type)) is not { } modifiers || !HasModifier(modifiers, "partial"))
+                Error(modifier, "A partial event or constructor requires a partial containing type.");
+        }
+
+        void CheckPartialEvent(MemberDeclarationNode member, string kind)
+        {
+            int partial = FindPartialMemberModifier(member.Modifiers, "PartialEventModifier");
+            if (partial < 0) return;
+
+            CheckPartialMemberOwner(ContainingType(member.Index), partial);
+            if (HasModifier(member.Modifiers, "abstract"))
+                Error(partial, "A partial event cannot be abstract.");
+            int body = member.Body.Index;
+            if (CSharp11StaticInterfacePolicy.HasExplicitName(tree, body, kind))
+                Error(partial, "A partial event cannot explicitly implement an interface member.");
+
+            if (kind == "EventFieldDeclaration")
+            {
+                foreach (var variable in EventFieldDeclarationNode.Create(tree, body).Variables.Variables)
+                    if (variable.Initializer.HasValue)
+                        Error(variable.Initializer.Value.Index, "A partial event cannot have an initializer.");
+            }
+            else if (kind != "ExplicitInterfaceEventDeclaration" && HasModifier(member.Modifiers, "extern"))
+                Error(body, "An extern partial event cannot have accessor bodies.");
+        }
+
+        bool CheckPartialConstructor(ConstructorDeclarationNode constructor, int type)
+        {
+            int memberIndex = Ancestor(constructor.Index, "MemberDeclaration");
+            if (memberIndex < 0 || tree.ChildCount(memberIndex) < 3) return false;
+            var member = MemberDeclarationNode.Create(tree, memberIndex);
+            int partial = FindPartialMemberModifier(member.Modifiers, "PartialConstructorModifier");
+            if (partial < 0) return false;
+
+            CheckPartialMemberOwner(type, partial);
+            if (type >= 0)
+            {
+                int typeName = TypeName(type, Kind(type));
+                if (typeName >= 0 &&
+                    UnicodePolicy.TryNormalize(Text(typeName), version, true, out string declaredName) &&
+                    UnicodePolicy.TryNormalize(Text(constructor.Name.Index), version, true, out string constructorName) &&
+                    !StringComparer.Ordinal.Equals(declaredName, constructorName))
+                    Error(constructor.Name.Index, "A partial constructor must use the containing type's name.");
+            }
+
+            foreach (var modifier in member.Modifiers)
+                if (Text(modifier.Index) is not ("partial" or "public" or "private" or "protected" or "internal" or "unsafe" or "extern"))
+                    Error(modifier.Index, "This modifier cannot appear on a partial instance constructor.");
+
+            bool isExtern = HasModifier(member.Modifiers, "extern");
+            bool hasBody = constructor.Body.Index >= 0 && Text(constructor.Body.Index) != ";";
+            if (isExtern && hasBody)
+                Error(constructor.Body.Index, "An extern partial constructor cannot have a body.");
+
+            bool defining = constructor.Body.Index >= 0 && !hasBody && !isExtern;
+            if (defining && constructor.Initializer.HasValue)
+                Error(constructor.Initializer.Value.Index, "A defining partial constructor cannot have a constructor initializer.");
+            return defining;
+        }
+
         void CheckPartialProperty(MemberDeclarationNode member, string kind)
         {
             int partial = FindPartialPropertyModifier(tree, member.Modifiers);
@@ -910,6 +980,8 @@ internal static class CSharpDeclarationPolicy
                     string bodyKind = Kind(member.Body.Index);
                     if (bodyKind is "PropertyDeclaration" or "IndexerDeclaration" or "ExpressionBodiedProperty" or "ExpressionBodiedIndexer")
                         CheckPartialProperty(member, bodyKind);
+                    if (bodyKind is "EventFieldDeclaration" or "EventPropertyDeclaration" or "ExpressionBodiedEventProperty" or "ExplicitInterfaceEventDeclaration")
+                        CheckPartialEvent(member, bodyKind);
                     if (bodyKind is ("InstanceOperatorDeclaration" or "ExplicitInterfaceInstanceOperatorDeclaration") &&
                         Ancestor(member.Index, "ExtensionBlock") < 0)
                         CheckOrdinaryInstanceOperator(member, bodyKind);
@@ -1290,10 +1362,11 @@ internal static class CSharpDeclarationPolicy
             if(kind=="ConstructorDeclaration" && tree.ChildCount(node)>=4)
             {
                 var constructor=SyntaxView.Cast<ConstructorDeclarationNode>(tree,node);
+                int type = ContainingType(node);
+                bool definingPartial = version.Major >= 14 && CheckPartialConstructor(constructor, type);
                 if (Text(constructor.Name.Index) == "extension")
                 {
-                    int containingType = ContainingType(node);
-                    int typeName = containingType < 0 ? SyntaxTree.NoNode : TypeName(containingType, Kind(containingType));
+                    int typeName = type < 0 ? SyntaxTree.NoNode : TypeName(type, Kind(type));
                     if (hasExtensionMembers)
                         Error(constructor.Name.Index, "An extension block cannot have declaration modifiers or attributes.");
                     else if (!UnicodePolicy.TryNormalize(Text(typeName), version, true, out string name) || name != "extension")
@@ -1307,13 +1380,12 @@ internal static class CSharpDeclarationPolicy
                 }
                 else
                 {
-                    int type = ContainingType(node);
                     bool hasPrimaryConstructor = HasPrimaryConstructor(type);
                     int initializer = constructor.Initializer.HasValue
                         ? constructor.Initializer.Value.Index : SyntaxTree.NoNode;
                     string target = initializer >= 0 && tree.ChildCount(initializer) >= 2
                         ? Text(tree.Child(initializer, 1)) : "";
-                    if (hasPrimaryConstructor && target != "this")
+                    if (hasPrimaryConstructor && target != "this" && !definingPartial)
                         Error(constructor.Name.Index, "An instance constructor must chain to the primary constructor with this(...).");
                     bool isRecordStruct = IsRecordStruct(tree, type);
                     if (type < 0 || (!isRecordStruct && Kind(type) != "StructDeclaration")) continue;
@@ -1350,7 +1422,7 @@ internal static class CSharpDeclarationPolicy
                             }
                         }
                     }
-                    else if (isRecordStruct && RecordDeclarationNode.Create(tree, type).Parameters.HasValue)
+                    else if (!definingPartial && isRecordStruct && RecordDeclarationNode.Create(tree, type).Parameters.HasValue)
                         Error(node, "A record struct constructor must chain to the positional constructor.");
                 }
             }

@@ -2774,10 +2774,26 @@
       "inventoryLine": 15,
       "requires": [],
       "conflicts": [],
-      "grammars": [],
-      "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "grammars": [
+        "Grammars/PartialEventsAndConstructors.ngr"
+      ],
+      "policies": [
+        "generated-syntax-context-checks"
+      ],
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/CSharp14PartialMemberTests.cs",
+        "tests/CSNitrogen.Oracle.Tests/CSharp14PartialMemberObservationTests.cs"
+      ],
+      "status": "implemented",
+      "scopeNote": "Adds separate contextual modifier nodes to existing typed event and constructor declarations. Checks local declaration shape and lets defining constructor signatures omit chaining. Declaration pairing, combined attributes, event references and metadata remain compiler responsibilities.",
+      "coverage": {
+        "capabilities": [
+          "csharp14.partial-events-and-constructors"
+        ],
+        "policies": [
+          "generated-syntax-context-checks"
+        ]
+      }
     },
     {
       "id": "csharp-14.0.simple-lambda-parameters-with-modifiers",

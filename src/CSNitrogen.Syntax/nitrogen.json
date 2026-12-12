@@ -1043,6 +1043,7 @@
         "Grammars/InterpolatedStrings.ngr",
         "Grammars/NullConditional.ngr",
         "Grammars/NullConditionalAssignment.ngr",
+        "Grammars/PartialEventsAndConstructors.ngr",
         "Grammars/NameofExpressions.ngr",
         "Grammars/ExceptionFilters.ngr",
         "Grammars/UsingStatic.ngr",
