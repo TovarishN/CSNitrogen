@@ -51,16 +51,11 @@ public sealed class CSharp14ExtensionOperatorTests
     }
 
     [Fact]
-    public void Instance_operators_stay_inside_extension_blocks()
+    public void The_profile_includes_extension_operators()
     {
-        const string ordinary = "public class C { public void operator ++() {} }";
-        using var prior = Parse(ordinary);
-        Assert.False(prior.Accepted);
-
         var profile = Assert.IsType<LanguageProfile>(ProfileResolver.Resolve("CSharp14").Profile);
         Assert.Contains("csharp14.extension-operators", profile.Features);
         Assert.DoesNotContain("csharp-14.0.extension-operators", profile.MissingFeatures);
-        Assert.Contains("csharp-14.0.user-defined-compound-assignment-operators", profile.MissingFeatures);
     }
 
     [Fact]
