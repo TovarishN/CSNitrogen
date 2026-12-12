@@ -431,7 +431,7 @@
     ]
   },
   "reviewInputs": {
-    "CSNitrogen.composition.json": "b4f1d6a965b1fd88d25506217708cdc24c1929caec3109d9fbce10d6d86f1264",
+    "CSNitrogen.composition.json": "dbccf3cba4b1865a8bfce5f0baa7244008b195de4624cd0a639481233e8bacdf",
     "CSNitrogen.coverage.json": "ea848397c1ae4d874b62f36c83f690201b2a0dc919a8e905b9de61cfb2c109c0",
     "CSNitrogen.csharp5-artifact.csharp5-standard-crosswalk.json": "2bcec295a3dad8600f75456ca195674d6d48e59b672e78c617153bd59bd836be",
     "CSNitrogen.csharp5-artifact.csharp5-standard-index.json": "41a72d8a84b187708fcd402de8bb61a4cc79c8e77c922924c602b3739882f992",
@@ -607,7 +607,7 @@
     "CSNitrogen.source.Parsing/CSharpAttributePolicy.cs": "5ac57acf542cd27885e2c59b89e940ca21a63f1e44f4af611c9b539b58834960",
     "CSNitrogen.source.Parsing/CSharpCompilationUnitPolicy.cs": "84e76ec2ce9ec810dc06c93015f9af51e27078af3e0c761b161fd8dea2eec627",
     "CSNitrogen.source.Parsing/CSharpDeclarationPolicy.cs": "765adbdf2a6be0fb32cb2fe7129f25850ab4578bb13dbe30895bcc7299186b24",
-    "CSNitrogen.source.Parsing/CSharpParser.cs": "5f0446b4616fbe9b9477d2c51986445ca47e17ad9460eb8d2b822425a80e28aa",
+    "CSNitrogen.source.Parsing/CSharpParser.cs": "b5d718a00a1089058751e71673ecf55b18cc457dfdcd4b4f6209792216268bd0",
     "CSNitrogen.source.Parsing/CSharpStackAllocationPolicy.cs": "7f435f6876c9788d257f401eed6114e6a33064ddee270a2beaf86cd25b3f58f6",
     "CSNitrogen.source.Parsing/CSharpSyntaxPolicy.cs": "9627d8025df7b1f126ef693c9a7a93c55fbd66e95bd04c81caa452035b25d54b",
     "CSNitrogen.source.Parsing/CSharpTrivia.cs": "13c99794aebf55f540edf908a0b75b585fe2795d1ecb0605a004865a9f83fd5b",
@@ -629,7 +629,7 @@
     "CSNitrogen.source.Profiles/CoverageMapping.cs": "892a0a337331bf30c2e288a4aaa27edf3668fabc79fdd0a4af10640ad569ae17",
     "CSNitrogen.source.Profiles/FeatureCatalog.cs": "ff680d79d7b77f9d90231cc4e3b3d8ff5b083b780a19d4f12f90c1da28445bf8",
     "CSNitrogen.source.Profiles/LanguageProfile.cs": "83d4fc689ee2d24ed6a6e3bf918c030d9b1973f098523b6dedad4eb62ddc3bac",
-    "CSNitrogen.source.Profiles/ProfileResolver.cs": "9f8f367584bd0a23f51180f70ada8d1cf0d98f7e8cca2fada4d2d8f54e3473c8",
+    "CSNitrogen.source.Profiles/ProfileResolver.cs": "c4307316c07f03d5c3ff88e6b762f718ac794d461c53e462e13a48d85d9f31cf",
     "CSNitrogen.source.Syntax/InterpolatedStringBoundary.cs": "a58634707f505fda626f2acea7245adf26f660fbde78ba16ff56e4d25227c97a"
   }
 }

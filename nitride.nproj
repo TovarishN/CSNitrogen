@@ -4,6 +4,7 @@ workspace
   include src/CSNitrogen.Syntax/Languages/CSharp1;
   include src/CSNitrogen.Syntax/Languages/CSharp2;
   include src/CSNitrogen.Syntax/Languages/CSharp3;
+  include src/CSNitrogen.Syntax/Languages/CSharp3NoQueries;
   include src/CSNitrogen.Syntax/Languages/CSharp4;
   include src/CSNitrogen.Syntax/Languages/CSharp5;
   include src/CSNitrogen.Syntax/Languages/CSharp6;

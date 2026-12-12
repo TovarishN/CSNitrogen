@@ -77,6 +77,38 @@
       ]
     },
     {
+      "name": "CSharp3NoQueries",
+      "start": "CSharp.CompilationUnits.CompilationUnit",
+      "namespace": "CSNitrogen.Syntax",
+      "grammars": [
+        "Grammars/Core.ngr",
+        "Grammars/Lexical.ngr",
+        "Grammars/NamesTypes.ngr",
+        "Grammars/Expressions.ngr",
+        "Grammars/Statements.ngr",
+        "Grammars/Attributes.ngr",
+        "Grammars/Declarations.ngr",
+        "Grammars/CompilationUnits.ngr",
+        "Grammars/Unsafe.ngr",
+        "Grammars/GlobalTargetsThird.ngr",
+        "Grammars/Generics.ngr",
+        "Grammars/NullableValues.ngr",
+        "Grammars/AnonymousMethods.ngr",
+        "Grammars/Iterators.ngr",
+        "Grammars/DefaultValues.ngr",
+        "Grammars/DeclarationForms.ngr",
+        "Grammars/AliasQualification.ngr",
+        "Grammars/GenericUnsafe.ngr",
+        "Grammars/FixedBuffers.ngr",
+        "Grammars/Lambdas.ngr",
+        "Grammars/ObjectInitializers.ngr",
+        "Grammars/AnonymousTypes.ngr",
+        "Grammars/ImplicitArrays.ngr",
+        "Grammars/ExtensionReceivers.ngr",
+        "Grammars/GenericFollowersThird.ngr"
+      ]
+    },
+    {
       "name": "CSharp4",
       "start": "CSharp.CompilationUnits.CompilationUnit",
       "namespace": "CSNitrogen.Syntax",
