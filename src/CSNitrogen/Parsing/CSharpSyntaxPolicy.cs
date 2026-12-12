@@ -643,7 +643,7 @@ public static class CSharpSyntaxPolicy
         "SizedArrayExpression" or "InitializedArrayExpression" or "SizeOfBuiltinExpression" or "TypeOfExpression" or
         "CheckedExpression" or "UncheckedExpression" or "PredefinedMemberExpression" or "MemberExpression" or
         "InvocationExpression" or "ElementExpression" or "NamedElementExpression" or "MixedNamedElementExpression" or "InElementExpression" or "PostfixIncrementExpression" or "PostfixDecrementExpression" or
-        "NullConditionalAccess" or "NullConditionalElementAccess" or "ConditionalAccessAssignment" or "NameofExpression" or "NameofInvocation" or "InterpolatedRegularText" or "InterpolatedRegularString" or "InterpolatedVerbatimText" or "InterpolatedVerbatimString" or
+        "NullConditionalAccess" or "NullConditionalElementAccess" or "ConditionalAccessAssignment" or "NameofExpression" or "NameofInvocation" or "UnboundNameofExpression" or "InterpolatedRegularText" or "InterpolatedRegularString" or "InterpolatedVerbatimText" or "InterpolatedVerbatimString" or
         "AlternateInterpolatedVerbatimText" or "AlternateInterpolatedVerbatimString" or "EscapeInterpolatedText" or "EscapeInterpolatedString" or
         "AnnotatedSizedArrayExpression" or "AnnotatedInitializedArrayExpression" or "NullForgivingExpression" or
         "PointerMemberExpression" or "SizeOfExtendedExpression";
