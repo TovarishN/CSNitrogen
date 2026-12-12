@@ -56,6 +56,13 @@ internal static class CSharpDeclarationPolicy
         return count;
     }
 
+    internal static bool HasStaticOperatorArity(int count, ReadOnlySpan<char> token) => token switch
+    {
+        "+" or "-" => count is 1 or 2,
+        "!" or "~" or "++" or "--" or "true" or "false" => count == 1,
+        _ => count == 2,
+    };
+
     public static IReadOnlyList<ParseIssue> Check(SyntaxTree tree, Version version)
     {
         var issues = new List<ParseIssue>();
@@ -67,6 +74,7 @@ internal static class CSharpDeclarationPolicy
         bool hasRequiredMembers = tree.Language!.Modules.Any(module => module.Name == "CSharp.RequiredMembers");
         bool hasScopedDeclarations = CSharp11ScopedPolicy.IsEnabled(tree);
         bool hasExtensionMembers = tree.Language!.Modules.Any(module => module.Name == "CSharp.ExtensionMembers");
+        bool hasExtensionOperators = tree.Language!.Modules.Any(module => module.Name == "CSharp.ExtensionOperators");
         bool allowsStaticInterfaceMembers = CSharp11StaticInterfacePolicy.IsEnabled(tree, version);
         Dictionary<int, int>? structInitializers = null;
         HashSet<int>? instanceConstructors = null;
@@ -86,7 +94,7 @@ internal static class CSharpDeclarationPolicy
         {
             int list = Ancestor(node, "ParameterList", "IndexerParameterList", "OptionalLambdaSignature");
             int owner = list < 0 || Kind(list) != "ParameterList" ? SyntaxTree.NoNode : tree.Parent(list);
-            return owner >= 0 && Kind(owner) is ("OperatorDeclaration" or "ConversionDeclaration" or
+            return owner >= 0 && Kind(owner) is ("OperatorDeclaration" or "ConversionDeclaration" or "InstanceOperatorDeclaration" or
                 "CheckedOperatorDeclaration" or "CheckedConversionDeclaration" or
                 "ExplicitInterfaceOperatorDeclaration" or "ExplicitInterfaceCheckedOperatorDeclaration" or
                 "ExplicitInterfaceConversionDeclaration" or "ExplicitInterfaceCheckedConversionDeclaration");
@@ -182,10 +190,13 @@ internal static class CSharpDeclarationPolicy
             {
                 int body = member.Body.Index;
                 string kind = Kind(body);
-                if (kind is "OperatorDeclaration" or "CheckedOperatorDeclaration")
+                if (kind is "OperatorDeclaration" or "CheckedOperatorDeclaration" or "InstanceOperatorDeclaration")
                 {
-                    issues.Add(new("CSN2011", "Extension operators are a separate feature in this composition.",
-                        tree.Span(body), IssueCategory.UnsupportedCoverage));
+                    if (hasExtensionOperators)
+                        CheckExtensionOperator(member, body, kind);
+                    else
+                        issues.Add(new("CSN2011", "Extension operators are unavailable in this composition.",
+                            tree.Span(body), IssueCategory.UnsupportedCoverage));
                     continue;
                 }
 
@@ -238,6 +249,58 @@ internal static class CSharpDeclarationPolicy
                 else if (isExtern)
                     Error(body, "An extern extension property cannot have a body.");
             }
+
+            void CheckExtensionOperator(MemberDeclarationNode member, int node, string kind)
+            {
+                bool instance = kind == "InstanceOperatorDeclaration";
+                var (token, parameters, body) = kind switch
+                {
+                    "InstanceOperatorDeclaration" => Components(InstanceOperatorDeclarationNode.Create(tree, node)),
+                    "CheckedOperatorDeclaration" => ComponentsChecked(CheckedOperatorDeclarationNode.Create(tree, node)),
+                    _ => ComponentsStatic(OperatorDeclarationNode.Create(tree, node)),
+                };
+
+                var modifiers = new HashSet<string>(StringComparer.Ordinal);
+                foreach (var modifier in member.Modifiers)
+                {
+                    string spelling = Text(modifier.Index);
+                    if (!modifiers.Add(spelling)) Error(modifier.Index, "An operator modifier can occur only once.");
+                    if (spelling is not ("public" or "static" or "extern" or "unsafe"))
+                        Error(modifier.Index, "This modifier cannot appear on an extension operator.");
+                }
+                if (!modifiers.Contains("public") || modifiers.Contains("static") == instance)
+                    Error(node, instance ? "An instance extension operator must be public and non-static."
+                        : "A static extension operator must be public and static.");
+                if (instance && !receiver.Name.HasValue)
+                    Error(node, "An instance extension operator requires a named receiver.");
+                if (instance && TypeSyntaxTypeReference.Is(tree, receiver.Type.Index) &&
+                    TypeSyntaxTypeReference.Create(tree, receiver.Type.Index) is var type &&
+                    type.Ranks.Count == 0 && BuiltinTypeNameTypeBase.Is(tree, type.Element.Index) &&
+                    !IsKnownReferenceType(receiver.Type.Index) &&
+                    (!receiver.Mode.HasValue || Text(receiver.Mode.Value.Index) != "ref"))
+                    Error(receiver.Index, "An instance extension operator on a value type requires a ref receiver.");
+
+                int count = CountOperatorParameters(tree, parameters, parameter =>
+                {
+                    if (parameter.Receiver.HasValue || parameter.Mode.HasValue &&
+                        Kind(parameter.Mode.Value.Index) is ("RefThisParameter" or "InThisParameter" or "RefReadonlyThisParameter"))
+                        Error(parameter.Index, "An extension operator cannot declare a this parameter.");
+                    if (parameter.Mode.HasValue && Text(parameter.Mode.Value.Index) is "ref" or "out")
+                        Error(parameter.Mode.Value.Index, "An operator parameter cannot be passed by ref or out.");
+                });
+                bool validArity = instance ? count == (token is "++" or "--" ? 0 : 1)
+                    : HasStaticOperatorArity(count, token);
+                if (!validArity && parameters.Index >= 0)
+                    Error(parameters.Index, "This extension operator requires a fixed parameter list of the appropriate arity.");
+                CheckBody(body, modifiers.Contains("extern"), "operator");
+            }
+
+            (string, ParameterListNode, int) Components(InstanceOperatorDeclarationNode op) =>
+                (Text(op.Operator.Index), op.Parameters, op.Body.Index);
+            (string, ParameterListNode, int) ComponentsChecked(CheckedOperatorDeclarationNode op) =>
+                (Text(op.Operator.Index), op.Parameters, op.Body.Index);
+            (string, ParameterListNode, int) ComponentsStatic(OperatorDeclarationNode op) =>
+                (Text(op.Operator.Index), op.Parameters, op.Body.Index);
 
             bool IsKnownReferenceType(int index)
             {
@@ -727,7 +790,8 @@ internal static class CSharpDeclarationPolicy
                     }
                 }
             }
-            if (kind is ("CheckedOperatorDeclaration" or "CheckedConversionDeclaration") && tree.ChildCount(node) >= 6)
+            if (kind is ("CheckedOperatorDeclaration" or "CheckedConversionDeclaration") && tree.ChildCount(node) >= 6 &&
+                !(hasExtensionOperators && kind == "CheckedOperatorDeclaration" && Ancestor(node, "ExtensionBlock") >= 0))
                 CheckCheckedOperator(node, kind == "CheckedConversionDeclaration");
             if (kind == "RecordDeclaration" && tree.ChildCount(node) >= 10)
                 CheckRecordDeclaration(RecordDeclarationNode.Create(tree, node));

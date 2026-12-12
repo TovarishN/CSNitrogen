@@ -230,17 +230,8 @@ internal static class CSharp8InterfacePolicy
             error(body, "This modifier is unavailable on an interface function member.");
     }
 
-    private static bool ValidOperatorArity(SyntaxTree tree, ParameterListNode parameters, ReadOnlySpan<char> token)
-    {
-        int count = CSharpDeclarationPolicy.CountOperatorParameters(tree, parameters);
-
-        return token switch
-        {
-            "+" or "-" => count is 1 or 2,
-            "!" or "~" or "++" or "--" or "true" or "false" => count == 1,
-            _ => count == 2,
-        };
-    }
+    private static bool ValidOperatorArity(SyntaxTree tree, ParameterListNode parameters, ReadOnlySpan<char> token) =>
+        CSharpDeclarationPolicy.HasStaticOperatorArity(CSharpDeclarationPolicy.CountOperatorParameters(tree, parameters), token);
 
     private enum Access { Private, PrivateProtected, Internal, Protected, ProtectedInternal, Public }
 

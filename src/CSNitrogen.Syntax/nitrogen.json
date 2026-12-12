@@ -1007,6 +1007,7 @@
         "Grammars/AllowsRefStruct.ngr",
         "Grammars/AwaitReferenceForeach.ngr",
         "Grammars/ExtensionMembers.ngr",
+        "Grammars/ExtensionOperators.ngr",
         "Grammars/EscapeSequence.ngr",
         "Grammars/EscapeUtf8Strings.ngr",
         "Grammars/EscapeInterpolatedStrings.ngr",
