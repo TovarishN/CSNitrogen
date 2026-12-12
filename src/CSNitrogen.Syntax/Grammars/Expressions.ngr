@@ -42,9 +42,10 @@ syntax module CSharp.Expressions
  // resets the Pratt operand floor rather than inheriting conditional precedence.
  syntax ConditionalOperand = Value:Expression;
  syntax AssignmentOperator = "<<=" / ">>=" / "+=" / "-=" / "*=" / "/=" / "%=" / "&=" / "|=" / "^=" / "=";
+ extensible syntax PrimaryNameExclusion {}
  extensible syntax Expression
  {
-  | NameExpression = Name:CSharp.Lexical.Identifier
+  | NameExpression = !PrimaryNameExclusion Name:CSharp.Lexical.Identifier
   | LiteralExpression = Value:Literal
   | ThisExpression = "this"
   | BaseMemberExpression = "base" "." Name:CSharp.Lexical.Identifier

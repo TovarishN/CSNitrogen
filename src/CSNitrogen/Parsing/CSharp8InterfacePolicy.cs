@@ -222,7 +222,8 @@ internal static class CSharp8InterfacePolicy
             error(body, "A sealed interface member cannot be abstract or virtual.");
         if (hasBody && (isAbstract || isExtern))
             error(body, "An abstract or extern interface member cannot have a body.");
-        if (hasBody && hasSemicolonAccessor)
+        if (hasBody && hasSemicolonAccessor &&
+            !(isStatic && kind == "PropertyDeclaration" && CSharpDeclarationPolicy.HasFieldKeyword(tree)))
             error(body, "An interface property or indexer cannot mix implemented and bodyless accessors.");
         if (!hasBody && !isExtern && !partialProperty && (!isStatic || polymorphicStatic && isAbstract) && privateAccessor >= 0)
             error(privateAccessor, "An abstract interface property or indexer cannot have a private accessor.");

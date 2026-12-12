@@ -2645,10 +2645,28 @@
       "inventoryLine": 14,
       "requires": [],
       "conflicts": [],
-      "grammars": [],
-      "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "grammars": [
+        "Grammars/FieldKeyword.ngr"
+      ],
+      "policies": [
+        "generated-syntax-context-checks",
+        "csharp6.source-context-checks"
+      ],
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/CSharp14FieldKeywordTests.cs",
+        "tests/CSNitrogen.Oracle.Tests/CSharp14FieldKeywordObservationTests.cs"
+      ],
+      "status": "implemented",
+      "scopeNote": "Adds a typed contextual field expression within property bodies and accessor attributes. The parser recognizes mixed accessors and backing-storage requirements for initializers. Binding, synthesis, nullable flow and compatibility warnings remain compiler responsibilities.",
+      "coverage": {
+        "capabilities": [
+          "csharp14.field-keyword"
+        ],
+        "policies": [
+          "generated-syntax-context-checks",
+          "csharp6.source-context-checks"
+        ]
+      }
     },
     {
       "id": "csharp-14.0.first-class-span-types",

@@ -55,6 +55,7 @@ language CSharp14
   grammar ../../Grammars/InstanceOperatorSyntax.ngr;
   grammar ../../Grammars/ExtensionOperators.ngr;
   grammar ../../Grammars/OrdinaryInstanceOperators.ngr;
+  grammar ../../Grammars/FieldKeyword.ngr;
   grammar ../../Grammars/EscapeSequence.ngr;
   grammar ../../Grammars/EscapeUtf8Strings.ngr;
   grammar ../../Grammars/EscapeInterpolatedStrings.ngr;

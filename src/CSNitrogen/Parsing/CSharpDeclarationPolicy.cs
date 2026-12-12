@@ -63,6 +63,26 @@ internal static class CSharpDeclarationPolicy
         _ => count == 2,
     };
 
+    internal static bool HasFieldKeyword(SyntaxTree tree) =>
+        tree.Language!.Modules.Any(module => module.Name == "CSharp.FieldKeyword");
+
+    internal static bool UsesBackingField(SyntaxTree tree, int node)
+    {
+        if (node < 0) return false;
+        int end = tree.Span(node).End;
+        for (int child = node + 1; child < tree.NodeCount && tree.Span(child).Start < end; child++)
+            if (BackingFieldExpressionExpression.Is(tree, child)) return true;
+        return false;
+    }
+
+    internal static bool HasBackingStorage(SyntaxTree tree, PropertyDeclarationNode property)
+    {
+        if (property.Ref.HasValue) return false;
+        foreach (var accessor in property.Accessors)
+            if (accessor.Body.Index >= 0 && tree.GetText(accessor.Body.Index).SequenceEqual(";")) return true;
+        return UsesBackingField(tree, property.Index);
+    }
+
     public static IReadOnlyList<ParseIssue> Check(SyntaxTree tree, Version version)
     {
         var issues = new List<ParseIssue>();
@@ -75,6 +95,7 @@ internal static class CSharpDeclarationPolicy
         bool hasScopedDeclarations = CSharp11ScopedPolicy.IsEnabled(tree);
         bool hasExtensionMembers = tree.Language!.Modules.Any(module => module.Name == "CSharp.ExtensionMembers");
         bool hasExtensionOperators = tree.Language!.Modules.Any(module => module.Name == "CSharp.ExtensionOperators");
+        bool hasFieldKeyword = HasFieldKeyword(tree);
         bool allowsStaticInterfaceMembers = CSharp11StaticInterfacePolicy.IsEnabled(tree, version);
         Dictionary<int, int>? structInitializers = null;
         HashSet<int>? instanceConstructors = null;
@@ -400,6 +421,50 @@ internal static class CSharpDeclarationPolicy
         static bool HasInstanceOperatorArity(int count, string token) =>
             count == (token is "++" or "--" ? 0 : 1);
 
+        void CheckBackingField(int node)
+        {
+            int property = Ancestor(node, "PropertyDeclaration", "ExpressionBodiedProperty");
+            if (property < 0) return;
+            if (Ancestor(property, "ExtensionBlock") >= 0)
+                Error(node, "An extension property cannot use a backing field.");
+
+            bool expression = Kind(property) == "ExpressionBodiedProperty";
+            var refModifier = expression
+                ? ExpressionBodiedPropertyMemberDeclarationExtension.Create(tree, property).Ref
+                : PropertyDeclarationNode.Create(tree, property).Ref;
+            if (refModifier.HasValue)
+                Error(node, "A ref-returning property cannot use a backing field.");
+            int owner = ContainingType(property);
+            if (owner >= 0 && Kind(owner) == "InterfaceDeclaration" && !Static(property))
+                Error(node, "An instance interface property cannot use a backing field.");
+        }
+
+        void CheckPropertyLocalName(int node, string kind)
+        {
+            int name = kind switch
+            {
+                "VariableDeclarator" => VariableDeclaratorNode.Create(tree, node).Name.Index,
+                "ConstantDeclarator" => ConstantDeclaratorNode.Create(tree, node).Name.Index,
+                "FixedDeclarator" => FixedDeclaratorNode.Create(tree, node).Name.Index,
+                "LambdaSingleSignature" => LambdaSingleSignatureNode.Create(tree, node).Name.Index,
+                "UsingDeclarator" => UsingDeclaratorNode.Create(tree, node).Name.Index,
+                "LocalFunctionHeader" => LocalFunctionHeaderNode.Create(tree, node).Name.Index,
+                "FixedParameter" => FixedParameterNode.Create(tree, node).Name.Index,
+                "AnonymousParameter" => AnonymousParameterNode.Create(tree, node).Name.Index,
+                "ForeachStatement" => ForeachStatementNode.Create(tree, node).Name.Index,
+                "ReferenceForeach" => ReferenceForeachNode.Create(tree, node).Name.Index,
+                "ScopedReferenceForeach" => ScopedReferenceForeachNode.Create(tree, node).Name.Index,
+                "RefLocalDeclarator" => RefLocalDeclaratorNode.Create(tree, node).Name.Index,
+                _ => SyntaxTree.NoNode,
+            };
+            if (name < 0 || !tree.GetText(name).SequenceEqual("field")) return;
+            int owner = Ancestor(node, "Accessor", "ExpressionBodiedProperty");
+            if (owner >= 0 && (Kind(owner) == "ExpressionBodiedProperty" ||
+                Ancestor(owner, "PropertyDeclaration", "IndexerDeclaration") is int property &&
+                property >= 0 && Kind(property) == "PropertyDeclaration"))
+                Error(name, "A local declaration in a property body must escape the name field.");
+        }
+
         void CheckPartialProperty(MemberDeclarationNode member, string kind)
         {
             int partial = FindPartialPropertyModifier(tree, member.Modifiers);
@@ -443,7 +508,8 @@ internal static class CSharpDeclarationPolicy
             if (hasBody && bodyless >= 0 && (indexer || version.Major < 14))
                 Error(bodyless, "An implementing partial property or indexer requires accessor bodies.");
             if (!indexer && PropertyDeclarationNode.Create(tree, body).Initializer is { HasValue: true } initializer &&
-                (!hasBody || isExtern || version.Major < 14))
+                (!hasBody || isExtern || version.Major < 14 ||
+                    hasFieldKeyword && !HasBackingStorage(tree, PropertyDeclarationNode.Create(tree, body))))
                 Error(initializer.Value.Index, "This partial property cannot have an initializer.");
         }
 
@@ -805,6 +871,11 @@ internal static class CSharpDeclarationPolicy
             string kind=Kind(node);
             if (kind == "ExtensionBlock")
                 CheckExtensionBlock(node);
+            if (hasFieldKeyword)
+            {
+                if (kind == "BackingFieldExpression") CheckBackingField(node);
+                else CheckPropertyLocalName(node, kind);
+            }
             if ((hasFileLocalTypes || hasRequiredMembers || hasScopedDeclarations || hasExtensionMembers) && tree.ChildCount(node) >= 3)
             {
                 if (DeclarationModifiers(node, kind) is { } modifiers)
@@ -1072,12 +1143,12 @@ internal static class CSharpDeclarationPolicy
                     if(property.NamePrefix.HasValue || property.NameExtension.HasValue || property.Name.Parts.Count>1)
                         Error(node,"Explicit-interface properties cannot declare accessor accessibility.");
                 }
-                if (allowsStructInitializers && kind == "PropertyDeclaration" &&
-                    !isStatic && !hasAccessorBody && !isAbstract && !isExtern && !isPartialProperty)
+                if (allowsStructInitializers && kind == "PropertyDeclaration" && !isStatic && !isAbstract && !isExtern)
                 {
-                    var initializer = PropertyDeclarationNode.Create(tree, node).Initializer;
-                    if (initializer.HasValue)
-                        TrackStructInitializer(ContainingType(node), initializer.Value.Index);
+                    var property = PropertyDeclarationNode.Create(tree, node);
+                    if (property.Initializer.HasValue && (hasFieldKeyword ? HasBackingStorage(tree, property)
+                        : !hasAccessorBody && !isPartialProperty))
+                        TrackStructInitializer(ContainingType(node), property.Initializer.Value.Index);
                 }
                 if(count>0 && kind=="IndexerDeclaration")
                 {

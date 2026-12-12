@@ -99,10 +99,14 @@ internal static class CSharp6ContextPolicy
     if(property<0)continue;
     if(member>=0 && CSharpDeclarationPolicy.FindPartialPropertyModifier(tree,
          MemberDeclarationNode.Create(tree,member).Modifiers)>=0)continue;
+    var declaration=PropertyDeclarationNode.Create(tree,property);
+    bool hasFieldKeyword=CSharpDeclarationPolicy.HasFieldKeyword(tree);
     bool automatic=true;
-    foreach(var accessor in SyntaxView.Cast<PropertyDeclarationNode>(tree,property).Accessors)if(Text(accessor.Body.Index)!=";")automatic=false;
+    if(hasFieldKeyword)automatic=CSharpDeclarationPolicy.HasBackingStorage(tree,declaration);
+    else foreach(var accessor in declaration.Accessors)if(Text(accessor.Body.Index)!=";")automatic=false;
     if(member>=0)foreach(var modifier in SyntaxView.Cast<MemberDeclarationNode>(tree,member).Modifiers)if(Text(modifier.Index) is "abstract" or "extern")automatic=false;
-    if(!automatic)Error("CSN2060",n,"A property initializer requires an automatically implemented property that is neither abstract nor extern.");
+    if(!automatic)Error("CSN2060",n,hasFieldKeyword ? "A property initializer requires a backing field."
+        : "A property initializer requires an automatically implemented property that is neither abstract nor extern.");
     // §14.7.4 applies the initializer to the backing field, and §15.4.8 forbids instance field initializers in structs.
     else if(version.Major<10&&Ancestor(n,"ClassDeclaration","StructDeclaration","InterfaceDeclaration","RecordDeclaration") is int type&&type>=0&&Kind(type)=="StructDeclaration"&&!Static(member))
      issues.Add(new("CSN2063","Struct instance property initializers require C# 10.",
