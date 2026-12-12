@@ -4,6 +4,6 @@
   "status": "approved",
   "reviewer": "Dmitri Kamenetski",
   "approvedOn": "2026-12-12",
-  "ledgerSha256": "85f88cf0c4189003b343877570fb88a4cebf53c6cae06f1b53f643c5f2373ad9",
-  "notes": "Approved PR #244 head 7395e3bb70844d3ddb8db7b29638b5182912636f and verified identical squash merge fe68f9e3322643d55a4b35f9b2c01a48f793c23b."
+  "ledgerSha256": "3921c9acd13d9e033da5d5268e532c6b87f3f5ca53a6e5939e9dc74e98908a46",
+  "notes": "Approved PR #246 head 83b387c91da12fa65f918058b8f645bdffa7626d and verified identical squash merge 8232b6d1ff51d32cb6c4a569e993c87c4a4e5b0b."
 }
