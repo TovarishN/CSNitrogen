@@ -44,6 +44,7 @@ public sealed class PreprocessResult
     internal OpenLine[] OpenLines {get;init;}=[];
     /// <summary>The conditional symbols supplied for this text.</summary>
     internal string[] Symbols {get;init;}=[];
+    internal bool FileBasedProgram { get; init; }
     public string OriginalText {get;}
     public string MaskedText {get;}
     public IReadOnlyList<DirectiveRecord> Directives {get;}

@@ -9,6 +9,7 @@ public sealed class DirectiveScanner
     private enum State { Normal, BlockComment, RegularString, VerbatimString, Character, DelimitedString }
     private readonly string _source;
     private readonly Version _version;
+    private readonly bool _recognizeFileDirectives;
     private State _state;
     private int _opened;
     private int _delimitedEnd;
@@ -22,7 +23,12 @@ public sealed class DirectiveScanner
     internal static bool CanResume(int state) => state != (int)State.DelimitedString;
     /// <summary>Continues a scan from a line start whose carried state an earlier scan recorded.</summary>
     internal void Resume(int state,int opened){_state=(State)state;_opened=opened;}
-    internal DirectiveScanner(string source,Version? version=null){_source=source;_version=version??new(14,0);}
+    internal DirectiveScanner(string source, Version? version = null, bool fileBasedProgram = false)
+    {
+        _source = source;
+        _version = version ?? new(14, 0);
+        _recognizeFileDirectives = fileBasedProgram || _version.Major >= 14;
+    }
     public static DirectiveScanResult Scan(string source)
     {
         ArgumentNullException.ThrowIfNull(source);var scanner=new DirectiveScanner(source);var directives=new List<DirectiveRecord>();
@@ -107,7 +113,11 @@ public sealed class DirectiveScanner
     }
     private DirectiveRecord ReadDirective(int hash,SourceLine line,bool active)
     {
-        int i=hash+1;while(i<line.End&&IsDirectiveWhiteSpace(_source[i]))i++;
+        int i = hash + 1;
+        if (_recognizeFileDirectives && i < line.End && _source[i] is ':' or '!')
+            return new(_source[i].ToString(), _source[(i + 1)..line.End], new(hash, line.End - hash), i + 1, line.Number, active);
+
+        while(i<line.End&&IsDirectiveWhiteSpace(_source[i]))i++;
         int start=i;
         while(i<line.End)
         {

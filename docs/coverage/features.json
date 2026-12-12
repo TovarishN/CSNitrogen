@@ -2697,9 +2697,23 @@
       "requires": [],
       "conflicts": [],
       "grammars": [],
-      "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "policies": [
+        "csharp14.file-based-directives"
+      ],
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Preprocessing/CSharp14IgnoredDirectiveTests.cs",
+        "tests/CSNitrogen.Oracle.Tests/CSharp14IgnoredDirectiveObservationTests.cs"
+      ],
+      "status": "implemented",
+      "scopeNote": "Opt-in file-based app mode recognizes #! and #: independently of the language profile. The preprocessor preserves directive payloads and source offsets, checks active placement, and emits the proposal’s shebang warning when applicable. Interpreting payloads and running file-based apps belong to tooling.",
+      "coverage": {
+        "capabilities": [
+          "csharp14.ignored-directives"
+        ],
+        "policies": [
+          "csharp14.file-based-directives"
+        ]
+      }
     },
     {
       "id": "csharp-14.0.null-conditional-assignment",
