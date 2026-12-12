@@ -34,6 +34,7 @@ internal static class CSharp8InterfacePolicy
         bool isPartial = modifiers.Contains("partial");
         bool partialProperty = isPartial && kind is ("PropertyDeclaration" or "IndexerDeclaration" or
             "ExpressionBodiedProperty" or "ExpressionBodiedIndexer");
+        bool partialEvent = isPartial && kind is ("EventFieldDeclaration" or "EventPropertyDeclaration" or "ExpressionBodiedEventProperty");
         bool polymorphicStatic = allowsStaticInterfaceMembers && isStatic && (isAbstract || isVirtual);
         bool hasProtected = modifiers.Contains("protected");
         bool hasPrivate = modifiers.Contains("private");
@@ -204,7 +205,7 @@ internal static class CSharp8InterfacePolicy
         if (modifiers.Contains("override"))
             error(body, "Interface member declarations cannot use the override modifier.");
         bool hasExtendedPartialSignature = version.Major >= 9 && kind == "MethodDeclaration" && isPartial && accessCount > 0;
-        if (isPartial && !partialProperty && outerNew && !hasExtendedPartialSignature)
+        if (isPartial && !partialProperty && !partialEvent && outerNew && !hasExtendedPartialSignature)
             error(body, version.Major >= 9
                 ? "A partial interface method with the new modifier requires explicit accessibility."
                 : "A partial interface method cannot declare the new modifier.");
@@ -231,7 +232,7 @@ internal static class CSharp8InterfacePolicy
             error(body, "An async interface member requires a body.");
 
         bool staticStorage = isStatic && kind is ("PropertyDeclaration" or "EventFieldDeclaration");
-        if (!hasBody && !isExtern && !staticStorage && !hasExtendedPartialSignature && !partialProperty &&
+        if (!hasBody && !isExtern && !staticStorage && !hasExtendedPartialSignature && !partialProperty && !partialEvent &&
             (isStatic && !isPartial && !(polymorphicStatic && isAbstract) || isPrivate || isVirtual || isSealed || explicitName && !isAbstract))
             error(body, "This interface member requires an implementation body.");
         if (modifiers.Overlaps(["volatile", "readonly"]))

@@ -88,6 +88,7 @@ language CSharp14
   grammar ../../Grammars/InterpolatedStrings.ngr;
   grammar ../../Grammars/NullConditional.ngr;
   grammar ../../Grammars/NullConditionalAssignment.ngr;
+  grammar ../../Grammars/PartialEventsAndConstructors.ngr;
   grammar ../../Grammars/NameofExpressions.ngr;
   grammar ../../Grammars/ExceptionFilters.ngr;
   grammar ../../Grammars/UsingStatic.ngr;
