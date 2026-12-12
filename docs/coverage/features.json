@@ -2581,10 +2581,26 @@
       "inventoryLine": 12,
       "requires": [],
       "conflicts": [],
-      "grammars": [],
-      "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "grammars": [
+        "Grammars/ExtensionMembers.ngr"
+      ],
+      "policies": [
+        "generated-syntax-context-checks"
+      ],
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/CSharp14ExtensionMemberTests.cs",
+        "tests/CSNitrogen.Oracle.Tests/CSharp14ExtensionMemberObservationTests.cs"
+      ],
+      "status": "implemented",
+      "scopeNote": "Adds typed extension blocks and receivers, reusing existing method and property nodes. The parser checks source-local declaration restrictions. Receiver type binding, extension lookup, inference and lowering require the compiler. Extension operators have a separate inventory entry.",
+      "coverage": {
+        "capabilities": [
+          "csharp14.extension-members"
+        ],
+        "policies": [
+          "generated-syntax-context-checks"
+        ]
+      }
     },
     {
       "id": "csharp-14.0.extension-operators",
