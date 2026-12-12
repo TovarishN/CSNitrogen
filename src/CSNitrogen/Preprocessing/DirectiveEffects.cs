@@ -39,7 +39,7 @@ internal sealed class DirectiveEffects(Version version,List<ParseIssue> issues,s
                 if(version<new Version(2,0)){if(d.Active||version.Major<=6)Later(d,2);}
                 else if(d.Active)issues.Add(new("CSN1203","Pragma payload preserved as implementation-defined compiler information; compiler effects are not applied.",d.Span,IssueCategory.Preprocessing,DiagnosticSeverity.Warning));
                 break;
-            case "" when d.Argument.StartsWith(':'):if(d.Active||version.Major<=6)Later(d,14);break;
+            case "" when version.Major < 14 && d.Argument.StartsWith(':'):if(d.Active||version.Major<=6)Later(d,14);break;
             default:Error("CSN1204","Unknown preprocessing directive.",d);break;
         }
     }

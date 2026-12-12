@@ -17,11 +17,12 @@ public static class ConditionalPreprocessor
             else symbols.Add(name);
         }
         string lexicalSource=request.Version.Major<=6&&request.Source.EndsWith('\u001a')?request.Source[..^1]+" ":request.Source;
-        var scanner=new DirectiveScanner(lexicalSource,request.Version);var branches=new Stack<Branch>();var directives=new List<DirectiveRecord>();
+        var scanner=new DirectiveScanner(lexicalSource,request.Version,request.FileBasedProgram);var branches=new Stack<Branch>();var directives=new List<DirectiveRecord>();
         var inactive=new List<TextSpan>();char[] masked=lexicalSource.ToCharArray();
         var effects=new DirectiveEffects(request.Version,issues,lexicalSource);var openLines=new List<OpenLine>();
+        bool sawIf = false;
         bool Active()=>branches.Count==0||branches.Peek().Active;
-        void Mask(SourceLine line){for(int i=line.Start;i<line.End;i++)masked[i]=' ';}
+        void Mask(SourceLine line, int? start = null){for(int i=start ?? line.Start;i<line.End;i++)masked[i]=' ';}
         void Error(string code,string message,DirectiveRecord d)=>issues.Add(new(code,message,d.Span,IssueCategory.Preprocessing));
         bool Condition(DirectiveRecord d)
         {
@@ -35,11 +36,22 @@ public static class ConditionalPreprocessor
             if(scanner.LineState!=0)openLines.Add(new(line.Start,scanner.LineState,scanner.Opened));
             var d=scanner.ScanLine(line,active);
             if(d is null){if(!active){Mask(line);inactive.Add(new(line.Start,line.End-line.Start));}continue;}
-            directives.Add(d);Mask(line);
+            directives.Add(d);
+            if (d.Kind is ":" or "!")
+            {
+                Mask(line, d.Active ? d.Span.Start : line.Start);
+                FileBasedDirectivePolicy.Check(d, request.FileBasedProgram, scanner.SawToken, sawIf, issues);
+                continue;
+            }
+
+            Mask(line);
             string argument=DirectiveArguments.WithoutComment(d.Argument,request.Version);
             switch(d.Kind)
             {
-                case "if":branches.Push(new(active,Condition(d),d.Span.Start));break;
+                case "if":
+                    sawIf = true;
+                    branches.Push(new(active, Condition(d), d.Span.Start));
+                    break;
                 case "elif":
                     effects.ConditionalBoundary(d,branches.Count);
                     bool condition=Condition(d);
@@ -71,7 +83,7 @@ public static class ConditionalPreprocessor
         scanner.Finish();effects.Finish();issues.AddRange(scanner.Issues);
         foreach(var branch in branches)issues.Add(new("CSN1103","Expected #endif.",new(branch.Start,0),IssueCategory.Preprocessing));
         return new(request.Source,new(masked),directives,inactive,issues,effects.Mappings,request.Version)
-            {OpenLines=openLines.ToArray(),Symbols=request.ConditionalSymbols.ToArray()};
+            {OpenLines=openLines.ToArray(),Symbols=request.ConditionalSymbols.ToArray(),FileBasedProgram=request.FileBasedProgram};
     }
 
     /// <summary>
@@ -99,7 +111,8 @@ public static class ConditionalPreprocessor
     static PreprocessResult? TrySplice(PreprocessResult previous,PreprocessRequest request,ReadOnlySpan<TextChange> changes)
     {
         string old=previous.OriginalText,text=request.Source;var version=request.Version;
-        if(changes.Length==0||version!=previous.Version||!request.ConditionalSymbols.SequenceEqual(previous.Symbols))return null;
+        if(changes.Length==0||version!=previous.Version||request.FileBasedProgram!=previous.FileBasedProgram
+            ||!request.ConditionalSymbols.SequenceEqual(previous.Symbols))return null;
         // Issues would need re-attributing; and a historical end-of-file marker changes the lexical source.
         if(previous.Issues.Count>0)return null;
         if(version.Major<=6&&(old.EndsWith('\u001a')||text.EndsWith('\u001a')))return null;
@@ -117,7 +130,7 @@ public static class ConditionalPreprocessor
         foreach(var d in previous.Directives)
         {
             if(d.Span.Start<oldEnd&&d.Span.End>=start)return null;
-            if(d.Kind is "define" or "undef"&&d.Span.Start>=start)return null; // a token before them changes their meaning
+            if(d.Kind is "define" or "undef" or ":" or "!" && d.Span.Start>=start)return null; // a changed prefix can affect placement
         }
         foreach(var span in previous.InactiveSpans)if(span.Start<oldEnd&&span.End>=start)return null;
         var (startState,startOpened)=StateAt(previous.OpenLines,start);
@@ -126,7 +139,7 @@ public static class ConditionalPreprocessor
             return null;
         // Rescan the edited lines from the state they started in; they must hold no directive, raise no issue,
         // and leave the state the following line started in before.
-        var scanner=new DirectiveScanner(text,version);scanner.Resume(startState,startOpened);
+        var scanner=new DirectiveScanner(text,version,request.FileBasedProgram);scanner.Resume(startState,startOpened);
         var open=new List<OpenLine>();
         foreach(var line in Lines(text,version,start,newEnd))
         {
@@ -147,7 +160,7 @@ public static class ConditionalPreprocessor
         var mappings=previous.ExactLineMappings.Select(m=>m.DirectiveSpan.Start<start?m
             :m with{PhysicalLine=m.PhysicalLine+lineDelta,DirectiveSpan=new(m.DirectiveSpan.Start+delta,m.DirectiveSpan.Length)});
         var openLines=previous.OpenLines.Where(o=>o.Start<start).Concat(open).Concat(previous.OpenLines.Where(o=>o.Start>=oldEnd).Select(o=>o with{Start=o.Start+delta}));
-        return new(text,masked.ToString(),directives,inactive,[],mappings,version){OpenLines=openLines.ToArray(),Symbols=previous.Symbols};
+        return new(text,masked.ToString(),directives,inactive,[],mappings,version){OpenLines=openLines.ToArray(),Symbols=previous.Symbols,FileBasedProgram=request.FileBasedProgram};
     }
 
     static (int State,int Opened) StateAt(OpenLine[] lines,int start)

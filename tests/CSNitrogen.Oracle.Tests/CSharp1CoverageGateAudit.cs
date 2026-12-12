@@ -100,6 +100,8 @@ internal static class CSharp1CoverageGateAudit
                 var path = SourcePath(resource);
                 // Raw string indentation is checked only for C# 11 and later.
                 if (path == "Parsing/CSharp11RawStringPolicy.cs") continue;
+                // File-based directives are a modern host option, outside the default historical profile.
+                if (path == "Preprocessing/FileBasedDirectivePolicy.cs") continue;
 
                 var syntax = CSharpSyntaxTree.ParseText(System.Text.Encoding.UTF8.GetString(Read(resource)), new CSharpParseOptions(LanguageVersion.CSharp14));
                 var codes = syntax.GetRoot().DescendantNodes().OfType<LiteralExpressionSyntax>().Where(n => n.IsKind(SyntaxKind.StringLiteralExpression)).Select(n => n.Token.ValueText)

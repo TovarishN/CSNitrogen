@@ -45,7 +45,7 @@ public static unsafe class CSharpParser
     public static ParseDocument Parse(ParseRequest request)
     {
         var (profile,composition)=Resolve(request);
-        var preprocessing=ConditionalPreprocessor.Process(new(request.Source,profile.Version!,request.ConditionalSymbols));
+        var preprocessing=ConditionalPreprocessor.Process(PreprocessingRequest(request,profile.Version!));
         // Parse the masked buffer; the tree keeps the authored source as its text
         // (same length), so tree text and trivia read what the user wrote.
         var parsed = composition.Language.Value.Parse(preprocessing.MaskedText, composition.Start, request.Source);
@@ -59,7 +59,7 @@ public static unsafe class CSharpParser
     public static ParseDocument ParseIncremental(ParseRequest request)
     {
         var (profile,composition)=Resolve(request);
-        var preprocessing=ConditionalPreprocessor.Process(new(request.Source,profile.Version!,request.ConditionalSymbols));
+        var preprocessing=ConditionalPreprocessor.Process(PreprocessingRequest(request,profile.Version!));
         var parsed=composition.Language.Value.ParseIncremental(preprocessing.MaskedText,composition.Start,request.Source);
         return Document(request,profile,preprocessing,parsed);
     }
@@ -78,13 +78,16 @@ public static unsafe class CSharpParser
         var (profile,composition)=Resolve(request);
         if(!previous.IsIncremental)throw new ArgumentException("The previous document is not incremental; parse it with ParseIncremental.",nameof(previous));
         if(previous.Profile!=request.Profile)throw new ArgumentException("The previous document was parsed with another profile.",nameof(request));
-        var preprocessing=ConditionalPreprocessor.Reprocess(previous.Preprocessing,new(request.Source,profile.Version!,request.ConditionalSymbols),changes,out bool spliced);
+        var preprocessing=ConditionalPreprocessor.Reprocess(previous.Preprocessing,PreprocessingRequest(request,profile.Version!),changes,out bool spliced);
         // A full preprocessing run may change the masked text beyond the edit (a directive's reach): reparse from the
         // exact difference of the masked texts instead.
         TextChange[] masked=spliced?changes.ToArray():[TextChange.Between(previous.MaskedText,preprocessing.MaskedText)];
         var parsed=composition.Language.Value.Reparse(previous.Parsed,preprocessing.MaskedText,masked,request.Source);
         return Document(request,profile,preprocessing,parsed);
     }
+
+    private static PreprocessRequest PreprocessingRequest(ParseRequest request, Version version)
+        => new(request.Source, version, request.ConditionalSymbols) { FileBasedProgram = request.FileBasedProgram };
 
     static (LanguageProfile Profile,(Lazy<Language> Language,Rule Start) Composition) Resolve(ParseRequest request)
     {
