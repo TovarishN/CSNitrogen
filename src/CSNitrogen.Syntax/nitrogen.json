@@ -1029,6 +1029,7 @@
         "Grammars/MixedDeconstruction.ngr",
         "Grammars/RecordKinds.ngr",
         "Grammars/ExtendedLambdaHeaders.ngr",
+        "Grammars/ImplicitLambdaModifiers.ngr",
         "Grammars/ObjectInitializers.ngr",
         "Grammars/AnonymousTypes.ngr",
         "Grammars/ImplicitArrays.ngr",

@@ -2805,10 +2805,28 @@
       "inventoryLine": 20,
       "requires": [],
       "conflicts": [],
-      "grammars": [],
-      "policies": [],
-      "fixtures": [],
-      "status": "unimplemented"
+      "grammars": [
+        "Grammars/ImplicitLambdaModifiers.ngr"
+      ],
+      "policies": [
+        "generated-syntax-context-checks",
+        "csharp5.source-context-checks"
+      ],
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/CSharp14ImplicitLambdaModifierTests.cs",
+        "tests/CSNitrogen.Oracle.Tests/CSharp14ImplicitLambdaModifierObservationTests.cs"
+      ],
+      "status": "implemented",
+      "scopeNote": "Adds typed parenthesized implicit lambda parameters with ref, in, out, ref readonly or scoped. The released C# 14 contract requires explicit parameter types for params and prohibits defaults and mixtures of implicit and explicit types. Delegate matching, type inference and safety analysis remain compiler responsibilities.",
+      "coverage": {
+        "capabilities": [
+          "csharp14.implicit-lambda-modifiers"
+        ],
+        "policies": [
+          "generated-syntax-context-checks",
+          "csharp5.source-context-checks"
+        ]
+      }
     },
     {
       "id": "csharp-14.0.unbound-generic-types-in-nameof",
