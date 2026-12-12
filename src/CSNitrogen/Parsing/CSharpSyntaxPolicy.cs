@@ -73,6 +73,14 @@ public static class CSharpSyntaxPolicy
                 previous=n;
             }
             if (kind == "ThrowExpression") CSharp7ThrowExpressionPolicy.Check(tree, n, issues);
+            if (kind == "UnaryExpression" && tree.ChildCount(n) >= 2)
+            {
+                var unary = UnaryExpressionExpression.Create(tree, n);
+                if (unary.Operator.Index >= 0 && Text(unary.Operator.Index) is ("++" or "--") &&
+                    ConditionalAccessTarget(tree, unary.Value.Index))
+                    issues.Add(new("CSN2015", "Increment and decrement require a target without conditional access.",
+                        unary.Value.Span, IssueCategory.Syntax));
+            }
             if (kind == "NullForgivingExpression" && tree.ChildCount(n) >= 2)
             {
                 var suppression = NullForgivingExpressionExpression.Create(tree, n);
@@ -208,11 +216,14 @@ public static class CSharpSyntaxPolicy
             if (MixedAssignmentElementNode.Is(tree, n) && tree.ChildCount(n) > 0)
             {
                 var mixedTarget = MixedAssignmentElementNode.Create(tree, n).Value;
-                if (mixedTarget.Index >= 0 &&
+                if (ConditionalAccessTarget(tree, mixedTarget.Index))
+                    issues.Add(new("CSN2074", "A deconstruction target cannot write through conditional access.",
+                        mixedTarget.Span, IssueCategory.Syntax));
+                else if (mixedTarget.Index >= 0 &&
                     CSharp7DeconstructionPolicy.CheckTarget(tree, mixedTarget.Index, directAssignmentTarget: false) is string error)
                     issues.Add(new("CSN2074", error, mixedTarget.Span, IssueCategory.Syntax));
             }
-            if(IsAssignmentKind(kind) && tree.ChildCount(n)>=3)
+            if(IsAssignmentKind(kind) && kind != "ConditionalAccessAssignment" && tree.ChildCount(n)>=3)
             {
                 bool valueAssignment=kind=="AssignmentExpression";
                 var assignment=valueAssignment?AssignmentExpressionExpression.Create(tree,n):default;
@@ -224,6 +235,15 @@ public static class CSharpSyntaxPolicy
                     _ => NullCoalescingAssignmentExpressionExpression.Create(tree, n).Target
                 };
                 if(target.Index<0)continue;
+                if (version.Major >= 6 && ConditionalAccessTarget(tree, target.Index))
+                {
+                    if (version.Major < 14 && kind != "RefAssignmentExpression" &&
+                        Kind(target.Index) is not ("ParenthesizedExpression" or "TupleExpression"))
+                        Later(target.Index, 14, "Null-conditional assignment");
+                    else
+                        issues.Add(new("CSN2013", "This assignment cannot write through conditional access.",
+                            target.Span, IssueCategory.Syntax));
+                }
                 bool simpleAssignment=valueAssignment&&assignment.Operator.Index>=0&&tree.GetText(assignment.Operator.Index).SequenceEqual("=");
                 string targetKind = Kind(target.Index);
                 if (NullForgivingExpressionExpression.Is(tree, CSharp8NullablePolicy.WithoutParentheses(tree, target.Index)))
@@ -331,6 +351,10 @@ public static class CSharpSyntaxPolicy
                     "GenericPointerMemberExpression" => SyntaxView.Cast<GenericPointerMemberExpressionExpression>(tree,n).Target,
                     _ => SyntaxView.Cast<PointerMemberExpressionExpression>(tree,n).Target
                 };
+                if (kind is ("PostfixIncrementExpression" or "PostfixDecrementExpression") &&
+                    ConditionalAccessTarget(tree, target.Index))
+                    issues.Add(new("CSN2015", "Increment and decrement require a target without conditional access.",
+                        target.Span, IssueCategory.Syntax));
                 if(!IsPrimaryKind(Kind(target.Index), version)&&!CSharp6ContextPolicy.SanctionedAmbiguity(tree,target.Index))issues.Add(new("CSN2015","A primary suffix requires a primary expression target; parenthesize a type-operator result.",tree.Span(n),IssueCategory.Syntax));
                 if (kind is ("ElementExpression" or "NamedElementExpression" or "MixedNamedElementExpression" or "InElementExpression") &&
                     (Kind(target.Index) is ("SizedArrayExpression" or "InitializedArrayExpression" or "ImplicitArrayExpression") ||
@@ -575,8 +599,34 @@ public static class CSharpSyntaxPolicy
     internal static ParseIssue UnavailableFeature(string message, TextSpan span) =>
         new("CSN2003", message, span, IssueCategory.UnavailableFeature);
 
+    private static bool ConditionalAccessTarget(SyntaxTree tree, int node)
+    {
+        node = CSharp8NullablePolicy.WithoutParentheses(tree, node);
+        while (node >= 0)
+        {
+            string kind = tree.Language!.GetKindName(tree.Kind(node));
+            if (kind is "NullConditionalAccess" or "NullConditionalElementAccess" or "ConditionalAccessAssignment")
+                return true;
+            if (kind == "TupleExpression")
+            {
+                foreach (var item in TupleExpressionExpression.Create(tree, node).Items)
+                    if (ConditionalAccessTarget(tree, item.Value.Index))
+                        return true;
+                return false;
+            }
+            // Follow only unparenthesized dependent postfixes. A conditional access in
+            // an index, argument, or parenthesized receiver belongs to another expression.
+            if (kind is not ("MemberExpression" or "GenericMemberExpression" or "InvocationExpression" or
+                "ElementExpression" or "NamedElementExpression" or "MixedNamedElementExpression" or
+                "InElementExpression" or "NullForgivingExpression") || tree.ChildCount(node) == 0)
+                return false;
+            node = tree.Child(node, 0);
+        }
+        return false;
+    }
+
     internal static bool IsAssignmentKind(string kind) =>
-        kind is "AssignmentExpression" or "RefAssignmentExpression" or "NullCoalescingAssignmentExpression" or "UnsignedRightShiftAssignmentExpression";
+        kind is "AssignmentExpression" or "RefAssignmentExpression" or "NullCoalescingAssignmentExpression" or "UnsignedRightShiftAssignmentExpression" or "ConditionalAccessAssignment";
 
     private static bool IsPrefixUnaryKind(string kind) =>
         kind is "UnaryExpression" or "IndexFromEndExpression" or "CastExpression" or
@@ -593,7 +643,7 @@ public static class CSharpSyntaxPolicy
         "SizedArrayExpression" or "InitializedArrayExpression" or "SizeOfBuiltinExpression" or "TypeOfExpression" or
         "CheckedExpression" or "UncheckedExpression" or "PredefinedMemberExpression" or "MemberExpression" or
         "InvocationExpression" or "ElementExpression" or "NamedElementExpression" or "MixedNamedElementExpression" or "InElementExpression" or "PostfixIncrementExpression" or "PostfixDecrementExpression" or
-        "NullConditionalAccess" or "NullConditionalElementAccess" or "NameofExpression" or "NameofInvocation" or "InterpolatedRegularText" or "InterpolatedRegularString" or "InterpolatedVerbatimText" or "InterpolatedVerbatimString" or
+        "NullConditionalAccess" or "NullConditionalElementAccess" or "ConditionalAccessAssignment" or "NameofExpression" or "NameofInvocation" or "InterpolatedRegularText" or "InterpolatedRegularString" or "InterpolatedVerbatimText" or "InterpolatedVerbatimString" or
         "AlternateInterpolatedVerbatimText" or "AlternateInterpolatedVerbatimString" or "EscapeInterpolatedText" or "EscapeInterpolatedString" or
         "AnnotatedSizedArrayExpression" or "AnnotatedInitializedArrayExpression" or "NullForgivingExpression" or
         "PointerMemberExpression" or "SizeOfExtendedExpression";

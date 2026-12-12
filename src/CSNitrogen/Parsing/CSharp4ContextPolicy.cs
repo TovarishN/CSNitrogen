@@ -35,7 +35,7 @@ internal static class CSharp4ContextPolicy
                 if(kind=="Argument")
                 {
                     var argument=SyntaxView.Cast<ArgumentNode>(tree,n);
-                    owner=Owner(n,"Arguments","NullConditionalElementAccess","IndexInitializer","InIndexArguments");
+                    owner=Owner(n,"Arguments","NullConditionalElementAccess","ElementBinding","IndexInitializer","InIndexArguments");
                     if(argument.Name.HasValue)name=argument.Name.Value.Index;
                 }
                 else

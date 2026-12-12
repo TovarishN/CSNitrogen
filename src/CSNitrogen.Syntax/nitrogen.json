@@ -1042,6 +1042,7 @@
         "Grammars/AwaitExpressions.ngr",
         "Grammars/InterpolatedStrings.ngr",
         "Grammars/NullConditional.ngr",
+        "Grammars/NullConditionalAssignment.ngr",
         "Grammars/NameofExpressions.ngr",
         "Grammars/ExceptionFilters.ngr",
         "Grammars/UsingStatic.ngr",
