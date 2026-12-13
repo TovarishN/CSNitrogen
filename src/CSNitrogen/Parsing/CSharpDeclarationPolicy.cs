@@ -24,6 +24,10 @@ internal static class CSharpDeclarationPolicy
     }
 
     internal static int CountOperatorParameters(SyntaxTree tree, ParameterListNode parameters,
+        Action<FixedParameterNode>? visit = null) =>
+        CountParameters(tree, parameters, allowParams: false, visit);
+
+    private static int CountParameters(SyntaxTree tree, ParameterListNode parameters, bool allowParams,
         Action<FixedParameterNode>? visit = null)
     {
         if (parameters.Index < 0 || tree.ChildCount(parameters.Index) < 2) return -1;
@@ -38,7 +42,12 @@ internal static class CSharpDeclarationPolicy
             if (ParameterArrayNode.Is(tree, node) ||
                 AnnotatedParameterArrayAdditionalParameterArray.Is(tree, node) ||
                 NamedParamsParameterAdditionalParameterArray.Is(tree, node) ||
-                ScopedParamsParameterNode.Is(tree, node)) return -1;
+                ScopedParamsParameterNode.Is(tree, node))
+            {
+                if (!allowParams) return -1;
+                count++;
+                continue;
+            }
             if (FixedParameterNode.Is(tree, node))
             {
                 count++;
@@ -135,11 +144,11 @@ internal static class CSharpDeclarationPolicy
                 HasModifier(MemberDeclarationNode.Create(tree, member).Modifiers, "static");
         }
         int ContainingType(int node) => Ancestor(node, "ClassDeclaration", "StructDeclaration",
-            "InterfaceDeclaration", "RecordDeclaration");
+            "InterfaceDeclaration", "RecordDeclaration", "UnionDeclaration");
         bool InStruct(int node)
         {
             int type = ContainingType(node);
-            return type >= 0 && (Kind(type) == "StructDeclaration" || IsRecordStruct(tree, type));
+            return type >= 0 && (Kind(type) is "StructDeclaration" or "UnionDeclaration" || IsRecordStruct(tree, type));
         }
         void TrackStructInitializer(int type, int initializer)
         {
@@ -184,6 +193,7 @@ internal static class CSharpDeclarationPolicy
             "FixedBufferMember" => FixedBufferMemberClassMember.Create(tree, node).Modifiers,
             "ClassDeclaration" => ClassDeclarationNode.Create(tree, node).Modifiers,
             "RecordDeclaration" => RecordDeclarationNode.Create(tree, node).Modifiers,
+            "UnionDeclaration" => UnionDeclarationNode.Create(tree, node).Modifiers,
             "StructDeclaration" => StructDeclarationNode.Create(tree, node).Modifiers,
             "InterfaceDeclaration" => InterfaceDeclarationNode.Create(tree, node).Modifiers,
             "EnumDeclaration" => EnumDeclarationNode.Create(tree, node).Modifiers,
@@ -870,6 +880,7 @@ internal static class CSharpDeclarationPolicy
             "NamedBaseEnumDeclaration" => NamedBaseEnumDeclarationNode.Create(tree, node).Name.Index,
             "DelegateDeclaration" => DelegateDeclarationNode.Create(tree, node).Name.Index,
             "RecordDeclaration" => RecordDeclarationNode.Create(tree, node).Name.Index,
+            "UnionDeclaration" => UnionDeclarationNode.Create(tree, node).Name.Index,
             "TypeParameter" => TypeParameterNode.Create(tree, node).Name.Index,
             _ => SyntaxTree.NoNode
         };
@@ -958,6 +969,72 @@ internal static class CSharpDeclarationPolicy
             int name = method.Name.Parts[0].Index;
             if (UnicodePolicy.TryNormalize(Text(name), version, true, out string identifier) && identifier == "ToString")
                 RequiresCSharp10(name, "A sealed ToString override in an unsealed record");
+        }
+
+        void CheckUnionDeclaration(UnionDeclarationNode union)
+        {
+            if (version.Major < 15)
+            {
+                issues.Add(CSharpSyntaxPolicy.UnavailableFeature("Union declarations require C# 15.", union.Keyword.Span));
+                return;
+            }
+
+            var modifiers = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var modifier in union.Modifiers)
+            {
+                string name = Text(modifier.Index);
+                if (!modifiers.Add(name))
+                    Error(modifier.Index, "A union modifier can occur only once.");
+                if (name is not ("new" or "public" or "private" or "protected" or "internal" or
+                    "unsafe" or "readonly" or "partial" or "file"))
+                    Error(modifier.Index, "This modifier is unavailable on a union declaration.");
+            }
+
+            int accessCount = modifiers.Count(name => name is "public" or "private" or "protected" or "internal");
+            if (accessCount > 1 && !(accessCount == 2 && modifiers.Contains("protected") &&
+                (modifiers.Contains("private") || modifiers.Contains("internal"))))
+                Error(union.Name.Index, "These union accessibility modifiers cannot be combined.");
+            if (ContainingType(union.Index) < 0 && modifiers.Overlaps(["new", "private", "protected"]))
+                Error(union.Name.Index, "A namespace-level union cannot declare new, private or protected.");
+            if (!union.Cases.HasValue && !modifiers.Contains("partial"))
+                Error(union.Name.Index, "A union declaration requires at least one case type.");
+
+            int bracedBody = union.Body.Index;
+            if (!BracedUnionBodyNode.Is(tree, bracedBody)) return;
+            foreach (var item in BracedUnionBodyNode.Create(tree, bracedBody).Members)
+            {
+                if (FixedBufferMemberClassMember.Is(tree, item.Index))
+                {
+                    Error(item.Index, "A union cannot declare an instance field.");
+                    continue;
+                }
+                if (!MemberDeclarationNode.Is(tree, item.Index)) continue;
+                var member = MemberDeclarationNode.Create(tree, item.Index);
+                if (HasModifier(member.Modifiers, "static")) continue;
+                int body = member.Body.Index;
+                string kind = Kind(body);
+                bool storage = kind switch
+                {
+                    "FieldDeclaration" or "RefFieldDeclaration" => true,
+                    "EventFieldDeclaration" => FindPartialMemberModifier(member.Modifiers, "PartialEventModifier") < 0,
+                    "PropertyDeclaration" => HasUnionPropertyStorage(member, PropertyDeclarationNode.Create(tree, body)),
+                    "ExpressionBodiedProperty" => UsesBackingField(tree, body),
+                    _ => false,
+                };
+                if (storage)
+                    Error(body, "A union cannot declare an instance field, auto-property or field-like event.");
+            }
+        }
+
+        bool HasUnionPropertyStorage(MemberDeclarationNode member, PropertyDeclarationNode property)
+        {
+            if (FindPartialPropertyModifier(tree, member.Modifiers) < 0)
+                return HasBackingStorage(tree, property);
+
+            foreach (var accessor in property.Accessors)
+                if (Text(accessor.Body.Index) != ";")
+                    return HasBackingStorage(tree, property);
+            return false; // A definition has no accessor implementation.
         }
 
         void CheckRecordDeclaration(RecordDeclarationNode record)
@@ -1091,6 +1168,8 @@ internal static class CSharpDeclarationPolicy
             if (kind is ("CheckedOperatorDeclaration" or "CheckedConversionDeclaration") && tree.ChildCount(node) >= 6 &&
                 !(hasExtensionOperators && kind == "CheckedOperatorDeclaration" && Ancestor(node, "ExtensionBlock") >= 0))
                 CheckCheckedOperator(node, kind == "CheckedConversionDeclaration");
+            if (UnionDeclarationNode.Is(tree, node) && tree.ChildCount(node) >= 9)
+                CheckUnionDeclaration(UnionDeclarationNode.Create(tree, node));
             if (kind == "RecordDeclaration" && tree.ChildCount(node) >= 10)
                 CheckRecordDeclaration(RecordDeclarationNode.Create(tree, node));
             if (version.Major == 9 && kind == "MemberDeclaration" && tree.ChildCount(node) >= 3)
@@ -1317,11 +1396,12 @@ internal static class CSharpDeclarationPolicy
             }
             if(kind=="GenericConstraints")
             {
-                int owner=Ancestor(node,"ClassDeclaration","StructDeclaration","InterfaceDeclaration","RecordDeclaration","DelegateDeclaration","MethodDeclaration","InterfaceMethod","GenericLocalFunctionSignature","ExtensionBlock");
+                int owner=Ancestor(node,"ClassDeclaration","StructDeclaration","InterfaceDeclaration","RecordDeclaration","UnionDeclaration","DelegateDeclaration","MethodDeclaration","InterfaceMethod","GenericLocalFunctionSignature","ExtensionBlock");
                 bool parameters=owner>=0 && (Kind(owner) switch
                 {
                     "ClassDeclaration"=>SyntaxView.Cast<ClassDeclarationNode>(tree,owner).TypeParameters.HasValue,
                     "RecordDeclaration"=>RecordDeclarationNode.Create(tree,owner).TypeParameters.HasValue,
+                    "UnionDeclaration"=>UnionDeclarationNode.Create(tree,owner).TypeParameters.HasValue,
                     "StructDeclaration"=>SyntaxView.Cast<StructDeclarationNode>(tree,owner).TypeParameters.HasValue,
                     "InterfaceDeclaration"=>SyntaxView.Cast<InterfaceDeclarationNode>(tree,owner).TypeParameters.HasValue,
                     "DelegateDeclaration"=>SyntaxView.Cast<DelegateDeclarationNode>(tree,owner).TypeParameters.HasValue,
@@ -1471,6 +1551,21 @@ internal static class CSharpDeclarationPolicy
                         ? constructor.Initializer.Value.Index : SyntaxTree.NoNode;
                     string target = initializer >= 0 && tree.ChildCount(initializer) >= 2
                         ? Text(tree.Child(initializer, 1)) : "";
+                    if (UnionDeclarationNode.Is(tree, type))
+                    {
+                        int declaration = Ancestor(node, "MemberDeclaration");
+                        if (MemberDeclarationNode.Is(tree, declaration) && tree.ChildCount(declaration) >= 3)
+                        {
+                            bool isPublic = HasModifier(MemberDeclarationNode.Create(tree, declaration).Modifiers, "public");
+                            if (!parameters && !isPublic)
+                                Error(node, "An explicit parameterless union constructor must be public.");
+                            else if (isPublic && CountParameters(tree, constructor.Parameters, allowParams: true) == 1)
+                                Error(constructor.Parameters.Index, "A union cannot declare a public constructor with one parameter.");
+                        }
+                        if (!definingPartial && target != "this")
+                            Error(constructor.Name.Index, "A union instance constructor requires a this initializer.");
+                        continue;
+                    }
                     if (hasPrimaryConstructor && target != "this" && !definingPartial)
                         Error(constructor.Name.Index, "An instance constructor must chain to the primary constructor with this(...).");
                     bool isRecordStruct = IsRecordStruct(tree, type);

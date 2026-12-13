@@ -2601,15 +2601,29 @@
       "title": "Union types",
       "introduced": "15.0",
       "classification": "syntax-or-policy",
-      "reviewed": false,
-      "reference": "https://learn.microsoft.com/en-us/dotnet/csharp/whats-new/csharp-15#union-types",
+      "reviewed": true,
+      "reference": "https://github.com/dotnet/csharplang/blob/main/proposals/csharp-15.0/unions.md",
       "requires": [],
       "conflicts": [],
-      "grammars": [],
-      "policies": [],
-      "fixtures": [],
-      "status": "unimplemented",
-      "scopeNote": "Union declarations and their applicable source syntax await review."
+      "grammars": [
+        "Grammars/UnionDeclarations.ngr"
+      ],
+      "policies": [
+        "generated-syntax-context-checks"
+      ],
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/CSharp15UnionDeclarationTests.cs"
+      ],
+      "status": "verified",
+      "scopeNote": "Finite source witnesses for union declaration syntax and source-local restrictions. Case compatibility, synthesized constructors, conversions, pattern matching, exhaustiveness, and metadata require binding and compiler analysis.",
+      "coverage": {
+        "capabilities": [
+          "csharp15.union-declarations"
+        ],
+        "policies": [
+          "generated-syntax-context-checks"
+        ]
+      }
     },
     {
       "id": "csharp-15.0.closed-hierarchies",

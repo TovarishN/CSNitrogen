@@ -1,0 +1,9 @@
+# CSharp15 union declarations
+
+The [union feature specification](https://github.com/dotnet/csharplang/blob/main/proposals/csharp-15.0/unions.md) defines a named declaration with a case type list, optional interfaces and constraints, and a member body or semicolon. CSNitrogen exposes union declarations and their case types through generated typed nodes. The declaration policy checks modifiers, case list presence on non-partial declarations, instance storage, and explicitly declared instance constructors. Defining partial members can omit implementation details supplied by their implementing parts.
+
+.NET SDK 11.0.100 Roslyn accepts partial declarations that omit a case list when another part supplies one. CSNitrogen permits an omitted list on a partial declaration. Determining whether any part supplies a list requires binding across declarations. The syntax inventory row covers declared cases, partial parts, contextual recognition, and source-local declaration constraints.
+
+In C# 15, `union` followed by an identifier can start a declaration at a type declaration site. An existing field written as `union Field;` in a type needs `@union Field;` to retain its field interpretation. The CSharp14 composition keeps the earlier field shape. Ordinary names and type references in other contexts continue to use the existing grammar. See [Roslyn's C# 15 disambiguation note](https://learn.microsoft.com/en-us/dotnet/csharp/whats-new/breaking-changes/compiler%20breaking%20changes%20-%20dotnet%2011#union-is-a-contextual-keyword-in-type-declaration-contexts).
+
+Case type compatibility, synthesized constructors and conversions, partial type binding, union pattern semantics, exhaustiveness, and metadata require compiler analysis. Existing expression, type, attribute and pattern grammar covers the corresponding source forms. All stable CSharp15 syntax inventory entries now have mappings. Full source conformance review remains pending.

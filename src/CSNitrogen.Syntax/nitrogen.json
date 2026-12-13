@@ -1168,6 +1168,7 @@
         "Grammars/LogicalPatterns.ngr",
         "Grammars/ExtendedPartialMethods.ngr",
         "Grammars/FunctionPointers.ngr",
+        "Grammars/UnionDeclarations.ngr",
         "Grammars/ClosedHierarchies.ngr",
         "Grammars/RecordDeclarations.ngr",
         "Grammars/WithExpressions.ngr",

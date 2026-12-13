@@ -46,7 +46,7 @@ public sealed class ParseDocument : IDisposable
                 if(Tree.Language!.GetKindName(Tree.Kind(n))!="ClassDeclaration")continue;
                 bool top=true;
                 for(int parent=Tree.Parent(n);parent>=0;parent=Tree.Parent(parent))
-                    if(Tree.Language.GetKindName(Tree.Kind(parent)) is "NamespaceDeclaration" or "FileScopedNamespaceDeclaration" or "ClassDeclaration" or "StructDeclaration" or "InterfaceDeclaration" or "RecordDeclaration"){top=false;break;}
+                    if(Tree.Language.GetKindName(Tree.Kind(parent)) is "NamespaceDeclaration" or "FileScopedNamespaceDeclaration" or "ClassDeclaration" or "StructDeclaration" or "InterfaceDeclaration" or "RecordDeclaration" or "UnionDeclaration"){top=false;break;}
                 if(top)result.Add(SyntaxView.Cast<ClassDeclarationNode>(Tree,n));
             }
             return Array.AsReadOnly(result.ToArray());
