@@ -50,6 +50,12 @@ Named profiles are `CSharp1` through `CSharp15`, plus `CSharp7_1`, `CSharp7_2`, 
 
 `CSharp15` builds on `CSharp14` and adds union declarations, closed hierarchies, extension indexers, labeled `break` and `continue`, and collection-expression arguments such as `[with(capacity: 4), 1, 2]`. All stable C# 15 syntax inventory entries are mapped, and the profile reports partial coverage pending full source review. The separate memory safety preview is outside the numbered profile. See the [collection-expression argument observations](docs/coverage/csharp15-collection-expression-arguments-evidence.md), [labeled statement observations](docs/coverage/csharp15-labeled-loop-control-evidence.md), [extension indexer observations](docs/coverage/csharp15-extension-indexers-evidence.md), [closed hierarchy observations](docs/coverage/csharp15-closed-hierarchies-evidence.md), and [union declaration observations](docs/coverage/csharp15-union-declarations-evidence.md).
 
+The C# 15 Roslyn comparison suite runs from its own directory with the exact .NET SDK 11.0.100 and reference pack 11.0.0. The artifacts directory keeps .NET 11 build outputs separate from the .NET 10 solution outputs. It compares the same sources under C# 14 and C# 15, with separate assertions for parser acceptance, typed source spans, and compiler diagnostics.
+
+```sh
+(cd tests/CSNitrogen.CSharp15.Oracle.Tests && dotnet test --artifacts-path ./.artifacts)
+```
+
 Pass `CSharp1Safe` in `ParseRequest.Profile` to omit the unsafe grammar from C# 1. Pointer declarations and `stackalloc` are rejected, and `sizeof(int)` is retained. Pass `CSharp3NoQueries` to omit C# 3 query expressions and retain lambda expressions. Both prebuilt variants use their base version’s lexical and preprocessing rules. `ProfileResolver.Resolve` reports the omitted syntax under `MissingFeatures` relative to the full version.
 
 `ProfileResolver.ResolveCustom` validates feature requirements and conflicts and returns a deterministic grammar selection. The parser accepts the prebuilt profile names above. Custom resolutions describe canonical capability bundles and their policies. Use `FeatureCatalog.CoverageMappings` to see which bundles supply each inventory entry.
