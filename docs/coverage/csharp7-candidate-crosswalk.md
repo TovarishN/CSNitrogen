@@ -5,3 +5,11 @@ The [annex crosswalk](csharp7-candidate-crosswalk.json) links the sixth- and sev
 The sixth-edition `local_variable_declarator` and `local_variable_declarators` names disappear because §13.6.2 refactors local declarations into explicit, inferred and ref forms. The explicit declarator retains the old optional-initializer shape and the explicit declarator list retains the comma-separated repetition. Their replacement rules need their own witnesses alongside the inferred and ref forms. [Seventh-edition source contract](csharp7-source-contract.md)
 
 Run `python3 tools/build-csharp7-candidate-crosswalk.py --check` to reproduce the crosswalk against the pinned indices.
+
+## Seventh-edition delta witnesses
+
+The [witness matrix](../../tests/Corpus/CSharp7/seventh-edition-delta-witnesses.json) associates 70 accepted and rejected source pairs with the 146 flagged alternative IDs. The [parser tests](../../tests/CSNitrogen.Tests/Syntax/CSharp73AnnexDeltaTests.cs) pin the crosswalk bytes, verify that each flagged ID appears once, and check acceptance, selected syntax kinds and rejection with an error under CSharp7_3. Related alternatives share an example when the same source exercises them together. For example, a decorated binary literal contains both binary digits and exercises the enclosing integer-literal alternative.
+
+The matrix tests source syntax. A lone `var x;` can use a type named `var`, so the negative witness uses an incomplete initializer. A bare `unmanaged` constraint retains a named-type candidate for binding, so the negative witness uses a missing constraint after a comma. Ref-method modifier witnesses check spelling and declaration syntax. They leave symbol-dependent validity, such as whether an override has a matching base method, to binding. [CSharp7 source contract](csharp7-source-contract.md)
+
+The 1,075 alternatives matched by text still need inherited-context review where their referenced rules or normative prose changed. CSharp7 family admission remains pending.
