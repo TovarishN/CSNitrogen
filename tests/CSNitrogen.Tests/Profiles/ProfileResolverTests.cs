@@ -63,7 +63,7 @@ public class ProfileResolverTests
   using var config=System.Text.Json.JsonDocument.Parse(stream!);
   foreach(var language in config.RootElement.GetProperty("languages").EnumerateArray())
   {
-   string name=language.GetProperty("name").GetString()!;if(name=="CSharp1Safe")continue;
+   string name=language.GetProperty("name").GetString()!;
    var profile=ProfileResolver.Resolve(name).Profile!;
    Assert.Equal(language.GetProperty("grammars").EnumerateArray().Select(g=>g.GetString()!).Order(StringComparer.Ordinal),profile.Grammars);
    Assert.Contains(profile.Version!.Major switch { 1 => "unicode-3.0-bmp", <= 7 => "unicode-4.0-scalar", _ => "unicode-current-bmp" },profile.Policies);

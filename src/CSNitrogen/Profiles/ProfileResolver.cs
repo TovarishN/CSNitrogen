@@ -5,17 +5,22 @@ public static class ProfileResolver
     public static ProfileResolution Resolve(string name)
     {
         ArgumentException.ThrowIfNullOrEmpty(name);
-        Version? version = null;
+        (Version? version, string? excludedFeature) = name switch
+        {
+            "CSharp1Safe" => (new Version(1, 0), "baseline.unsafe-syntax"),
+            "CSharp3NoQueries" => (new Version(3, 0), "csharp3.queries"),
+            _ => (null, null)
+        };
         for(int major=1;major<=14;major++) if(name == $"CSharp{major}") version = new(major,0);
         for(int minor=1;minor<=3;minor++) if(name == $"CSharp7_{minor}") version = new(7,minor);
         if(version is null) return new(null,Array.AsReadOnly(new[]{new ProfileIssue("unknown-profile",$"Unknown profile '{name}'.")}));
-        var custom = ResolveCustom(name,FeatureCatalog.Implemented.Where(f=>f.Introduced<=version).Select(f=>f.Id));
+        var custom = ResolveCustom(name,FeatureCatalog.Implemented.Where(f=>f.Introduced<=version && f.Id!=excludedFeature).Select(f=>f.Id));
         var requested = FeatureCatalog.Inventory.Where(f => f.Classification == "syntax-or-policy" && f.Introduced <= version)
             .Select(f => f.Id).Order(StringComparer.Ordinal).ToArray();
         if(custom.Profile is null)return custom;
         var grammars=Array.AsReadOnly(custom.Profile.Grammars.Select(g=>g=="Grammars/GlobalTargetsCurrent.ngr"?version.Major switch {1=>"Grammars/GlobalTargetsHistorical.ngr",2=>"Grammars/GlobalTargetsSecond.ngr",3 or 4 or 5 or 6 or 7=>"Grammars/GlobalTargetsThird.ngr",_=>g}:g).Order(StringComparer.Ordinal).ToArray());
         var policies=Array.AsReadOnly(custom.Profile.Policies.Append(version.Major==1?"unicode-3.0-bmp":UnicodePolicy.UsesUnicode4(version)?"unicode-4.0-scalar":"unicode-current-bmp").Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToArray());
-        bool admitted=FeatureCatalog.AdmittedMajors.Contains(version.Major);
+        bool admitted=excludedFeature is null && FeatureCatalog.AdmittedMajors.Contains(version.Major);
         var recordedModules=FeatureCatalog.ModulesFor(version.Major);
         // A malformed sixth ledger can never admit the profile. Preserve access to its partial factory.
         bool factory=!admitted||version.Major==6&&recordedModules.Count==0||
