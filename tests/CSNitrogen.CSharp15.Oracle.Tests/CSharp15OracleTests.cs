@@ -6,7 +6,7 @@ using Nitrogen;
 
 namespace CSNitrogen.CSharp15.Oracle.Tests;
 
-public sealed class CSharp15OracleTests
+public sealed partial class CSharp15OracleTests
 {
     [Fact]
     public void Collection_arguments_have_the_same_clause_span_and_keep_the_existing_CSharp14_call()
