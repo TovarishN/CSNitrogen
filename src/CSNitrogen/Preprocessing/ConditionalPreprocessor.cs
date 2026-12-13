@@ -16,7 +16,8 @@ public static class ConditionalPreprocessor
             if(supplied is null || !ConditionalSymbols.TryNormalize(supplied,request.Version,out var name))issues.Add(new("CSN1101","Invalid supplied conditional symbol.",new(0,0),IssueCategory.Preprocessing));
             else symbols.Add(name);
         }
-        string lexicalSource=request.Version.Major<=6&&request.Source.EndsWith('\u001a')?request.Source[..^1]+" ":request.Source;
+        string lexicalSource = HasTerminalControlZ(request.Source, request.Version)
+            ? request.Source[..^1] + " " : request.Source;
         var scanner=new DirectiveScanner(lexicalSource,request.Version,request.FileBasedProgram);var branches=new Stack<Branch>();var directives=new List<DirectiveRecord>();
         var inactive=new List<TextSpan>();char[] masked=lexicalSource.ToCharArray();
         var effects=new DirectiveEffects(request.Version,issues,lexicalSource);var openLines=new List<OpenLine>();
@@ -107,6 +108,9 @@ public static class ConditionalPreprocessor
         return result;
     }
 
+    private static bool HasTerminalControlZ(string source, Version version) =>
+        (version.Major <= 6 || version is { Major: 7, Minor: 3 }) && source.EndsWith('\u001a');
+
     /// <summary>The spliced result, or null when the edit could change what <see cref="Process"/> computes beyond the edited lines.</summary>
     static PreprocessResult? TrySplice(PreprocessResult previous,PreprocessRequest request,ReadOnlySpan<TextChange> changes)
     {
@@ -115,7 +119,7 @@ public static class ConditionalPreprocessor
             ||!request.ConditionalSymbols.SequenceEqual(previous.Symbols))return null;
         // Issues would need re-attributing; and a historical end-of-file marker changes the lexical source.
         if(previous.Issues.Count>0)return null;
-        if(version.Major<=6&&(old.EndsWith('\u001a')||text.EndsWith('\u001a')))return null;
+        if (HasTerminalControlZ(old, version) || HasTerminalControlZ(text, version)) return null;
         int delta=0,end=0;
         foreach(var c in changes)
         {

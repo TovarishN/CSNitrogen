@@ -20,4 +20,12 @@ The [inherited-alternative tests](../../tests/CSNitrogen.Tests/Syntax/CSharp73In
 
 The inherited-alternative tests derive the direct references from the pinned seventh-edition index and the crosswalk. They skip quoted terminals and select unchanged alternatives that name a rule present in both editions whose body changed. This identifies 50 of the 945 matches in unchanged bodies. The tests replay the CSharp6 witness for each of the 50 and verify selected new child shapes inside their outer constructs. Examples include an `in` argument in a call, a pattern label in a switch section, and an `unmanaged` constraint in a constraint clause.
 
-The other 895 matches in unchanged bodies remain outside this pass. Further review needs to consider indirect references, source-local grammar, and normative prose. CSharp7 family admission remains pending.
+## Unchanged alternatives that indirectly reference changed rules
+
+The tests use the shortest reference path from each alternative to a rule whose body changed. They exercise the 399 alternatives whose shortest paths traverse at least one intermediate rule, using CSharp6 witnesses and a version-aware attribute case. The counts at two through six references are 119, 127, 97, 43, and 13. Focused examples verify a guarded label inside a switch statement, a declaration pattern inside an `if` condition, and an `in` argument inside a `while` condition.
+
+The `input` witness exposed a source-normalization gap. §6.3.2 requires removal of a final Control-Z (U+001A). CSharp7_3 now masks the marker during preprocessing to preserve original offsets, and incremental reparsing agrees with full parsing when an edit adds it. [ECMA-334, seventh edition, §6.3.2](https://ecma-international.org/wp-content/uploads/ECMA-334_7th_edition_december_2023.pdf#page=43)
+
+The inherited rejection case `[A(x:1,2)]` became valid syntax in C# 7.2. The replacement checks rejection in CSharp7_1, acceptance and argument nodes in CSharp7_2 and CSharp7_3, and rejection of an incomplete argument in CSharp7_3. The Roslyn fixture gives the attribute a matching constructor, so the version comparison includes binding. [C# 7.2 non-trailing named arguments](https://github.com/dotnet/csharplang/blob/main/proposals/csharp-7.2/non-trailing-named-arguments.md)
+
+The 496 other matches in unchanged bodies have no reference path to a changed body in Annex A. Review of source-local grammar and normative prose remains open. Witness replay checks parser continuity for the supplied examples. CSharp7 family admission remains pending.
