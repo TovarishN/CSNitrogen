@@ -53,6 +53,21 @@ internal ref struct InterpolatedStringBoundary
         return found ? end : -1;
     }
 
+    /// <summary>
+    /// The interpolated, verbatim or raw string literal opening at <paramref name="at"/>, read through
+    /// the tracked input: whether one opens there, and its end when it is closed.
+    /// </summary>
+    internal static (bool Opens, int End, bool Closed) TrackedLiteral(BoundaryInput input, int at)
+    {
+        var scanner = new InterpolatedStringBoundary(input);
+        if (!scanner.StartsOpening(at, allowRaw: true)) return (false, at, false);
+        var opening = scanner.FindOpening(at, allowRaw: true);
+        if (opening.Length == 0) return (false, at, false);
+        int body = at + opening.Length;
+        var (end, closed) = scanner.Scan(body, scanner.CreateFrame(body, opening), allowRaw: true);
+        return (true, end, closed);
+    }
+
     private Opening FindOpening(int position, bool allowRaw)
     {
         if (allowRaw)

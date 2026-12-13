@@ -396,7 +396,7 @@
     "CSNitrogen.csharp5-evidence.alternative-witness-matrix.json": "f9e308148bfcf05d5d48a1f3131f6b506d691d773cf3575ba418836cf8371a1e",
     "CSNitrogen.csharp5-evidence.source-specific-cases.json": "966f48f7253767dcd59f4c6a5d7b74ba7d959ac0ec3bcec84af369b8231973cb",
     "CSNitrogen.csharp5-review.csharp5-normative-context-review.md": "8b1b6a2ad5a04e17c3128703c0ee0aa2e8f5a6b0818afef6e889138d80ff87fe",
-    "CSNitrogen.dependencies.json": "82f95238d0f1f984e87edfd5c61d4edb9e0273a819bbb45bfd5f1551ddefdd89",
+    "CSNitrogen.dependencies.json": "72396f98b250794bc6a7f09bff8ff48b2a8247e900f1763e0bd09dcb35c4e837",
     "CSNitrogen.grammar.AliasQualification.ngr": "ac3b25fba989c54870be1def143982d06acfd0682d2261578821459a286685e9",
     "CSNitrogen.grammar.AllowsRefStruct.ngr": "1e7a02dd29978e15c550249f0afb59c79f8039771e92bcd36a0ee1d006a82d5a",
     "CSNitrogen.grammar.AlternateVerbatimInterpolation.ngr": "e2808870433c985737da153d5d81139f9c7142b50f5d8b427a4d8e30fd5fa1d6",
@@ -463,7 +463,7 @@
     "CSNitrogen.grammar.Iterators.ngr": "865a8b068c2273ec5960496b428a04294236e00ba57c465bf5a3a59fd251e91c",
     "CSNitrogen.grammar.LabeledLoopControl.ngr": "85e7c4af5bdbecd4120e284ba0ab54f3fb32b9c4ce5cca4c782dbb498581590e",
     "CSNitrogen.grammar.LambdaOptionalParameters.ngr": "4046eeb94580d0493ddbf2a5c9e63ba75f2f2a12c5327a6226ad9cea9f19e2f5",
-    "CSNitrogen.grammar.Lambdas.ngr": "659e1eb11e56d6dfbdd041b08b37e67a9c47ab00c9626cb7a36c96abc7d89b20",
+    "CSNitrogen.grammar.Lambdas.ngr": "e32c7eb20371572ca4e206b8c4b1ee4141fe8c46bd5a1c7a98875bec02987bd6",
     "CSNitrogen.grammar.LeadingDigitSeparators.ngr": "729d1bad9317aabc9f1e743a235aa2c59f485c23b7adb8cd16ee3d46820cf747",
     "CSNitrogen.grammar.Lexical.ngr": "51b7055119338dad29666b541e72edf930ca4cc909ca6741a66797df15990cff",
     "CSNitrogen.grammar.ListPatterns.ngr": "26b5c127092f12462324a3f6da8442309e509fe0c7c2c9c3cf760159ce2a3521",
@@ -577,7 +577,7 @@
     "CSNitrogen.source.Preprocessing/FileBasedDirectivePolicy.cs": "5ba04e56e17cc572f40554cdece4d65baa02fe04149263ef7b9920188c20ea9f",
     "CSNitrogen.source.Preprocessing/PreprocessRequest.cs": "1c6d1444749f2ccfec0ceed254dcad106fc1a4da9925f0f18b808cfb09342aaf",
     "CSNitrogen.source.Preprocessing/PreprocessResult.cs": "25685870529b24cbc187aa515831a152cb336627fe7f8c3d3dea9e49e1e519ff",
-    "CSNitrogen.source.Profiles/CSharp6CoverageContract.cs": "41f81d8a13d8101f614f264672130e156a6b5e5f800bf924f2b6706223066c9f",
+    "CSNitrogen.source.Profiles/CSharp6CoverageContract.cs": "ff85dba110fb05894be3731b754df616e43edae0b0ea283b206eab4bd1fde52f",
     "CSNitrogen.source.Profiles/ContractJson.cs": "45f174833c6a0354a328df29d600cfdce97cbd9f870d1f7cf43143b35dfd22cd",
     "CSNitrogen.source.Profiles/CoverageContract.cs": "500657ca8422479f783c9137bbc3c6cef9f37b043c421792233d727564a6a948",
     "CSNitrogen.source.Profiles/CoverageHash.cs": "9701a4e33ba66b6f87a01fe604b24e4935ad7731ba91c62312d72df47ffdd686",
@@ -585,6 +585,6 @@
     "CSNitrogen.source.Profiles/FeatureCatalog.cs": "f1e9626574a8fcaf49255c89c00baa089cbef1d50769feecf662430d9723ee88",
     "CSNitrogen.source.Profiles/LanguageProfile.cs": "83d4fc689ee2d24ed6a6e3bf918c030d9b1973f098523b6dedad4eb62ddc3bac",
     "CSNitrogen.source.Profiles/ProfileResolver.cs": "20b5650d6dd56d7b1f5ca110f83fbaeb4d37f01ae2f15c5429a11f31c2d0607b",
-    "CSNitrogen.source.Syntax/InterpolatedStringBoundary.cs": "a58634707f505fda626f2acea7245adf26f660fbde78ba16ff56e4d25227c97a"
+    "CSNitrogen.source.Syntax/InterpolatedStringBoundary.cs": "d48c8d74fb0ad35f42f3352f8a06601398928ebfe062f6b1b8f473b69a002411"
   }
 }
