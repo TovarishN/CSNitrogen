@@ -43,7 +43,8 @@ internal static class CSharpCompilationUnitPolicy
                 || EnumTypeDeclarationTypeDeclaration.Is(tree, index)
                 || DelegateTypeDeclarationTypeDeclaration.Is(tree, index)
                 || NamedBaseEnumTypeDeclarationTypeDeclaration.Is(tree, index)
-                || RecordTypeDeclarationTypeDeclaration.Is(tree, index);
+                || RecordTypeDeclarationTypeDeclaration.Is(tree, index)
+                || UnionTypeDeclarationTypeDeclaration.Is(tree, index);
             if (!type || tree.ChildCount(index) == 0) continue;
             int parent = tree.Parent(index);
             while (parent >= 0 && tree.Kind(parent) is SyntaxKinds.List or SyntaxKinds.Ambiguous) parent = tree.Parent(parent);
@@ -53,6 +54,7 @@ internal static class CSharpCompilationUnitPolicy
             if (declaration == SyntaxTree.NoNode || tree.ChildCount(declaration) == 0) continue; // recovered/missing declaration
             if (ClassDeclarationNode.Is(tree, declaration)) CheckSections(SyntaxView.Cast<ClassDeclarationNode>(tree, declaration).Attributes);
             else if (RecordDeclarationNode.Is(tree, declaration)) CheckSections(RecordDeclarationNode.Create(tree, declaration).Attributes);
+            else if (UnionDeclarationNode.Is(tree, declaration)) CheckSections(UnionDeclarationNode.Create(tree, declaration).Attributes);
             else if (StructDeclarationNode.Is(tree, declaration)) CheckSections(SyntaxView.Cast<StructDeclarationNode>(tree, declaration).Attributes);
             else if (InterfaceDeclarationNode.Is(tree, declaration)) CheckSections(SyntaxView.Cast<InterfaceDeclarationNode>(tree, declaration).Attributes);
             else if (EnumDeclarationNode.Is(tree, declaration)) CheckSections(SyntaxView.Cast<EnumDeclarationNode>(tree, declaration).Attributes);

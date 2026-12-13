@@ -83,6 +83,7 @@ internal static class CSharp5ContextPolicy
    "ClassDeclaration"=>HasUnsafe(ClassDeclarationNode.Create(tree,node).Modifiers),
    "StructDeclaration"=>HasUnsafe(StructDeclarationNode.Create(tree,node).Modifiers),
    "RecordDeclaration"=>HasUnsafe(RecordDeclarationNode.Create(tree,node).Modifiers),
+   "UnionDeclaration"=>HasUnsafe(UnionDeclarationNode.Create(tree,node).Modifiers),
    "InterfaceDeclaration"=>HasUnsafe(InterfaceDeclarationNode.Create(tree,node).Modifiers),
    "DelegateDeclaration"=>HasUnsafe(DelegateDeclarationNode.Create(tree,node).Modifiers),
    "SynchronousLocalFunction" or "AsynchronousLocalFunction" or "ExternLocalFunction"=>UnsafeLocalModifier(tree,node)>=0,

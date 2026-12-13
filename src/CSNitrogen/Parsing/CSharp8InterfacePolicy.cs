@@ -313,7 +313,7 @@ internal static class CSharp8InterfacePolicy
             if (!allowed) error(modifier.Index, "This modifier is unavailable on the nested type.");
         }
 
-        if (kind is not ("ClassDeclaration" or "StructDeclaration" or "EnumDeclaration" or "NamedBaseEnumDeclaration" or "RecordDeclaration"))
+        if (kind is not ("ClassDeclaration" or "StructDeclaration" or "EnumDeclaration" or "NamedBaseEnumDeclaration" or "RecordDeclaration" or "UnionDeclaration"))
             return;
         for (int parent = tree.Parent(declaration); parent >= 0; parent = tree.Parent(parent))
         {
