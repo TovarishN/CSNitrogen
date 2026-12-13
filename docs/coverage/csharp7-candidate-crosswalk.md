@@ -1,6 +1,6 @@
 # CSharp7 annex crosswalk
 
-The [annex crosswalk](csharp7-candidate-crosswalk.json) links the sixth- and seventh-edition rule and alternative IDs by name and normalized text. It matches 945 alternatives in unchanged bodies and 130 inside changed bodies. For unchanged bodies, each rule pair links its alternatives by ordinal. For changed bodies, the report lists every matching alternative pair explicitly. The remaining 146 seventh-edition alternatives need separate review. An identical spelling can still acquire a different meaning when it refers to a changed rule or when the surrounding prose changes.
+The [annex crosswalk](csharp7-candidate-crosswalk.json) links the sixth- and seventh-edition rule and alternative IDs by name and normalized text. It matches 945 alternatives in unchanged bodies and 130 inside changed bodies. For unchanged bodies, each rule pair links its alternatives by ordinal. For changed bodies, the report lists every matching alternative pair explicitly. The remaining 146 seventh-edition alternatives have separate delta witnesses. An identical spelling can still acquire a different meaning when it refers to a changed rule or when the surrounding prose changes.
 
 The sixth-edition `local_variable_declarator` and `local_variable_declarators` names disappear because §13.6.2 refactors local declarations into explicit, inferred and ref forms. The explicit declarator retains the old optional-initializer shape and the explicit declarator list retains the comma-separated repetition. Their replacement rules need their own witnesses alongside the inferred and ref forms. [Seventh-edition source contract](csharp7-source-contract.md)
 
@@ -12,4 +12,8 @@ The [witness matrix](../../tests/Corpus/CSharp7/seventh-edition-delta-witnesses.
 
 The matrix tests source syntax. A lone `var x;` can use a type named `var`, so the negative witness uses an incomplete initializer. A bare `unmanaged` constraint retains a named-type candidate for binding, so the negative witness uses a missing constraint after a comma. Ref-method modifier witnesses check spelling and declaration syntax. They leave symbol-dependent validity, such as whether an override has a matching base method, to binding. [CSharp7 source contract](csharp7-source-contract.md)
 
-The 1,075 alternatives matched by text still need inherited-context review where their referenced rules or normative prose changed. CSharp7 family admission remains pending.
+## Alternatives retained inside changed rules
+
+The [inherited-alternative tests](../../tests/CSNitrogen.Tests/Syntax/CSharp73InheritedAlternativesTests.cs) replay the distinct CSharp6 witness for each of the 130 matches inside changed bodies under CSharp7_3. They apply the CSharp6 witness assertions to the newer profile, including fixture-specific checks for source spans, syntax kinds, or rejected contrasts. Focused examples also check that the new pattern, ref conditional, and ref assignment forms have their own syntax kinds while the neighboring `is`, `as`, value conditional, shift assignment, and ordinary argument forms retain theirs.
+
+The 945 matches inside unchanged bodies still need review where referenced rules or normative prose changed. CSharp7 family admission remains pending.
