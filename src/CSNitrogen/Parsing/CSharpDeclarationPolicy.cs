@@ -95,6 +95,7 @@ internal static class CSharpDeclarationPolicy
         bool hasScopedDeclarations = CSharp11ScopedPolicy.IsEnabled(tree);
         bool hasExtensionMembers = tree.Language!.Modules.Any(module => module.Name == "CSharp.ExtensionMembers");
         bool hasExtensionOperators = tree.Language!.Modules.Any(module => module.Name == "CSharp.ExtensionOperators");
+        bool hasClosedHierarchies = tree.Language!.Modules.Any(module => module.Name == "CSharp.ClosedHierarchies");
         bool hasFieldKeyword = HasFieldKeyword(tree);
         bool hasImplicitLambdaModifiers = tree.Language!.Modules.Any(module => module.Name == "CSharp.ImplicitLambdaModifiers");
         bool allowsStaticInterfaceMembers = CSharp11StaticInterfacePolicy.IsEnabled(tree, version);
@@ -416,7 +417,8 @@ internal static class CSharpDeclarationPolicy
                 if (HasModifier(ownerModifiers, "static"))
                     Error(node, "A static class cannot declare an instance operator.");
                 if (!inInterface && modifiers.Contains("abstract") && !inStruct &&
-                    !HasModifier(ownerModifiers, "abstract") && !HasModifier(ownerModifiers, "partial"))
+                    !HasModifier(ownerModifiers, "abstract") && !HasModifier(ownerModifiers, "partial") &&
+                    !HasModifier(ownerModifiers, "closed"))
                     Error(node, "An abstract instance operator requires an abstract class.");
             }
             if (inStruct && modifiers.Overlaps(["abstract", "virtual", "override", "sealed"]))
@@ -663,6 +665,37 @@ internal static class CSharpDeclarationPolicy
                 Error(body.Index, "An extern checked operator or conversion cannot have an implementation body.");
             else if (!seen.Contains("extern") && !hasBody)
                 Error(body.Index, "A checked operator or conversion requires an implementation body or extern.");
+        }
+
+        void CheckClosedModifiers(int node, string kind, SyntaxList<ModifierNode> modifiers)
+        {
+            int closed = SyntaxTree.NoNode;
+            foreach (var modifier in modifiers)
+            {
+                if (!ClosedModifierModifier.Is(tree, modifier.Index)) continue;
+                if (closed == SyntaxTree.NoNode) closed = modifier.Index;
+                else if (kind != "RecordDeclaration") Error(modifier.Index, "The closed modifier can occur only once.");
+            }
+
+            if (closed == SyntaxTree.NoNode) return;
+            if (version.Major < 15)
+            {
+                issues.Add(CSharpSyntaxPolicy.UnavailableFeature("Closed hierarchies require C# 15.", tree.Span(closed)));
+                return;
+            }
+            if (kind != "ClassDeclaration" && (kind != "RecordDeclaration" || IsRecordStruct(tree, node)))
+            {
+                Error(closed, "The closed modifier is allowed only on class and record class declarations.");
+                return;
+            }
+
+            foreach (var modifier in modifiers)
+            {
+                if (Text(modifier.Index) == "abstract")
+                    Error(modifier.Index, "A closed class is implicitly abstract and cannot specify abstract.");
+                else if (Text(modifier.Index) is "sealed" or "static")
+                    Error(modifier.Index, "A closed class cannot be sealed or static.");
+            }
         }
 
         void CheckFileLocalModifiers(int node, string kind, SyntaxList<ModifierNode> modifiers)
@@ -936,7 +969,7 @@ internal static class CSharpDeclarationPolicy
                 string name = Text(modifier.Index);
                 if (!modifiers.Add(name))
                     Error(modifier.Index, "A record modifier can occur only once.");
-                bool allowed = name is "new" or "public" or "private" or "protected" or "internal" or "unsafe" or "partial" or "file" ||
+                bool allowed = name is "new" or "public" or "private" or "protected" or "internal" or "unsafe" or "partial" or "file" or "closed" ||
                     (isStruct ? name == "readonly" : name is "abstract" or "sealed");
                 if (!allowed)
                     Error(modifier.Index, "This modifier is unavailable on a record declaration.");
@@ -996,12 +1029,13 @@ internal static class CSharpDeclarationPolicy
                 if (Text(name) == "scoped")
                     Error(name, "Escape scoped when using it as an unmodified parenthesized lambda parameter.");
             }
-            if ((hasFileLocalTypes || hasRequiredMembers || hasScopedDeclarations || hasExtensionMembers) && tree.ChildCount(node) >= 3)
+            if ((hasFileLocalTypes || hasRequiredMembers || hasScopedDeclarations || hasExtensionMembers || hasClosedHierarchies) && tree.ChildCount(node) >= 3)
             {
                 if (DeclarationModifiers(node, kind) is { } modifiers)
                 {
                     if (hasFileLocalTypes) CheckFileLocalModifiers(node, kind, modifiers);
                     if (hasRequiredMembers) CheckRequiredModifiers(node, kind, modifiers);
+                    if (hasClosedHierarchies) CheckClosedModifiers(node, kind, modifiers);
                 }
                 if (version.Major >= 11)
                 {
@@ -1017,6 +1051,8 @@ internal static class CSharpDeclarationPolicy
                             Error(typeName, "A type or type parameter cannot be named scoped unless the identifier is escaped.");
                         if (hasExtensionMembers && name.SequenceEqual("extension"))
                             Error(typeName, "A type or type parameter cannot be named extension unless the identifier is escaped.");
+                        if (version.Major >= 15 && hasClosedHierarchies && name.SequenceEqual("closed"))
+                            Error(typeName, "A type or type parameter cannot be named closed unless the identifier is escaped.");
                     }
                 }
             }
