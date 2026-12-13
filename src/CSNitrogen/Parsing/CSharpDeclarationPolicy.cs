@@ -222,20 +222,52 @@ internal static class CSharpDeclarationPolicy
                     continue;
                 }
 
-                if (kind is not ("MethodDeclaration" or "PropertyDeclaration" or "ExpressionBodiedProperty"))
+                bool indexer = kind is "IndexerDeclaration" or "ExpressionBodiedIndexer";
+                if (indexer && version.Major < 15)
+                {
+                    issues.Add(CSharpSyntaxPolicy.UnavailableFeature("Extension indexers require C# 15.", tree.Span(body)));
+                    continue;
+                }
+
+                if (!indexer && kind is not ("MethodDeclaration" or "PropertyDeclaration" or "ExpressionBodiedProperty"))
                 {
                     Error(body, "This declaration cannot appear in an extension block.");
                     continue;
                 }
 
                 foreach (var modifier in member.Modifiers)
-                    if (tree.GetText(modifier.Index) is "abstract" or "virtual" or "override" or "new" or "sealed" or
+                {
+                    var spelling = tree.GetText(modifier.Index);
+                    if (spelling is "abstract" or "virtual" or "override" or "new" or "sealed" or
                         "partial" or "protected" or "readonly" or "required" or "volatile")
                         Error(modifier.Index, "This modifier cannot appear on an extension member.");
-                if (!receiver.Name.HasValue && !HasModifier(member.Modifiers, "static"))
+                    else if (indexer && spelling.SequenceEqual("static"))
+                        Error(modifier.Index, "An extension indexer cannot be static.");
+                }
+                if (!receiver.Name.HasValue && (indexer || !HasModifier(member.Modifiers, "static")))
                     Error(body, "An instance extension member requires a named receiver.");
                 if (CSharp11StaticInterfacePolicy.HasExplicitName(tree, body, kind))
                     Error(body, "An extension member cannot explicitly implement an interface member.");
+
+                bool isExtern = HasModifier(member.Modifiers, "extern");
+                if (indexer)
+                {
+                    if (kind == "ExpressionBodiedIndexer")
+                        CheckBody(ExpressionBodiedIndexerMemberDeclarationExtension.Create(tree, body).Body.Index, isExtern, "indexer");
+                    else
+                    {
+                        var declaration = IndexerDeclarationNode.Create(tree, body);
+                        foreach (var accessor in declaration.Accessors)
+                        {
+                            CheckExtensionAccessor(accessor, isExtern, "indexer");
+                            if (accessor.Modifiers.HasValue && HasKeywordToken(accessor.Modifiers.Value.Index, "protected"))
+                                Error(accessor.Modifiers.Value.Index, "An extension indexer accessor cannot be protected.");
+                            if (declaration.Ref.HasValue && tree.GetText(accessor.Keyword.Index).SequenceEqual("set"))
+                                Error(accessor.Keyword.Index, "A ref-returning indexer cannot have a set accessor.");
+                        }
+                    }
+                    continue;
+                }
 
                 var name = kind switch
                 {
@@ -249,7 +281,6 @@ internal static class CSharpDeclarationPolicy
                     memberName == className)
                     Error(name.Index, "An extension member cannot have the same name as its containing class.");
 
-                bool isExtern = HasModifier(member.Modifiers, "extern");
                 if (kind == "MethodDeclaration")
                 {
                     var method = MethodDeclarationNode.Create(tree, body);
@@ -262,11 +293,7 @@ internal static class CSharpDeclarationPolicy
                     if (property.Initializer.HasValue)
                         Error(property.Initializer.Value.Index, "An extension property cannot have an initializer.");
                     foreach (var accessor in property.Accessors)
-                    {
-                        if (tree.GetText(accessor.Keyword.Index).SequenceEqual("init"))
-                            Error(accessor.Keyword.Index, "An extension property cannot declare an init accessor.");
-                        CheckBody(accessor.Body.Index, isExtern, "property accessor");
-                    }
+                        CheckExtensionAccessor(accessor, isExtern, "property");
                 }
                 else if (isExtern)
                     Error(body, "An extern extension property cannot have a body.");
@@ -323,6 +350,13 @@ internal static class CSharpDeclarationPolicy
                 if (!TypeSyntaxTypeReference.Is(tree, index)) return false;
                 var type = TypeSyntaxTypeReference.Create(tree, index);
                 return type.Ranks.Count > 0 || Text(type.Element.Index) is "string" or "object";
+            }
+
+            void CheckExtensionAccessor(AccessorNode accessor, bool isExtern, string declaration)
+            {
+                if (tree.GetText(accessor.Keyword.Index).SequenceEqual("init"))
+                    Error(accessor.Keyword.Index, $"An extension {declaration} cannot declare an init accessor.");
+                CheckBody(accessor.Body.Index, isExtern, declaration + " accessor");
             }
 
             void CheckBody(int index, bool isExtern, string declaration)
