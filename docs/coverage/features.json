@@ -2646,15 +2646,25 @@
       "title": "Labeled break and continue",
       "introduced": "15.0",
       "classification": "syntax-or-policy",
-      "reviewed": false,
-      "reference": "https://learn.microsoft.com/en-us/dotnet/csharp/whats-new/csharp-15#labeled-break-and-continue",
+      "reviewed": true,
+      "reference": "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/proposals/csharp-15.0/labeled-break-continue",
       "requires": [],
       "conflicts": [],
-      "grammars": [],
+      "grammars": [
+        "Grammars/LabeledLoopControl.ngr"
+      ],
       "policies": [],
-      "fixtures": [],
-      "status": "unimplemented",
-      "scopeNote": "Optional label operands await source syntax review."
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/CSharp15LabeledLoopControlTests.cs"
+      ],
+      "status": "verified",
+      "scopeNote": "Finite syntax witnesses for break and continue with one identifier operand. The grammar accepts the operand and preserves its authored span. Target resolution and control-flow restrictions require binding.",
+      "coverage": {
+        "capabilities": [
+          "csharp15.labeled-loop-control"
+        ],
+        "policies": []
+      }
     },
     {
       "id": "csharp-15.0.non-virtual-static-interface-members-on-older-runtimes",

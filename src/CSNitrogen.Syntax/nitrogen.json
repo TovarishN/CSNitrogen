@@ -1176,6 +1176,7 @@
         "Grammars/RawStringLiterals.ngr",
         "Grammars/CollectionExpressions.ngr",
         "Grammars/CollectionExpressionArguments.ngr",
+        "Grammars/LabeledLoopControl.ngr",
         "Grammars/UsingTypeAliases.ngr",
         "Grammars/LambdaOptionalParameters.ngr",
         "Grammars/NamedParamsTypes.ngr",
