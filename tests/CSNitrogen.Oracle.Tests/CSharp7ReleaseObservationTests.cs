@@ -63,6 +63,7 @@ public class CSharp7ReleaseObservationTests
     [InlineData("ref conditional assignment", LanguageVersion.CSharp7_2, "class C { int x,y; void M(bool b){(b?ref x:ref y)=1;} }")]
     [InlineData("nested ref conditional", LanguageVersion.CSharp7_2, "class C { int x,y,z; int M(bool a,bool b)=>a?ref x:ref b?ref y:ref z; }")]
     [InlineData("private protected", LanguageVersion.CSharp7_2, "class C { private protected int x; }")]
+    [InlineData("non-trailing named attribute constructor argument", LanguageVersion.CSharp7_2, "[A(x:1,2)] class C {} class AAttribute : System.Attribute { public AAttribute(int x, int y) {} }")]
     [InlineData("non-trailing named argument", LanguageVersion.CSharp7_2, "class C { void M(int a, int b) {} void N() => M(a: 0, 1); }")]
     [InlineData("non-trailing named index", LanguageVersion.CSharp7_2, "class C { public int this[int a, int b] => 1; int M() => this[a: 1, 2]; }")]
     [InlineData("non-trailing named base index", LanguageVersion.CSharp7_2, "class B { public int this[int a, int b] => 1; } class C : B { int M() => base[a: 1, 2]; }")]
