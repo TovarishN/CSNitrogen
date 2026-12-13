@@ -14,6 +14,8 @@ internal static class CSharpCompilationUnitPolicy
         bool hasScopedDeclarations = version.Major >= 11 && CSharp11ScopedPolicy.IsEnabled(tree);
         bool hasUsingTypeAliases = version.Major >= 12 &&
             tree.Language!.Modules.Any(module => module.Name == "CSharp.UsingTypeAliases");
+        bool hasClosedHierarchies = version.Major >= 15 &&
+            tree.Language!.Modules.Any(module => module.Name == "CSharp.ClosedHierarchies");
         if (CompilationUnitNode.Is(tree, tree.Root) && tree.ChildCount(tree.Root) >= 5)
             CheckRootMembers(CompilationUnitNode.Create(tree, tree.Root));
         for (int index = 0; index < tree.NodeCount; index++)
@@ -65,7 +67,8 @@ internal static class CSharpCompilationUnitPolicy
             var spelling = tree.GetText(name);
             if (spelling.SequenceEqual("file")
                 || (hasRequiredMembers && spelling.SequenceEqual("required"))
-                || (hasScopedDeclarations && spelling.SequenceEqual("scoped")))
+                || (hasScopedDeclarations && spelling.SequenceEqual("scoped"))
+                || (hasClosedHierarchies && spelling.SequenceEqual("closed")))
                 issues.Add(new("CSN2012", $"A using alias cannot be named {spelling.ToString()} unless the identifier is escaped.",
                     tree.Span(name), IssueCategory.Syntax));
         }

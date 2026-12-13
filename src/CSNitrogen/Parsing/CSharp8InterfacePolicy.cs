@@ -302,10 +302,10 @@ internal static class CSharp8InterfacePolicy
             bool allowed = name is "new" or "public" or "private" or "protected" or "internal" or "unsafe" ||
                 kind switch
                 {
-                    "ClassDeclaration" => name is "abstract" or "sealed" or "static" or "partial",
+                    "ClassDeclaration" => name is "abstract" or "sealed" or "static" or "partial" or "closed",
                     "RecordDeclaration" => CSharpDeclarationPolicy.IsRecordStruct(tree, node)
                         ? name is "readonly" or "partial"
-                        : name is "abstract" or "sealed" or "partial",
+                        : name is "abstract" or "sealed" or "partial" or "closed",
                     "StructDeclaration" => name is "readonly" or "ref" or "partial",
                     "InterfaceDeclaration" => name == "partial",
                     _ => false,

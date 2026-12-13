@@ -36,6 +36,7 @@ language CSharp15
   grammar ../../Grammars/LogicalPatterns.ngr;
   grammar ../../Grammars/ExtendedPartialMethods.ngr;
   grammar ../../Grammars/FunctionPointers.ngr;
+  grammar ../../Grammars/ClosedHierarchies.ngr;
   grammar ../../Grammars/RecordDeclarations.ngr;
   grammar ../../Grammars/WithExpressions.ngr;
   grammar ../../Grammars/GlobalUsingDirectives.ngr;

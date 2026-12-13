@@ -2616,15 +2616,29 @@
       "title": "Closed hierarchies",
       "introduced": "15.0",
       "classification": "syntax-or-policy",
-      "reviewed": false,
-      "reference": "https://learn.microsoft.com/en-us/dotnet/csharp/whats-new/csharp-15#closed-hierarchies",
+      "reviewed": true,
+      "reference": "https://github.com/dotnet/csharplang/blob/main/proposals/csharp-15.0/closed-hierarchies.md",
       "requires": [],
       "conflicts": [],
-      "grammars": [],
-      "policies": [],
-      "fixtures": [],
-      "status": "unimplemented",
-      "scopeNote": "The contextual closed modifier awaits source syntax review."
+      "grammars": [
+        "Grammars/ClosedHierarchies.ngr"
+      ],
+      "policies": [
+        "generated-syntax-context-checks"
+      ],
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/CSharp15ClosedHierarchyTests.cs"
+      ],
+      "status": "verified",
+      "scopeNote": "Finite syntax witnesses for the contextual modifier on classes and record classes, incompatible modifiers, and contextual names. Cross-assembly inheritance, generic derivation constraints, conversions, and exhaustiveness require compiler analysis.",
+      "coverage": {
+        "capabilities": [
+          "csharp15.closed-hierarchies"
+        ],
+        "policies": [
+          "generated-syntax-context-checks"
+        ]
+      }
     },
     {
       "id": "csharp-15.0.extension-indexers",
