@@ -2572,6 +2572,106 @@
       }
     },
     {
+      "id": "csharp-15.0.collection-expression-arguments",
+      "title": "Collection expression arguments",
+      "introduced": "15.0",
+      "classification": "syntax-or-policy",
+      "reviewed": true,
+      "reference": "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/proposals/csharp-15.0/collection-expression-arguments",
+      "requires": [],
+      "conflicts": [],
+      "grammars": [
+        "Grammars/CollectionExpressionArguments.ngr"
+      ],
+      "policies": [],
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/CSharp15CollectionExpressionArgumentTests.cs"
+      ],
+      "status": "verified",
+      "scopeNote": "Finite syntax witness for an initial with argument clause, including positional and named arguments, spreads and trailing commas. Constructor or factory selection and type restrictions require binding.",
+      "coverage": {
+        "capabilities": [
+          "csharp15.collection-expression-arguments"
+        ],
+        "policies": []
+      }
+    },
+    {
+      "id": "csharp-15.0.union-types",
+      "title": "Union types",
+      "introduced": "15.0",
+      "classification": "syntax-or-policy",
+      "reviewed": false,
+      "reference": "https://learn.microsoft.com/en-us/dotnet/csharp/whats-new/csharp-15#union-types",
+      "requires": [],
+      "conflicts": [],
+      "grammars": [],
+      "policies": [],
+      "fixtures": [],
+      "status": "unimplemented",
+      "scopeNote": "Union declarations and their applicable source syntax await review."
+    },
+    {
+      "id": "csharp-15.0.closed-hierarchies",
+      "title": "Closed hierarchies",
+      "introduced": "15.0",
+      "classification": "syntax-or-policy",
+      "reviewed": false,
+      "reference": "https://learn.microsoft.com/en-us/dotnet/csharp/whats-new/csharp-15#closed-hierarchies",
+      "requires": [],
+      "conflicts": [],
+      "grammars": [],
+      "policies": [],
+      "fixtures": [],
+      "status": "unimplemented",
+      "scopeNote": "The contextual closed modifier awaits source syntax review."
+    },
+    {
+      "id": "csharp-15.0.extension-indexers",
+      "title": "Extension indexers",
+      "introduced": "15.0",
+      "classification": "syntax-or-policy",
+      "reviewed": false,
+      "reference": "https://learn.microsoft.com/en-us/dotnet/csharp/whats-new/csharp-15#extension-indexers",
+      "requires": [],
+      "conflicts": [],
+      "grammars": [],
+      "policies": [],
+      "fixtures": [],
+      "status": "unimplemented",
+      "scopeNote": "Indexer declarations inside extension blocks await source syntax review."
+    },
+    {
+      "id": "csharp-15.0.labeled-break-and-continue",
+      "title": "Labeled break and continue",
+      "introduced": "15.0",
+      "classification": "syntax-or-policy",
+      "reviewed": false,
+      "reference": "https://learn.microsoft.com/en-us/dotnet/csharp/whats-new/csharp-15#labeled-break-and-continue",
+      "requires": [],
+      "conflicts": [],
+      "grammars": [],
+      "policies": [],
+      "fixtures": [],
+      "status": "unimplemented",
+      "scopeNote": "Optional label operands await source syntax review."
+    },
+    {
+      "id": "csharp-15.0.non-virtual-static-interface-members-on-older-runtimes",
+      "title": "Non-virtual static interface members on older runtimes",
+      "introduced": "15.0",
+      "classification": "semantic-or-tooling",
+      "reviewed": false,
+      "reference": "https://learn.microsoft.com/en-us/dotnet/csharp/whats-new/csharp-15#non-virtual-static-interface-members-on-older-runtimes",
+      "requires": [],
+      "conflicts": [],
+      "grammars": [],
+      "policies": [],
+      "fixtures": [],
+      "status": "unimplemented",
+      "scopeNote": "Uses existing declaration syntax. Runtime compatibility and compiler emission remain outside the parser."
+    },
+    {
       "id": "csharp-14.0.extension-methods-and-properties",
       "title": "Extension methods and properties",
       "introduced": "14.0",

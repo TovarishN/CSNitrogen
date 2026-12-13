@@ -2,7 +2,8 @@ syntax module CSharp.CollectionExpressions
 {
  token SpreadOperator = ".." !".";
  syntax SpreadElement = Operator:SpreadOperator Value:CSharp.Expressions.Expression;
- syntax ExpressionElement = !SpreadOperator Value:CSharp.Expressions.Expression;
+ extensible syntax ExpressionElementExclusion {}
+ syntax ExpressionElement = !SpreadOperator !ExpressionElementExclusion Value:CSharp.Expressions.Expression;
  syntax CollectionElement = SpreadElement / ExpressionElement;
  syntax CollectionElements = Items:(CollectionElement; ",")+ TrailingComma:","?;
 

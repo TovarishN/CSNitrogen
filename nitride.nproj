@@ -16,6 +16,7 @@ workspace
   include src/CSNitrogen.Syntax/Languages/CSharp12;
   include src/CSNitrogen.Syntax/Languages/CSharp13;
   include src/CSNitrogen.Syntax/Languages/CSharp14;
+  include src/CSNitrogen.Syntax/Languages/CSharp15;
   include src/CSNitrogen.Syntax/Languages/CSharp7_1;
   include src/CSNitrogen.Syntax/Languages/CSharp7_2;
   include src/CSNitrogen.Syntax/Languages/CSharp7_3;

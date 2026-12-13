@@ -1,0 +1,9 @@
+# CSharp15 collection-expression arguments
+
+The `CSharp15` profile inherits the CSharp14 composition and adds the `CSharp.CollectionExpressionArguments` syntax module. A collection with an initial argument clause has a dedicated expression node with an argument clause and optional element tail. Empty clauses, named and by-reference arguments, ordinary elements, spreads and a trailing comma use the existing argument and collection element productions. Target type eligibility and constructor or factory selection require binding.
+
+A direct, unescaped `with` followed by `(` starts the argument clause at a collection element boundary. A clause after the first element, a second clause and postfix or binary continuations of a direct clause are rejected. Escaped identifiers, generic calls, parenthesized invocations and calls used as spread operands stay ordinary expressions.
+
+The [feature specification](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/proposals/csharp-15.0/collection-expression-arguments) describes the lexical disambiguation and records a decision to preserve earlier language behavior. The .NET SDK 11.0.100 compiler observed here constructs a `WithElement` in both version modes and reports CS9327 in C# 14. CSNitrogen preserves the existing CSharp14 invocation tree and enables the argument grammar in CSharp15. The same compiler reports CS9354 for a misplaced clause in C# 15. CSNitrogen rejects that form directly during parsing.
+
+The [C# 15 release inventory](https://learn.microsoft.com/en-us/dotnet/csharp/whats-new/csharp-15) leaves four syntax areas pending in this profile. They are union types, closed hierarchies, extension indexers, and labeled break and continue. Older-runtime support for non-virtual static interface members concerns compiler emission. The separate memory safety preview is outside the numbered profile.
