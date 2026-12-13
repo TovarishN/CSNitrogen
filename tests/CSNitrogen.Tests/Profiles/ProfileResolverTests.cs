@@ -5,7 +5,7 @@ public class ProfileResolverTests
 {
     [Fact] public void Named_profiles_are_explicit_and_only_reviewed_historical_profiles_are_complete()
     {
-        foreach(var name in Enumerable.Range(1,14).Select(i=>$"CSharp{i}").Concat(["CSharp7_1","CSharp7_2","CSharp7_3"]))
+        foreach(var name in Enumerable.Range(1,15).Select(i=>$"CSharp{i}").Concat(["CSharp7_1","CSharp7_2","CSharp7_3"]))
         {
             var resolution=ProfileResolver.Resolve(name); Assert.Empty(resolution.Issues); Assert.NotNull(resolution.Profile);
             Assert.Equal(name is "CSharp1" or "CSharp2" or "CSharp3" or "CSharp4" or "CSharp5" or "CSharp6",resolution.Profile.Complete); Assert.Contains("foundation.empty-classes",resolution.Profile.Features);
@@ -17,7 +17,7 @@ public class ProfileResolverTests
         }
         Assert.Equal(new Version(7,0),ProfileResolver.Resolve("CSharp7").Profile!.Version);
         Assert.Equal(new Version(7,3),ProfileResolver.Resolve("CSharp7_3").Profile!.Version);
-        Assert.Contains(ProfileResolver.Resolve("CSharp15").Issues,i=>i.Code=="unknown-profile");
+        Assert.Contains(ProfileResolver.Resolve("CSharp16").Issues,i=>i.Code=="unknown-profile");
     }
     private static readonly FeatureDefinition[] FixtureCatalog = [
         new("base", [], [], ["base.ngr"]),new("lambda", ["base"],[],["lambda.ngr"]),
