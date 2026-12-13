@@ -18,3 +18,36 @@ Reviewed all 26 working-text blocks and 9 PDF spans in the [comparison report](c
 ## Stack allocation in CSharp7.3
 
 Under §12.8.21, the containing expression must be a local variable initializer or the right side of a simple assignment used as an expression statement. Within the containing expression, `stackalloc` may occupy the whole expression or one of the two result operands of a conditional expression that occupies the whole expression. The positive and negative witness pairs should exercise both hosts, both conditional operands, and nested uses that the C# 8 extension later permits. §23.9 supplies the separate unsafe result rules. Type conversion, allocation size and safe context require their own scope analysis. [Published seventh edition, file page 253](https://ecma-international.org/wp-content/uploads/ECMA-334_7th_edition_december_2023.pdf#page=253)
+
+## Grammar outside Annex A
+
+The pinned seventh-edition index reproduces with all 489 Annex A rule bodies matching their working-text chapter definitions. Running the extractor with `--edition 7 --check --list-outside-annex` on the pinned `standard/` directory reports two additional grammar definitions. Both are in informative Annex D.2 and describe special spellings of ordinary comments.
+
+| Rule | Working-text location | Parser evidence |
+| --- | --- | --- |
+| `Single_Line_Doc_Comment` | `documentation-comments.md:22` | `///` before an attributed declaration is trivia and preserves the declaration's UTF-16 offsets. |
+| `Delimited_Doc_Comment` | `documentation-comments.md:26` | `/** … */` has the same behavior. |
+
+The examples contain incomplete XML. XML validation and documentation generation belong to the documentation tool. [Published Annex D.2](https://ecma-international.org/wp-content/uploads/ECMA-334_7th_edition_december_2023.pdf#page=675) · [Parser witnesses](../../tests/CSNitrogen.Oracle.Tests/CSharp73LexicalSourceReviewTests.cs)
+
+## Lexical prose changes from the sixth edition
+
+The comparison uses the pinned sixth and seventh working texts and checks the syntax-bearing changes below against the published seventh edition.
+
+| Clause | Seventh-edition reading | CSNitrogen evidence |
+| --- | --- | --- |
+| §6.2.5 Grammar ambiguities | More followers retain a generic name. Query keywords and certain declaration contexts have separate rules. A qualified name after `is` is tried as a type first, then as a constant expression during binding. | Generic names keep their predecessor trees before `\|` and `^`. Typed out variables and declaration patterns have generic type nodes. The parser needs additional lookahead for other followers and for generic declarations inside tuple syntax. The type-versus-constant choice keeps the existing type-first tree for binding. |
+| §6.3.2 Line terminators | Delete a terminal Control-Z before lexical processing. | The seventh profile now masks the final marker in full and incremental parsing and preserves source coordinates. [Control-Z witness](../../tests/CSNitrogen.Tests/Lexing/CSharp4LexicalSourceTests.cs) |
+| §6.4.3 Identifiers | The role of `_` distinguishes discard and named-element contexts. | Dedicated discard designations are recognized in patterns, declarations and deconstruction. An ordinary bare underscore retains its identifier tree for binding. [Discard witnesses](../../tests/CSNitrogen.Tests/Syntax/CSharp7DiscardTests.cs) |
+| §6.4.5 Numeric literals | Binary literals and digit separators alter token shape. Literal values and types still involve compiler checks. | Existing numeric tests cover the lexical alternatives and rejection at separator boundaries. [Numeric witnesses](../../tests/CSNitrogen.Tests/Syntax/CSharp7NumericLiteralTests.cs) |
+| §6.5.8 Line directives | The upper bound for a numeric line directive is implementation-defined. | The CSharp7_3 profile maps positive values through `0xFEEFED`. From `0xFEEFEE` through the positive Int32 range it warns and leaves the previous mapping in force. Zero and values above Int32 are rejected. The PDB boundary tests agree with the corresponding Roslyn warning. |
+
+The published `#line` filename production requires a nonempty name, and its character set excludes `#` while the adjacent comment excludes a quotation mark. CSNitrogen and Roslyn both accept `#line 10 ""` and `#line 10 "a#b.cs"`. The discrepancy remains a source-contract question. [Published §6.5.8](https://ecma-international.org/wp-content/uploads/ECMA-334_7th_edition_december_2023.pdf#page=67)
+
+### Generic-name observations
+
+Under CSharp7_3, CSNitrogen currently rejects a generic expression name before `&&`, `||`, `[`, `<`, `<=`, `>=`, `is`, and `as` in the tested hosts. It accepts `F<T> & x` without a generic name node. Roslyn 5.0 retains the generic name in all of those cases, including the tested member and pointer-member hosts. Both parsers choose the relational reading before `+`. The test for `(A<B,C> D, E)` finds a generic declaration type in Roslyn. CSNitrogen currently accepts the source without that generic type node.
+
+The printed rule also lists a standalone `>` and in-query contextual keywords. Roslyn rejects `F<T> > x`, `from x in F<T> select x`, and the tested `where`, `descending`, and `by` forms. CSNitrogen also rejects those samples. This leaves a source-contract choice for the printed followers that diverge from Roslyn. [Published §6.2.5](https://ecma-international.org/wp-content/uploads/ECMA-334_7th_edition_december_2023.pdf#page=41) · [Roslyn observations](../../tests/CSNitrogen.Oracle.Tests/CSharp73LexicalSourceReviewTests.cs)
+
+This pass covers the source-local grammar inventory and the lexical prose changes above. Review of the remaining normative chapters is open.

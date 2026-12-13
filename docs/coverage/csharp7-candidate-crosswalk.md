@@ -28,4 +28,4 @@ The `input` witness exposed a source-normalization gap. §6.3.2 requires removal
 
 The inherited rejection case `[A(x:1,2)]` became valid syntax in C# 7.2. The replacement checks rejection in CSharp7_1, acceptance and argument nodes in CSharp7_2 and CSharp7_3, and rejection of an incomplete argument in CSharp7_3. The Roslyn fixture gives the attribute a matching constructor, so the version comparison includes binding. [C# 7.2 non-trailing named arguments](https://github.com/dotnet/csharplang/blob/main/proposals/csharp-7.2/non-trailing-named-arguments.md)
 
-The 496 other matches in unchanged bodies have no reference path to a changed body in Annex A. Review of source-local grammar and normative prose remains open. Witness replay checks parser continuity for the supplied examples. CSharp7 family admission remains pending.
+The 496 other matches in unchanged bodies have no reference path to a changed body in Annex A. The source-local grammar inventory and the first normative prose findings are in the [main-text review](csharp7-main-text-review.md). Witness replay checks parser continuity for the supplied examples. CSharp7 family admission remains pending.

@@ -19,6 +19,8 @@ parser.add_argument('standard', type=Path, help='path to the pinned standard/ di
 parser.add_argument('--edition', choices=(6, 7), default=6, type=int,
                     help='ECMA-334 edition, defaults to the sixth')
 parser.add_argument('--check', action='store_true')
+parser.add_argument('--list-outside-annex', action='store_true',
+                    help='list chapter grammar occurrences absent from Annex A after extraction')
 args = parser.parse_args()
 stem = f'csharp{args.edition}'
 profile = 'CSharp6' if args.edition == 6 else 'CSharp7_3'
@@ -180,3 +182,8 @@ if args.check:
 else:
     OUT.write_text(text, encoding='utf-8')
     print(counts, index['alternativeCounts'], 'disagree', len(index['mainTextDisagreements']), 'no-main', len(index['withoutMainText']))
+
+if args.list_outside_annex:
+    for name in sorted(main.keys() - indexed):
+        for occurrence in main[name]:
+            print(f"{occurrence['file']}:{occurrence['line']} {name} {occurrence['bodySha256']}")
