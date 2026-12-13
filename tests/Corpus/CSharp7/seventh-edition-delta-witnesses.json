@@ -1,0 +1,861 @@
+{
+  "schemaVersion": 1,
+  "profile": "CSharp7_3",
+  "crosswalkSha256": "79469387794bd1a37c28a5e787e2eefe7d5befb8a10a6050d9d4d0ea5e21ce6e",
+  "cases": [
+    {
+      "name": "unmanaged constraint",
+      "alternatives": [
+        "A:209:contextual_keyword/24",
+        "A:1947:primary_constraint/4"
+      ],
+      "positive": "class C<T> where T : unmanaged {}",
+      "negative": "class C<T> where T : unmanaged, {}",
+      "kinds": [
+        "UnmanagedConstraintCandidate"
+      ]
+    },
+    {
+      "name": "binary zero and one",
+      "alternatives": [
+        "A:235:Integer_Literal/3",
+        "A:270:Binary_Integer_Literal/1",
+        "A:274:Decorated_Binary_Digit/1",
+        "A:278:Binary_Digit/1",
+        "A:278:Binary_Digit/2"
+      ],
+      "positive": "class C { object M() => 0B__1_0u; }",
+      "negative": "class C { object M() => 0B__1_2u; }",
+      "kinds": [
+        "LeadingSeparatorNumericLiteralExpression"
+      ]
+    },
+    {
+      "name": "decorated decimal integer",
+      "alternatives": [
+        "A:241:Decimal_Integer_Literal/1",
+        "A:245:Decorated_Decimal_Digit/1"
+      ],
+      "positive": "class C { object M() => 1__2UL; }",
+      "negative": "class C { object M() => 1__2_UL; }",
+      "kinds": [
+        "NumericLiteralExpression"
+      ]
+    },
+    {
+      "name": "decorated hexadecimal integer",
+      "alternatives": [
+        "A:258:Hexadecimal_Integer_Literal/1",
+        "A:262:Decorated_Hex_Digit/1"
+      ],
+      "positive": "class C { object M() => 0X__F_0u; }",
+      "negative": "class C { object M() => 0X__F_Gu; }",
+      "kinds": [
+        "LeadingSeparatorNumericLiteralExpression"
+      ]
+    },
+    {
+      "name": "real with integral and fractional digits",
+      "alternatives": [
+        "A:283:Real_Literal/1"
+      ],
+      "positive": "class C { object M() => 1_2.3_4; }",
+      "negative": "class C { object M() => 1_2_.3_4; }",
+      "kinds": [
+        "NumericLiteralExpression"
+      ]
+    },
+    {
+      "name": "real starting with a point",
+      "alternatives": [
+        "A:283:Real_Literal/2"
+      ],
+      "positive": "class C { object M() => .3_4; }",
+      "negative": "class C { object M() => ._3_4; }",
+      "kinds": [
+        "NumericLiteralExpression"
+      ]
+    },
+    {
+      "name": "real with exponent and no point",
+      "alternatives": [
+        "A:283:Real_Literal/3",
+        "A:291:Exponent_Part/1"
+      ],
+      "positive": "class C { object M() => 1_2E-3_4F; }",
+      "negative": "class C { object M() => 1_2E-_3_4F; }",
+      "kinds": [
+        "NumericLiteralExpression"
+      ]
+    },
+    {
+      "name": "real with suffix and no point",
+      "alternatives": [
+        "A:283:Real_Literal/4"
+      ],
+      "positive": "class C { object M() => 1_2M; }",
+      "negative": "class C { object M() => 1_2_M; }",
+      "kinds": [
+        "NumericLiteralExpression"
+      ]
+    },
+    {
+      "name": "tuple types and named elements",
+      "alternatives": [
+        "A:623:struct_type/3",
+        "A:657:tuple_type/1",
+        "A:661:tuple_type_element/1"
+      ],
+      "positive": "class C { (int left, string) f; }",
+      "negative": "class C { (int left,) f; }",
+      "kinds": [
+        "TupleType"
+      ]
+    },
+    {
+      "name": "declaration pattern",
+      "alternatives": [
+        "A:703:pattern/1",
+        "A:710:declaration_pattern/1",
+        "A:713:simple_designation/1",
+        "A:716:single_variable_designation/1",
+        "A:1233:relational_expression/7"
+      ],
+      "positive": "class C { object M() => x is int n; }",
+      "negative": "class C { object M() => x is int n n; }",
+      "kinds": [
+        "IsPatternExpression",
+        "DeclarationPattern"
+      ]
+    },
+    {
+      "name": "constant pattern",
+      "alternatives": [
+        "A:703:pattern/2",
+        "A:721:constant_pattern/1"
+      ],
+      "positive": "class C { object M() => x is 1; }",
+      "negative": "class C { object M() => x is 1 n; }",
+      "kinds": [
+        "IsConstantPatternExpression"
+      ]
+    },
+    {
+      "name": "var pattern",
+      "alternatives": [
+        "A:703:pattern/3",
+        "A:726:var_pattern/1",
+        "A:729:designation/1"
+      ],
+      "positive": "class C { object M() => x is var n; }",
+      "negative": "class C { object M() => x is var n n; }",
+      "kinds": [
+        "IsPatternExpression",
+        "VarPattern"
+      ]
+    },
+    {
+      "name": "in argument mode",
+      "alternatives": [
+        "A:746:argument_value/2"
+      ],
+      "positive": "class C { object M() => F(in x); }",
+      "negative": "class C { object M() => F(in ); }",
+      "kinds": [
+        "Argument"
+      ]
+    },
+    {
+      "name": "tuple value and named element",
+      "alternatives": [
+        "A:759:primary_no_array_creation_expression/5",
+        "A:908:tuple_expression/1",
+        "A:913:tuple_element/1"
+      ],
+      "positive": "class C { object M() => (left: x, y); }",
+      "negative": "class C { object M() => (left:, y); }",
+      "kinds": [
+        "TupleExpression"
+      ]
+    },
+    {
+      "name": "nested inferred deconstruction",
+      "alternatives": [
+        "A:908:tuple_expression/2",
+        "A:917:deconstruction_expression/1",
+        "A:921:deconstruction_tuple/1",
+        "A:925:deconstruction_element/1",
+        "A:925:deconstruction_element/2"
+      ],
+      "positive": "class C { void M() { var (x,(y,z)) = F(); } }",
+      "negative": "class C { void M() { var (x,(y,)) = F(); } }",
+      "kinds": [
+        "ImplicitDeconstruction",
+        "DesignationTuple"
+      ]
+    },
+    {
+      "name": "typed default",
+      "alternatives": [
+        "A:1128:default_value_expression/1",
+        "A:1133:explictly_typed_default/1"
+      ],
+      "positive": "class C { object M() => default(int); }",
+      "negative": "class C { object M() => default(); }",
+      "kinds": [
+        "DefaultValueExpression"
+      ]
+    },
+    {
+      "name": "default literal",
+      "alternatives": [
+        "A:1128:default_value_expression/2",
+        "A:1137:default_literal/1"
+      ],
+      "positive": "class C { object M() => default; }",
+      "negative": "class C { object M() => default int; }",
+      "kinds": [
+        "DefaultLiteralExpression"
+      ]
+    },
+    {
+      "name": "sized stack allocation",
+      "alternatives": [
+        "A:759:primary_no_array_creation_expression/27",
+        "A:1142:stackalloc_expression/1"
+      ],
+      "positive": "class C { void M() { System.Span<int> x = stackalloc int[1]; } }",
+      "negative": "class C { void M() { F(stackalloc int[1]); } }",
+      "kinds": [
+        "StackAllocExpression"
+      ]
+    },
+    {
+      "name": "braced stack allocation and trailing comma",
+      "alternatives": [
+        "A:1142:stackalloc_expression/2",
+        "A:1148:stackalloc_initializer/1",
+        "A:1152:stackalloc_initializer_element_list/1",
+        "A:1156:stackalloc_element_initializer/1"
+      ],
+      "positive": "class C { void M() { System.Span<int> x = stackalloc[] {1, 2+3,}; } }",
+      "negative": "class C { void M() { System.Span<int> x = stackalloc[] {{1}}; } }",
+      "kinds": [
+        "InitializedStackAllocExpression"
+      ]
+    },
+    {
+      "name": "null coalescing throw",
+      "alternatives": [
+        "A:1278:null_coalescing_expression/3",
+        "A:1285:throw_expression/1"
+      ],
+      "positive": "class C { object M() => x ?? throw new E(); }",
+      "negative": "class C { object M() => F(throw new E()); }",
+      "kinds": [
+        "ThrowExpression"
+      ]
+    },
+    {
+      "name": "declaration argument expression",
+      "alternatives": [
+        "A:1290:declaration_expression/1",
+        "A:1456:non_assignment_expression/1"
+      ],
+      "positive": "class C { object M() => F(out int x); }",
+      "negative": "class C { object M() => F(out int); }",
+      "kinds": [
+        "Argument"
+      ]
+    },
+    {
+      "name": "conditional ref arms",
+      "alternatives": [
+        "A:1300:conditional_expression/3"
+      ],
+      "positive": "class C { ref int M(bool b) => ref (b ? ref x : ref y); }",
+      "negative": "class C { ref int M(bool b) => ref (b ? ref x : y); }",
+      "kinds": [
+        "RefConditionalExpression"
+      ]
+    },
+    {
+      "name": "in lambda parameter",
+      "alternatives": [
+        "A:1334:anonymous_function_parameter_modifier/3"
+      ],
+      "positive": "class C { object M() => (in int x) => x; }",
+      "negative": "class C { object M() => (in int) => x; }",
+      "kinds": [
+        "LambdaExpression"
+      ]
+    },
+    {
+      "name": "ref lambda body",
+      "alternatives": [
+        "A:1354:anonymous_function_body/3"
+      ],
+      "positive": "class C { delegate ref int D(); D M() => () => ref x; }",
+      "negative": "class C { delegate ref int D(); D M() => () => ref; }",
+      "kinds": [
+        "RefLambdaBody"
+      ]
+    },
+    {
+      "name": "assignment with optional ref",
+      "alternatives": [
+        "A:1445:assignment_operator/1"
+      ],
+      "positive": "class C { void M() { ref int r = ref x; r = ref y; r = 1; } }",
+      "negative": "class C { void M() { ref int r = ref x; r += ref y; } }",
+      "kinds": [
+        "RefAssignmentExpression"
+      ]
+    },
+    {
+      "name": "ordinary implicitly typed local",
+      "alternatives": [
+        "A:1525:local_variable_declaration/1",
+        "A:1532:implicitly_typed_local_variable_declaration/1",
+        "A:1537:implicitly_typed_local_variable_declarator/1"
+      ],
+      "positive": "class C { void M() { var x = F(); } }",
+      "negative": "class C { void M() { var x = ; } }",
+      "kinds": [
+        "VariableDeclarator"
+      ]
+    },
+    {
+      "name": "implicitly typed ref local",
+      "alternatives": [
+        "A:1532:implicitly_typed_local_variable_declaration/2"
+      ],
+      "positive": "class C { void M() { ref var x = ref y; } }",
+      "negative": "class C { void M() { ref var x = y; } }",
+      "kinds": [
+        "RefLocalStatement"
+      ]
+    },
+    {
+      "name": "explicit locals and declaration list",
+      "alternatives": [
+        "A:1525:local_variable_declaration/2",
+        "A:1542:explicitly_typed_local_variable_declaration/1",
+        "A:1546:explicitly_typed_local_variable_declarators/1",
+        "A:1551:explicitly_typed_local_variable_declarator/1"
+      ],
+      "positive": "class C { void M() { int x, y = 2; } }",
+      "negative": "class C { void M() { int x, = 2; } }",
+      "kinds": [
+        "VariableDeclaration"
+      ]
+    },
+    {
+      "name": "ref locals and declaration list",
+      "alternatives": [
+        "A:1525:local_variable_declaration/3",
+        "A:1561:ref_local_variable_declaration/1",
+        "A:1565:ref_local_variable_declarators/1",
+        "A:1569:ref_local_variable_declarator/1"
+      ],
+      "positive": "class C { void M() { ref int x = ref a, y = ref b; } }",
+      "negative": "class C { void M() { ref int x = ref a, y = b; } }",
+      "kinds": [
+        "RefLocalDeclarator"
+      ]
+    },
+    {
+      "name": "local function with block",
+      "alternatives": [
+        "A:1518:declaration_statement/3",
+        "A:1587:local_function_declaration/1",
+        "A:1594:local_function_header/1",
+        "A:1609:local_function_body/1"
+      ],
+      "positive": "class C { void M() { int L(int x) { return x; } } }",
+      "negative": "class C { void M() { int L(int x); } }",
+      "kinds": [
+        "LocalFunctionStatement"
+      ]
+    },
+    {
+      "name": "unsafe generic local function",
+      "alternatives": [
+        "A:1594:local_function_header/2",
+        "A:1600:local_function_modifier/1",
+        "A:1605:ref_local_function_modifier/1",
+        "A:1609:local_function_body/3"
+      ],
+      "positive": "class C { void M() { unsafe T L<T>(T x) where T : class => x; } }",
+      "negative": "class C { void M() { unsafe T L<T>(T x) where : class => x; } }",
+      "kinds": [
+        "GenericLocalFunctionSignature"
+      ]
+    },
+    {
+      "name": "async local function with conditional call",
+      "alternatives": [
+        "A:1600:local_function_modifier/2",
+        "A:1609:local_function_body/2"
+      ],
+      "positive": "class C { void M() { async void L() => x?.F(); } }",
+      "negative": "class C { void M() { async void L() => x?.(); } }",
+      "kinds": [
+        "AsynchronousLocalFunction"
+      ]
+    },
+    {
+      "name": "ref local function with block",
+      "alternatives": [
+        "A:1587:local_function_declaration/2",
+        "A:1615:ref_local_function_body/1",
+        "A:1746:return_statement/3"
+      ],
+      "positive": "class C { void M() { ref int L() { return ref x; } } }",
+      "negative": "class C { void M() { ref int L() { return x; } } }",
+      "kinds": [
+        "RefReturnStatement"
+      ]
+    },
+    {
+      "name": "ref local function with arrow",
+      "alternatives": [
+        "A:1615:ref_local_function_body/2"
+      ],
+      "positive": "class C { void M() { ref int L() => ref x; } }",
+      "negative": "class C { void M() { ref int L() => x; } }",
+      "kinds": [
+        "LocalFunctionStatement"
+      ]
+    },
+    {
+      "name": "guarded switch",
+      "alternatives": [
+        "A:1663:switch_label/1",
+        "A:1668:case_guard/1"
+      ],
+      "positive": "class C { void M() { switch(x) { case int n when n > 0: break; case int m: break; } } }",
+      "negative": "class C { void M() { switch(x) { case int n when : break; } } }",
+      "kinds": [
+        "PatternSwitchLabel",
+        "WhenClause"
+      ]
+    },
+    {
+      "name": "foreach with optional ref kind",
+      "alternatives": [
+        "A:1714:foreach_statement/1"
+      ],
+      "positive": "class C { void M() { foreach (int a in xs) {} foreach (ref readonly int b in xs) {} } }",
+      "negative": "class C { void M() { foreach (ref readonly int in xs) {} } }",
+      "kinds": [
+        "ForeachStatement",
+        "ReferenceForeach"
+      ]
+    },
+    {
+      "name": "bare and value return",
+      "alternatives": [
+        "A:1746:return_statement/1",
+        "A:1746:return_statement/2"
+      ],
+      "positive": "class C { void M() { return; } int N() { return x; } }",
+      "negative": "class C { void M() { return } }",
+      "kinds": [
+        "JumpStatement"
+      ]
+    },
+    {
+      "name": "try-finally with optional catch",
+      "alternatives": [
+        "A:1758:try_statement/2"
+      ],
+      "positive": "class C { void M() { try {} finally {} try {} catch {} finally {} } }",
+      "negative": "class C { void M() { try {} finally } }",
+      "kinds": [
+        "TryStatement"
+      ]
+    },
+    {
+      "name": "method with type parameters and constraints",
+      "alternatives": [
+        "A:2024:method_declaration/1",
+        "A:2030:method_modifiers/1",
+        "A:2043:method_header/2",
+        "A:2049:method_modifier/1",
+        "A:2069:return_type/1",
+        "A:2074:ref_return_type/1"
+      ],
+      "positive": "partial class C { public T M<T>(T x) where T : class => x; partial void P(); }",
+      "negative": "partial class C { public T M<T>(T x) where : class => x; }",
+      "kinds": [
+        "MethodDeclaration"
+      ]
+    },
+    {
+      "name": "ref readonly method header and arrow body",
+      "alternatives": [
+        "A:2024:method_declaration/2",
+        "A:2034:ref_kind/1",
+        "A:2034:ref_kind/2",
+        "A:2039:ref_method_modifiers/1",
+        "A:2043:method_header/1",
+        "A:2090:ref_method_body/2"
+      ],
+      "positive": "class C { public ref int M() => ref x; internal ref readonly int N() => ref x; }",
+      "negative": "class C { public ref int M() => x; }",
+      "kinds": [
+        "RefExpressionMarker"
+      ]
+    },
+    {
+      "name": "ref method block and extern body",
+      "alternatives": [
+        "A:2090:ref_method_body/1",
+        "A:2090:ref_method_body/3"
+      ],
+      "positive": "class C { ref int M() { return ref x; } extern ref int N(); }",
+      "negative": "class C { ref int M() { return x; } }",
+      "kinds": [
+        "RefReturnStatement"
+      ]
+    },
+    {
+      "name": "in method parameter",
+      "alternatives": [
+        "A:2120:parameter_mode_modifier/3"
+      ],
+      "positive": "class C { int M(in int x) => x; }",
+      "negative": "class C { int M(in int) => x; }",
+      "kinds": [
+        "InParameter"
+      ]
+    },
+    {
+      "name": "ref property with get accessor block",
+      "alternatives": [
+        "A:2131:property_declaration/2",
+        "A:2160:ref_property_body/1",
+        "A:2195:ref_get_accessor_declaration/1",
+        "A:2199:ref_accessor_body/1"
+      ],
+      "positive": "class C { ref int P { get { return ref x; } } }",
+      "negative": "class C { ref int P { get { return ref x; } set {} } }",
+      "kinds": [
+        "PropertyDeclaration"
+      ]
+    },
+    {
+      "name": "ref property with arrow",
+      "alternatives": [
+        "A:2160:ref_property_body/2"
+      ],
+      "positive": "class C { ref int P => ref x; }",
+      "negative": "class C { ref int P => x; }",
+      "kinds": [
+        "RefExpressionMarker"
+      ]
+    },
+    {
+      "name": "ref accessor with arrow",
+      "alternatives": [
+        "A:2199:ref_accessor_body/2"
+      ],
+      "positive": "class C { ref int P { get => ref x; } }",
+      "negative": "class C { ref int P { get => x; } }",
+      "kinds": [
+        "RefExpressionMarker"
+      ]
+    },
+    {
+      "name": "abstract ref accessor",
+      "alternatives": [
+        "A:2199:ref_accessor_body/3"
+      ],
+      "positive": "abstract class C { public abstract ref int P { get; } }",
+      "negative": "class C { public ref int P { get; } }",
+      "kinds": [
+        "PropertyDeclaration"
+      ]
+    },
+    {
+      "name": "combined accessibilities on accessor",
+      "alternatives": [
+        "A:2179:accessor_modifier/6",
+        "A:2179:accessor_modifier/7"
+      ],
+      "positive": "class C { public int P { get; protected private set; } public int Q { get; private protected set; } }",
+      "negative": "class C { public int P { protected private private set; get; } }",
+      "kinds": [
+        "PropertyDeclaration"
+      ]
+    },
+    {
+      "name": "expression-bodied accessor",
+      "alternatives": [
+        "A:2189:accessor_body/2"
+      ],
+      "positive": "class C { int P { get => x; set => x = value; } }",
+      "negative": "class C { int P { get => ; } }",
+      "kinds": [
+        "PropertyDeclaration"
+      ]
+    },
+    {
+      "name": "ref indexer with block accessor",
+      "alternatives": [
+        "A:2241:indexer_declaration/2",
+        "A:2270:ref_indexer_body/1"
+      ],
+      "positive": "class C { ref int this[int i] { get { return ref x; } } }",
+      "negative": "class C { ref int this[int i] { get { return x; } } }",
+      "kinds": [
+        "IndexerDeclaration"
+      ]
+    },
+    {
+      "name": "ref indexer with arrow",
+      "alternatives": [
+        "A:2270:ref_indexer_body/2"
+      ],
+      "positive": "class C { ref int this[int i] => ref x; }",
+      "negative": "class C { ref int this[int i] => x; }",
+      "kinds": [
+        "RefExpressionMarker"
+      ]
+    },
+    {
+      "name": "expression-bodied constructor",
+      "alternatives": [
+        "A:2345:constructor_body/2"
+      ],
+      "positive": "class C { C() => F(); }",
+      "negative": "class C { C() => ; }",
+      "kinds": [
+        "ConstructorDeclaration",
+        "ExpressionBody"
+      ]
+    },
+    {
+      "name": "expression-bodied static constructor",
+      "alternatives": [
+        "A:2367:static_constructor_body/2"
+      ],
+      "positive": "class C { static C() => F(); }",
+      "negative": "class C { static C() => ; }",
+      "kinds": [
+        "ConstructorDeclaration",
+        "ExpressionBody"
+      ]
+    },
+    {
+      "name": "expression-bodied finalizer",
+      "alternatives": [
+        "A:2382:finalizer_body/2"
+      ],
+      "positive": "class C { ~C() => F(); }",
+      "negative": "class C { ~C() => ; }",
+      "kinds": [
+        "DestructorDeclaration",
+        "ExpressionBody"
+      ]
+    },
+    {
+      "name": "readonly ref struct",
+      "alternatives": [
+        "A:2389:struct_declaration/1",
+        "A:2396:struct_modifier/6"
+      ],
+      "positive": "public readonly ref partial struct S<T> where T : class { }",
+      "negative": "public ref readonly struct S {}",
+      "kinds": [
+        "StructDeclaration"
+      ]
+    },
+    {
+      "name": "ordinary and ref interface methods",
+      "alternatives": [
+        "A:2500:interface_method_declaration/1",
+        "A:2500:interface_method_declaration/2",
+        "A:2505:interface_method_header/1",
+        "A:2505:interface_method_header/2"
+      ],
+      "positive": "interface I { int M(); ref T N<T>() where T : class; }",
+      "negative": "interface I { ref T N<T>() where : class; }",
+      "kinds": [
+        "InterfaceMethod"
+      ]
+    },
+    {
+      "name": "ref interface property and indexer",
+      "alternatives": [
+        "A:2512:interface_property_declaration/2",
+        "A:2524:ref_interface_accessor/1",
+        "A:2534:interface_indexer_declaration/2"
+      ],
+      "positive": "interface I { ref int P { get; } ref int this[int i] { get; } }",
+      "negative": "interface I { ref int P { get; set; } }",
+      "kinds": [
+        "InterfaceIndexer"
+      ]
+    },
+    {
+      "name": "ordinary and ref delegate headers",
+      "alternatives": [
+        "A:2580:delegate_declaration/1",
+        "A:2580:delegate_declaration/2",
+        "A:2586:delegate_header/1",
+        "A:2586:delegate_header/2"
+      ],
+      "positive": "delegate int D(); delegate ref T F<T>() where T : class;",
+      "negative": "delegate ref void F();",
+      "kinds": [
+        "DelegateDeclaration"
+      ]
+    },
+    {
+      "name": "fixed buffer declarator list",
+      "alternatives": [
+        "A:2734:fixed_size_buffer_declaration/1",
+        "A:2751:fixed_size_buffer_declarators/1"
+      ],
+      "positive": "unsafe struct S { fixed int first[1], second[2]; }",
+      "negative": "unsafe struct S { fixed int first[1], ; }",
+      "kinds": [
+        "FixedBufferMember"
+      ]
+    },
+    {
+      "name": "ref method modifier new",
+      "alternatives": [
+        "A:2054:ref_method_modifier/1"
+      ],
+      "positive": "unsafe class C { new ref int M() => ref x; }",
+      "negative": "class C { new ref M() => ref x; }",
+      "kinds": [
+        "MethodDeclaration"
+      ]
+    },
+    {
+      "name": "ref method modifier public",
+      "alternatives": [
+        "A:2054:ref_method_modifier/2"
+      ],
+      "positive": "unsafe class C { public ref int M() => ref x; }",
+      "negative": "class C { public ref M() => ref x; }",
+      "kinds": [
+        "MethodDeclaration"
+      ]
+    },
+    {
+      "name": "ref method modifier protected",
+      "alternatives": [
+        "A:2054:ref_method_modifier/3"
+      ],
+      "positive": "unsafe class C { protected ref int M() => ref x; }",
+      "negative": "class C { protected ref M() => ref x; }",
+      "kinds": [
+        "MethodDeclaration"
+      ]
+    },
+    {
+      "name": "ref method modifier internal",
+      "alternatives": [
+        "A:2054:ref_method_modifier/4"
+      ],
+      "positive": "unsafe class C { internal ref int M() => ref x; }",
+      "negative": "class C { internal ref M() => ref x; }",
+      "kinds": [
+        "MethodDeclaration"
+      ]
+    },
+    {
+      "name": "ref method modifier private",
+      "alternatives": [
+        "A:2054:ref_method_modifier/5"
+      ],
+      "positive": "unsafe class C { private ref int M() => ref x; }",
+      "negative": "class C { private ref M() => ref x; }",
+      "kinds": [
+        "MethodDeclaration"
+      ]
+    },
+    {
+      "name": "ref method modifier static",
+      "alternatives": [
+        "A:2054:ref_method_modifier/6"
+      ],
+      "positive": "unsafe class C { static ref int M() => ref x; }",
+      "negative": "class C { static ref M() => ref x; }",
+      "kinds": [
+        "MethodDeclaration"
+      ]
+    },
+    {
+      "name": "ref method modifier virtual",
+      "alternatives": [
+        "A:2054:ref_method_modifier/7"
+      ],
+      "positive": "unsafe class C { virtual ref int M() => ref x; }",
+      "negative": "class C { virtual ref M() => ref x; }",
+      "kinds": [
+        "MethodDeclaration"
+      ]
+    },
+    {
+      "name": "ref method modifier sealed",
+      "alternatives": [
+        "A:2054:ref_method_modifier/8"
+      ],
+      "positive": "unsafe class C { sealed ref int M() => ref x; }",
+      "negative": "class C { sealed ref M() => ref x; }",
+      "kinds": [
+        "MethodDeclaration"
+      ]
+    },
+    {
+      "name": "ref method modifier override",
+      "alternatives": [
+        "A:2054:ref_method_modifier/9"
+      ],
+      "positive": "unsafe class C { override ref int M() => ref x; }",
+      "negative": "class C { override ref M() => ref x; }",
+      "kinds": [
+        "MethodDeclaration"
+      ]
+    },
+    {
+      "name": "ref method modifier abstract",
+      "alternatives": [
+        "A:2054:ref_method_modifier/10"
+      ],
+      "positive": "abstract class C { abstract ref int M(); }",
+      "negative": "class C { abstract ref M() => ref x; }",
+      "kinds": [
+        "MethodDeclaration"
+      ]
+    },
+    {
+      "name": "ref method modifier extern",
+      "alternatives": [
+        "A:2054:ref_method_modifier/11"
+      ],
+      "positive": "class C { extern ref int M(); }",
+      "negative": "class C { extern ref M() => ref x; }",
+      "kinds": [
+        "MethodDeclaration"
+      ]
+    },
+    {
+      "name": "ref method modifier unsafe",
+      "alternatives": [
+        "A:2054:ref_method_modifier/12"
+      ],
+      "positive": "unsafe class C { unsafe ref int M() => ref x; }",
+      "negative": "class C { unsafe ref M() => ref x; }",
+      "kinds": [
+        "MethodDeclaration"
+      ]
+    }
+  ]
+}
