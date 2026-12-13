@@ -44,6 +44,7 @@ language CSharp15
   grammar ../../Grammars/RawStringLiterals.ngr;
   grammar ../../Grammars/CollectionExpressions.ngr;
   grammar ../../Grammars/CollectionExpressionArguments.ngr;
+  grammar ../../Grammars/LabeledLoopControl.ngr;
   grammar ../../Grammars/UsingTypeAliases.ngr;
   grammar ../../Grammars/LambdaOptionalParameters.ngr;
   grammar ../../Grammars/NamedParamsTypes.ngr;

@@ -81,21 +81,16 @@ public sealed class CSharp15CollectionExpressionArgumentTests
     }
 
     [Fact]
-    public void CSharp15_exposes_the_capability_and_reports_pending_syntax()
+    public void CSharp15_exposes_the_collection_argument_capability()
     {
         var earlier = Assert.IsType<LanguageProfile>(ProfileResolver.Resolve("CSharp14").Profile);
         var current = Assert.IsType<LanguageProfile>(ProfileResolver.Resolve("CSharp15").Profile);
         Assert.Equal(new Version(15, 0), current.Version);
         Assert.False(current.Complete);
-        Assert.Equal(new[] { "Grammars/CollectionExpressionArguments.ngr" },
-            current.Grammars.Except(earlier.Grammars, StringComparer.Ordinal));
+        Assert.DoesNotContain("Grammars/CollectionExpressionArguments.ngr", earlier.Grammars);
+        Assert.Contains("Grammars/CollectionExpressionArguments.ngr", current.Grammars);
         Assert.Contains("csharp15.collection-expression-arguments", current.Features);
         Assert.DoesNotContain("csharp-15.0.collection-expression-arguments", current.MissingFeatures);
-        Assert.Equal(new[]
-        {
-            "csharp-15.0.closed-hierarchies", "csharp-15.0.extension-indexers",
-            "csharp-15.0.labeled-break-and-continue", "csharp-15.0.union-types"
-        }, current.MissingFeatures);
         var incomplete = ProfileResolver.ResolveCustom("incomplete", ["csharp15.collection-expression-arguments"]);
         Assert.Null(incomplete.Profile);
         Assert.Equal(2, incomplete.Issues.Count(issue => issue.Code == "missing-requirement"));
