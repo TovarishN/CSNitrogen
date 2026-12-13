@@ -16,4 +16,8 @@ The matrix tests source syntax. A lone `var x;` can use a type named `var`, so t
 
 The [inherited-alternative tests](../../tests/CSNitrogen.Tests/Syntax/CSharp73InheritedAlternativesTests.cs) replay the distinct CSharp6 witness for each of the 130 matches inside changed bodies under CSharp7_3. They apply the CSharp6 witness assertions to the newer profile, including fixture-specific checks for source spans, syntax kinds, or rejected contrasts. Focused examples also check that the new pattern, ref conditional, and ref assignment forms have their own syntax kinds while the neighboring `is`, `as`, value conditional, shift assignment, and ordinary argument forms retain theirs.
 
-The 945 matches inside unchanged bodies still need review where referenced rules or normative prose changed. CSharp7 family admission remains pending.
+## Unchanged alternatives that directly reference changed rules
+
+The inherited-alternative tests derive the direct references from the pinned seventh-edition index and the crosswalk. They skip quoted terminals and select unchanged alternatives that name a rule present in both editions whose body changed. This identifies 50 of the 945 matches in unchanged bodies. The tests replay the CSharp6 witness for each of the 50 and verify selected new child shapes inside their outer constructs. Examples include an `in` argument in a call, a pattern label in a switch section, and an `unmanaged` constraint in a constraint clause.
+
+The other 895 matches in unchanged bodies remain outside this pass. Further review needs to consider indirect references, source-local grammar, and normative prose. CSharp7 family admission remains pending.
