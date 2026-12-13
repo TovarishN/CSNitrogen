@@ -85,6 +85,7 @@ language CSharp9
   grammar ../../Grammars/NullableReferenceTypes.ngr;
   grammar ../../Grammars/NullableReferenceUnsafe.ngr;
   grammar ../../Grammars/NullableReferenceConstraints.ngr;
+  grammar ../../Grammars/DefaultConstraints.ngr;
   grammar ../../Grammars/NullForgiving.ngr;
   grammar ../../Grammars/RecursivePatterns.ngr;
   grammar ../../Grammars/SwitchExpressions.ngr;

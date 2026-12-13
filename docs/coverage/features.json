@@ -2855,7 +2855,7 @@
         "tests/CSNitrogen.Oracle.Tests/CSharp14IgnoredDirectiveObservationTests.cs"
       ],
       "status": "implemented",
-      "scopeNote": "Opt-in file-based app mode recognizes #! and #: independently of the language profile. The preprocessor preserves directive payloads and source offsets, checks active placement, and emits the proposal’s shebang warning when applicable. Interpreting payloads and running file-based apps belong to tooling.",
+      "scopeNote": "Opt-in file-based app mode recognizes #! and #: independently of the language profile. The preprocessor preserves directive payloads and source offsets, checks active placement, and emits the proposal\u2019s shebang warning when applicable. Interpreting payloads and running file-based apps belong to tooling.",
       "coverage": {
         "capabilities": [
           "csharp14.ignored-directives"
@@ -5935,6 +5935,35 @@
       "coverage": {
         "capabilities": [
           "csharp9.type-patterns"
+        ],
+        "policies": [
+          "generated-syntax-context-checks"
+        ]
+      }
+    },
+    {
+      "id": "csharp-9.0.default-constraints",
+      "title": "Default type parameter constraints",
+      "introduced": "9.0",
+      "classification": "syntax-or-policy",
+      "reviewed": false,
+      "reference": "https://github.com/dotnet/csharplang/blob/main/proposals/csharp-9.0/unconstrained-type-parameter-annotations.md",
+      "requires": [],
+      "conflicts": [],
+      "grammars": [
+        "Grammars/DefaultConstraints.ngr"
+      ],
+      "policies": [
+        "generated-syntax-context-checks"
+      ],
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/CSharp9DefaultConstraintTests.cs"
+      ],
+      "status": "implemented",
+      "scopeNote": "A where clause can name default as a constraint so an override or explicit implementation can annotate an unconstrained T?. Whether the constraint appears only on overrides and explicit implementations, and its interaction with other constraints, require binding.",
+      "coverage": {
+        "capabilities": [
+          "csharp9.default-constraints"
         ],
         "policies": [
           "generated-syntax-context-checks"
