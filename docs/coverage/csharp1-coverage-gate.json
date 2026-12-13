@@ -346,7 +346,6 @@
         "rule:AdditionalAccessorKeyword",
         "rule:AsyncMemberStart",
         "rule:Bases",
-        "rule:BracedTypeBodyStart",
         "rule:ClassDeclaration",
         "rule:ClassPrimaryConstructor",
         "rule:ClassMember",
