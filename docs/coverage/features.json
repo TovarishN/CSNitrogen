@@ -2631,15 +2631,27 @@
       "title": "Extension indexers",
       "introduced": "15.0",
       "classification": "syntax-or-policy",
-      "reviewed": false,
-      "reference": "https://learn.microsoft.com/en-us/dotnet/csharp/whats-new/csharp-15#extension-indexers",
+      "reviewed": true,
+      "reference": "https://github.com/dotnet/csharplang/blob/main/proposals/csharp-15.0/extension-indexers.md",
       "requires": [],
       "conflicts": [],
       "grammars": [],
-      "policies": [],
-      "fixtures": [],
-      "status": "unimplemented",
-      "scopeNote": "Indexer declarations inside extension blocks await source syntax review."
+      "policies": [
+        "generated-syntax-context-checks"
+      ],
+      "fixtures": [
+        "tests/CSNitrogen.Tests/Syntax/CSharp15ExtensionIndexerTests.cs"
+      ],
+      "status": "verified",
+      "scopeNote": "Finite source witnesses reuse ordinary indexer grammar and typed nodes. The extension block policy gates placement and checks the named instance receiver, member shape and accessors. Lookup, binding and emit remain outside the parser.",
+      "coverage": {
+        "capabilities": [
+          "csharp15.extension-indexers"
+        ],
+        "policies": [
+          "generated-syntax-context-checks"
+        ]
+      }
     },
     {
       "id": "csharp-15.0.labeled-break-and-continue",

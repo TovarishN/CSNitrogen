@@ -1,0 +1,7 @@
+# CSharp15 extension indexers
+
+The [extension indexers feature specification](https://github.com/dotnet/csharplang/blob/main/proposals/csharp-15.0/extension-indexers.md) adds ordinary indexer declarations to the members allowed in an extension block. CSNitrogen reuses the CSharp14 indexer grammar and generated views for accessor-list and expression-bodied forms. The CSharp15 declaration policy checks their placement and source-local restrictions. CSharp14 parses the underlying declaration tree and reports a version diagnostic.
+
+The parser accepts a named receiver, ordinary indexer attributes and parameters, expression bodies, accessor lists and ref returns. It checks the extension modifier restrictions, rejects static or interface-qualified indexers, and checks accessor bodies, prohibited accessors and accessibility. Ordinary indexer checks still cover duplicate accessors and parameter modes.
+
+The .NET 11.0.100 compiler accepts representative expression-bodied, block-bodied, get-only, set-only, by-reference, attributed and bodyless extern indexers. In C# 14 mode Roslyn recognizes the indexer tree and reports CS9327 when compiling the extension declaration. Invalid C# 15 witnesses include unnamed receivers, static members, explicit interface syntax, init and protected accessors, ref-returning indexers with setters, and missing concrete accessor bodies. CSNitrogen does not perform indexer lookup, extension overload resolution, attribute binding, lowering or metadata emission.
