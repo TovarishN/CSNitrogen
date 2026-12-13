@@ -4,6 +4,6 @@
   "status": "approved",
   "reviewer": "Dmitri Kamenetski",
   "approvedOn": "2026-12-13",
-  "ledgerSha256": "60e5f9a19aaa97b7255238a01ea74f373022cc074dcfba5ed1acca3175a25df9",
-  "notes": "Approved exact candidate PR #270 at 0703be93551acc96a6ecc908e76ea9f4d00488b1. Verified squash merge bcf07633c9d26712c0f5934af1ef6cf8eb7f9fd5."
+  "ledgerSha256": "28690b84240ee3b4d4446b48b9e59b0a8984b22e8f877134b42414ae9139d5be",
+  "notes": "Approved exact candidate PR #278 at 6642492611d35c8f782cf298ddbdec0ad576d848. Verified squash merge 9bb8c7de1887a2ff69b08fbe1004f3e190f56c00."
 }
