@@ -60,12 +60,15 @@ public class CSharp6AlternativeMatrixTests
  }
  [Theory][MemberData(nameof(Cases))]
  public void Every_sixth_alternative_executes_its_explicit_witness(string id,string domain,string witness)
+  => RunWitness(id, domain, witness, Profile);
+
+ internal static void RunWitness(string id, string domain, string witness, string profile)
  {
   var c=Witnesses.Value[domain+"/"+witness];
   if(domain=="sixth-specific")
   {
    string prefix="/*\U00010400*/\n";string source=prefix+c.GetProperty("source").GetString()!;
-   using var p=CSharpParser.Parse(new(source,Profile,id,[]));
+   using var p=CSharpParser.Parse(new(source,profile,id,[]));
    Assert.True(p.Accepted,id+": "+string.Join(";",p.Issues));
    string focus=c.GetProperty("focus").GetString()!;int start=c.GetProperty("focusStart").GetInt32()+prefix.Length;
    Assert.Equal(focus,source.Substring(start,focus.Length));
@@ -73,14 +76,14 @@ public class CSharp6AlternativeMatrixTests
    string text=focus.TrimEnd();
    if(text.Length>0)Assert.True(Covered(p,source,start,text),id+": focus not covered by a specific node or directive");
   }
-  else if(domain=="lexical")CSharp4InheritedLexicalTests.Run(id,c.GetRawText(),Profile);
-  else if(domain=="finite")CSharp4InheritedFiniteTests.Run(id,c.GetProperty("positive").GetString()!,c.GetProperty("negative").GetString()!,c.GetProperty("spanText").GetString()!,c.GetProperty("spanStart").GetInt32(),Profile);
+  else if(domain=="lexical")CSharp4InheritedLexicalTests.Run(id,c.GetRawText(),profile);
+  else if(domain=="finite")CSharp4InheritedFiniteTests.Run(id,c.GetProperty("positive").GetString()!,c.GetProperty("negative").GetString()!,c.GetProperty("spanText").GetString()!,c.GetProperty("spanStart").GetInt32(),profile);
   else
   {
-   CSharp4InheritedProductionTests.Run(id,c.GetRawText(),Profile);
+   CSharp4InheritedProductionTests.Run(id,c.GetRawText(),profile);
    if(domain is "source-specific" or "fourth-source-specific")
    {
-    using var p=CSharpParser.Parse(new("/*\U00010400*/"+c.GetProperty("source").GetString(),Profile,id,[]));
+    using var p=CSharpParser.Parse(new("/*\U00010400*/"+c.GetProperty("source").GetString(),profile,id,[]));
     string kind=c.GetProperty("kind").GetString()!;Assert.Contains(Enumerable.Range(0,p.Tree.NodeCount),n=>p.Tree.Language!.GetKindName(p.Tree.Kind(n))==kind);
    }
   }
