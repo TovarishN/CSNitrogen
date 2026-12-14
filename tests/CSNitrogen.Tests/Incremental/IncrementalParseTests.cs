@@ -115,6 +115,23 @@ public class IncrementalParseTests
         AssertSame(full, reparsed);
     }
 
+    [Theory]
+    [InlineData("int D;", "class D { }")]
+    [InlineData("class D { }", "int D;")]
+    [InlineData("void M() { }", "async void M() { await M(); }")]
+    [InlineData("async void M() { await M(); }", "void M() { }")]
+    public void An_edit_in_a_header_changes_what_the_declaration_scans_find(string before, string after)
+    {
+        // The scans at "[A] public static" read the header to its keyword; an edit there must reparse it.
+        string old = "class C { int a; [A(\"]\")] public static " + before + " int b; }";
+        using var previous = CSharpParser.ParseIncremental(Request(old, "CSharp15"));
+        int at = old.IndexOf(before, StringComparison.Ordinal);
+        var (text, changes) = Edit(old, (at, before.Length, after));
+        using var reparsed = CSharpParser.Reparse(previous, Request(text, "CSharp15"), changes);
+        using var full = CSharpParser.Parse(Request(text, "CSharp15"));
+        AssertSame(full, reparsed);
+    }
+
     [Fact]
     public void A_new_line_in_code_still_splices()
     {

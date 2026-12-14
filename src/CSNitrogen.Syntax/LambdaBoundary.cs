@@ -91,12 +91,12 @@ internal static class LambdaBoundary
     }
 
     /// <summary>Identifier characters; any non-ASCII character counts, so Unicode names pass.</summary>
-    private static bool IsWord(char c) => c is >= 'a' and <= 'z' or >= 'A' and <= 'Z' or >= '0' and <= '9' or '_' or '\\' or >= '\u0080';
+    internal static bool IsWord(char c) => c is >= 'a' and <= 'z' or >= 'A' and <= 'Z' or >= '0' and <= '9' or '_' or '\\' or >= '\u0080';
 
     private static bool IsNewline(char c) => c is '\r' or '\n' or '\u0085' or '\u2028' or '\u2029';
 
     /// <summary>The position after whitespace and comments; -1 inside an unclosed comment.</summary>
-    private static int SkipTrivia(BoundaryInput input, int at)
+    internal static int SkipTrivia(BoundaryInput input, int at)
     {
         while (input.TryRead(at, out char c))
         {
@@ -132,7 +132,7 @@ internal static class LambdaBoundary
     /// <c>) ] }</c>; -1 when it does not close. A lambda head's groups nest properly, so the count ends
     /// where a matching stack would.
     /// </summary>
-    private static int SkipGroup(BoundaryInput input, int at)
+    internal static int SkipGroup(BoundaryInput input, int at)
     {
         int depth = 1;
         at++;
