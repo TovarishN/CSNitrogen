@@ -44,6 +44,8 @@ public class LambdaArrowScanTests
     [InlineData("async x => x")]
     [InlineData("async () => await F()")]
     [InlineData("static x => x")]
+    [InlineData("static async x => x")]
+    [InlineData("async static x => x")]
     [InlineData("(scoped ref int x) => 1")]
     [InlineData("(int x = 1, params int[] y) => x")]
     [InlineData("(ref x) => x")]
@@ -66,6 +68,7 @@ public class LambdaArrowScanTests
     [InlineData("F(\"=>\")")]
     [InlineData("F(/* => */ a)")]
     [InlineData("(a) == b")]
+    [InlineData("x switch { A.B or C.D => 1, _ => 2 }")]
     public void Look_alikes_without_an_arrow_are_not_lambdas(string expression)
     {
         using var parsed = Parse(expression);

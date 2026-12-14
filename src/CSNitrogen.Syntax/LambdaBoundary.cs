@@ -13,8 +13,10 @@ namespace CSNitrogen.Syntax;
 /// keywords, any non-ASCII character, <c>\u</c> escapes); <c>. : ? * @</c>; <c>&lt; &gt;</c>, with a
 /// <c>,</c> only inside them; and balanced <c>[…]</c> and <c>(…)</c> groups, whose literals and
 /// comments it skips whole. After a parenthesized group only <c>=&gt;</c>, another group, or the
-/// <c>?</c>, <c>[</c> or <c>*</c> of a tuple return type may follow. Both rules keep the scan from
-/// running through argument lists and initializers that are not lambda heads.
+/// <c>?</c>, <c>[</c> or <c>*</c> of a tuple return type may follow, and outside groups a word may
+/// follow another only after a modifier (<c>async static ref readonly scoped</c>). These rules keep
+/// the scan from running through argument lists, initializers and pattern chains such as
+/// <c>A.B or C.D =&gt;</c> that are not lambda heads.
 /// </remarks>
 internal static class LambdaBoundary
 {
@@ -25,11 +27,23 @@ internal static class LambdaBoundary
         // Open '<' of a generic return type: only there may a ',' appear.
         int angles = 0;
         bool afterParens = false;
+        // The last token was a word other than a modifier: another word may not
+        // follow, since a return type is followed by its parameter list.
+        bool afterName = false;
         while (true)
         {
             at = SkipTrivia(input, at);
             if (at < 0 || !input.TryRead(at, out char c)) return -1;
             if (afterParens && c is not ('=' or '(' or '[' or '?' or '*')) return -1;
+            if (IsWord(c))
+            {
+                if (afterName) return -1;
+                int word = at;
+                while (input.TryRead(at, out char part) && IsWord(part)) at++;
+                afterName = !IsModifier(input, word, at);
+                continue;
+            }
+            afterName = false;
             switch (c)
             {
                 case '=':
@@ -56,11 +70,24 @@ internal static class LambdaBoundary
                     at++;
                     break;
                 default:
-                    if (!IsWord(c)) return -1;
-                    while (input.TryRead(at, out char part) && IsWord(part)) at++;
-                    break;
+                    return -1;
             }
         }
+    }
+
+    private static readonly string[] Modifiers = ["async", "static", "ref", "readonly", "scoped"];
+
+    /// <summary>Whether the word in [<paramref name="start"/>, <paramref name="end"/>) may precede another word in a lambda head.</summary>
+    private static bool IsModifier(BoundaryInput input, int start, int end)
+    {
+        foreach (string modifier in Modifiers)
+        {
+            if (modifier.Length != end - start) continue;
+            int i = 0;
+            while (i < modifier.Length && input.TryRead(start + i, out char c) && c == modifier[i]) i++;
+            if (i == modifier.Length) return true;
+        }
+        return false;
     }
 
     /// <summary>Identifier characters; any non-ASCII character counts, so Unicode names pass.</summary>
