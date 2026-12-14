@@ -150,26 +150,30 @@ internal static class LambdaBoundary
                 depth--;
                 at++;
             }
-            else if (c == '@' && input.TryRead(at + 1, out char quote) && quote == '"')
-            {
-                at = SkipVerbatim(input, at + 2);
-                if (at < 0) return -1;
-            }
-            else if (c is '@' or '$' || c == '"' && IsRawOpening(input, at))
-            {
-                var (opens, end, closed) = InterpolatedStringBoundary.TrackedLiteral(input, at);
-                if (opens && !closed) return -1;
-                at = opens ? end : at + 1;
-            }
-            else if (c is '"' or '\'')
-            {
-                at = SkipQuoted(input, at, c);
-                if (at < 0) return -1;
-            }
             else
-                at++;
+            {
+                at = SkipLiteralOrChar(input, at, c);
+                if (at < 0) return -1;
+            }
         }
         return at;
+    }
+
+    /// <summary>
+    /// The end of the string or character literal opening at <paramref name="at"/>, whole, or of the
+    /// single character <paramref name="c"/> there when no literal opens; -1 when a literal does not close.
+    /// </summary>
+    internal static int SkipLiteralOrChar(BoundaryInput input, int at, char c)
+    {
+        if (c == '@' && input.TryRead(at + 1, out char quote) && quote == '"') return SkipVerbatim(input, at + 2);
+        if (c is '@' or '$' || c == '"' && IsRawOpening(input, at))
+        {
+            var (opens, end, closed) = InterpolatedStringBoundary.TrackedLiteral(input, at);
+            if (opens && !closed) return -1;
+            return opens ? end : at + 1;
+        }
+        if (c is '"' or '\'') return SkipQuoted(input, at, c);
+        return at + 1;
     }
 
     private static bool IsRawOpening(BoundaryInput input, int at) =>

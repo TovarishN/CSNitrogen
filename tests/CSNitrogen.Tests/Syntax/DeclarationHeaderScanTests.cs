@@ -26,6 +26,12 @@ public class DeclarationHeaderScanTests
     [InlineData("public delegate void D(int x);", "DelegateDeclaration")]
     [InlineData("public sealed record R(int X);", "RecordDeclaration")]
     [InlineData("public readonly record struct P(int X);", "RecordDeclaration")]
+    [InlineData("public record class Q(int X);", "RecordDeclaration")]
+    [InlineData("partial record R { }", "RecordDeclaration")]
+    [InlineData("public readonly ref partial struct S2 { }", "StructDeclaration")]
+    [InlineData("[A(\"struct\")] public class D2 { }", "ClassDeclaration")]
+    [InlineData("internal enum E2 : System.Int32 { A }", "NamedBaseEnumDeclaration")]
+    [InlineData("public delegate ref int D3(int x);", "DelegateDeclaration")]
     public void Type_headers_still_parse_as_types(string member, string kind)
     {
         using var parsed = Parse(member);
