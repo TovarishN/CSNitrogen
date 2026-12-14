@@ -82,6 +82,118 @@ public sealed class CSharp73LexicalSourceReviewTests
         Assert.Equal(expectedDiagnostics, tree.GetDiagnostics().Select(issue => issue.Id).ToArray());
     }
 
+    [Theory]
+    [InlineData("F<T> && x", "AndExpression", "GenericNameExpression", "F<T>")]
+    [InlineData("F<T> || x", "OrExpression", "GenericNameExpression", "F<T>")]
+    [InlineData("F<T> & x", "BitAndExpression", "GenericNameExpression", "F<T>")]
+    [InlineData("F<T>[0]", "ElementExpression", "GenericNameExpression", "F<T>")]
+    [InlineData("F<T> < x", "LessExpression", "GenericNameExpression", "F<T>")]
+    [InlineData("F<T> <= x", "LessEqualExpression", "GenericNameExpression", "F<T>")]
+    [InlineData("F<T>>=x", "GreaterEqualExpression", "GenericNameExpression", "F<T>")]
+    [InlineData("F<T> /* gap */ >= x", "GreaterEqualExpression", "GenericNameExpression", "F<T>")]
+    [InlineData("F<T> is int", "IsExpression", "GenericNameExpression", "F<T>")]
+    [InlineData("F<T> as object", "AsExpression", "GenericNameExpression", "F<T>")]
+    [InlineData("a.F<T> && x", "AndExpression", "GenericMemberExpression", "a.F<T>")]
+    [InlineData("base.F<T> && x", "AndExpression", "GenericBaseMemberExpression", "base.F<T>")]
+    [InlineData("int.F<T> && x", "AndExpression", "GenericPredefinedMemberExpression", "int.F<T>")]
+    [InlineData("p->F<T> && x", "AndExpression", "GenericPointerMemberExpression", "p->F<T>")]
+    [InlineData("F<A<B>> && x", "AndExpression", "GenericNameExpression", "F<A<B>>")]
+    [InlineData("x is A<B>> y", "GreaterExpression", "GenericTypeName", "A<B>")]
+    public void Seventh_followers_keep_the_generic_operand_tree(
+        string expression, string ownerKind, string nameKind, string spelling)
+    {
+        string source = $"unsafe class C {{ object M() => {expression}; }}";
+        using var document = Parse(source);
+
+        Assert.True(document.Accepted, string.Join(" | ", document.Issues));
+        var tree = document.Tree;
+        string Kind(int node) => tree.Language!.GetKindName(tree.Kind(node));
+        int nameNode = Assert.Single(Enumerable.Range(0, tree.NodeCount),
+            node => Kind(node) == nameKind && tree.GetText(node).SequenceEqual(spelling.AsSpan()));
+
+        int owner = tree.Parent(nameNode);
+        while (owner >= 0 && Kind(owner) != ownerKind)
+            owner = tree.Parent(owner);
+        Assert.True(owner >= 0, $"Expected {nameKind} inside {ownerKind}.");
+    }
+
+    [Theory]
+    [InlineData("F<T> + x", true)]
+    [InlineData("F<T>>x", true)]
+    [InlineData("F<T> island", true)]
+    [InlineData("F<T> > x", false)]
+    [InlineData("from x in F<T> select x", false)]
+    [InlineData("from x in F<T> where P(x) select x", false)]
+    [InlineData("from x in xs orderby F<T> descending select x", false)]
+    [InlineData("from x in xs group F<T> by x", false)]
+    public void Other_followers_keep_the_roslyn_ambiguity_boundary(string expression, bool accepted)
+    {
+        string source = $"class C {{ object M() => {expression}; }}";
+        var roslyn = CSharpSyntaxTree.ParseText(source, new(CSharpVersion));
+        using var document = Parse(source);
+
+        Assert.Equal(accepted, !roslyn.GetDiagnostics().Any());
+        Assert.Empty(roslyn.GetRoot().DescendantNodes().OfType<GenericNameSyntax>());
+        Assert.Equal(accepted, document.Accepted);
+        if (accepted)
+        {
+            var tree = document.Tree;
+            Assert.DoesNotContain(Enumerable.Range(0, tree.NodeCount), node =>
+                tree.Language!.GetKindName(tree.Kind(node)) == "GenericNameExpression");
+        }
+    }
+
+    [Theory]
+    [InlineData("CSharp6", false)]
+    [InlineData("CSharp7", true)]
+    [InlineData("CSharp14", true)]
+    public void New_followers_start_at_the_seventh_profile_and_carry_forward(string profile, bool accepted)
+    {
+        using var document = CSharpParser.Parse(new("class C { object M() => F<T> && x; }", profile, "source-review.cs", []));
+
+        Assert.Equal(accepted, document.Accepted);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("a#b.cs")]
+    public void Line_mapping_filenames_follow_roslyn(string file)
+    {
+        string source = $"#line 10 \"{file}\"\nclass C {{}}";
+        using var document = Parse(source);
+        var roslyn = CSharpSyntaxTree.ParseText(source, new(CSharpVersion));
+
+        Assert.True(document.Accepted, string.Join(" | ", document.Issues));
+        Assert.Empty(roslyn.GetDiagnostics());
+        Assert.Equal(file, Assert.Single(document.ExactLineMappings).File);
+    }
+
+    [Theory]
+    [InlineData("class C { bool M(object x) => x is A<B> y; }", "A<B>")]
+    [InlineData("class C { void M(object x) { switch(x) { case A<B> y: break; } } }", "A<B>")]
+    [InlineData("class C { void M() { F(out A<B,C> x, y); } }", "A<B,C>")]
+    [InlineData("class C { void M() { (A<B,C> x, int y) = F(); } }", "A<B,C>")]
+    public void Declaration_contexts_retain_generic_types(string source, string type)
+    {
+        using var document = Parse(source);
+        var roslyn = CSharpSyntaxTree.ParseText(source, new(CSharpVersion));
+
+        Assert.True(document.Accepted, string.Join(" | ", document.Issues));
+        Assert.Empty(roslyn.GetDiagnostics());
+        Assert.Equal(type, Assert.Single(roslyn.GetRoot().DescendantNodes().OfType<GenericNameSyntax>()).ToString());
+        var tree = document.Tree;
+        Assert.Single(Enumerable.Range(0, tree.NodeCount), node =>
+            tree.Language!.GetKindName(tree.Kind(node)) == "GenericTypeName" &&
+            tree.GetText(node).SequenceEqual(type.AsSpan()));
+    }
+
+    [Fact]
+    public void Roslyn_reports_a_declaration_expression_in_an_ordinary_tuple_value()
+    {
+        const string source = "struct A<T,U> {} class C { object M() => (A<int,int> x, 0); }";
+        Assert.Contains(Oracle.Observe(source, CSharpVersion).CompilationDiagnostics, issue => issue.Id == "CS8185");
+    }
+
     private const LanguageVersion CSharpVersion = LanguageVersion.CSharp7_3;
 
     private static ParseDocument Parse(string source) =>

@@ -71,6 +71,7 @@ language CSharp12
   grammar ../../Grammars/OptionalParameters.ngr;
   grammar ../../Grammars/Variance.ngr;
   grammar ../../Grammars/GenericFollowersFourth.ngr;
+  grammar ../../Grammars/GenericFollowersSeventh.ngr;
   grammar ../../Grammars/AsyncFunctions.ngr;
   grammar ../../Grammars/AwaitExpressions.ngr;
   grammar ../../Grammars/InterpolatedStrings.ngr;
