@@ -99,6 +99,22 @@ public class IncrementalParseTests
         Assert.True(reparsed.ReusedNodes > reparsed.Tree.NodeCount / 2, $"{reparsed.ReusedNodes} of {reparsed.Tree.NodeCount} reused");
     }
 
+    [Theory]
+    [InlineData("+ 1", "=> 1")]
+    [InlineData("=> 1", "+ 1")]
+    [InlineData("=> 1", "/* => */ 1")]
+    public void An_edit_after_a_parenthesized_head_changes_what_the_lambda_scan_finds(string before, string after)
+    {
+        // The scan at "(a, b)" reads past the group to what follows it; an edit there must reparse it.
+        string old = "class C { object M(int a, int b) { var f = (a, b) " + before + "; return f; } }";
+        using var previous = CSharpParser.ParseIncremental(Request(old, "CSharp15"));
+        int at = old.IndexOf(before, StringComparison.Ordinal);
+        var (text, changes) = Edit(old, (at, before.Length, after));
+        using var reparsed = CSharpParser.Reparse(previous, Request(text, "CSharp15"), changes);
+        using var full = CSharpParser.Parse(Request(text, "CSharp15"));
+        AssertSame(full, reparsed);
+    }
+
     [Fact]
     public void A_new_line_in_code_still_splices()
     {

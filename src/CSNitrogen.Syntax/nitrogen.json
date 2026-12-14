@@ -47,6 +47,7 @@
       "name": "CSharp3",
       "start": "CSharp.CompilationUnits.CompilationUnit",
       "namespace": "CSNitrogen.Syntax",
+      "sources": ["InterpolatedStringBoundary.cs", "LambdaBoundary.cs"],
       "grammars": [
         "Grammars/Core.ngr",
         "Grammars/Lexical.ngr",
@@ -80,6 +81,7 @@
       "name": "CSharp3NoQueries",
       "start": "CSharp.CompilationUnits.CompilationUnit",
       "namespace": "CSNitrogen.Syntax",
+      "sources": ["InterpolatedStringBoundary.cs", "LambdaBoundary.cs"],
       "grammars": [
         "Grammars/Core.ngr",
         "Grammars/Lexical.ngr",
@@ -112,6 +114,7 @@
       "name": "CSharp4",
       "start": "CSharp.CompilationUnits.CompilationUnit",
       "namespace": "CSNitrogen.Syntax",
+      "sources": ["InterpolatedStringBoundary.cs", "LambdaBoundary.cs"],
       "grammars": [
         "Grammars/Core.ngr",
         "Grammars/Lexical.ngr",
@@ -149,6 +152,7 @@
       "name": "CSharp5",
       "start": "CSharp.CompilationUnits.CompilationUnit",
       "namespace": "CSNitrogen.Syntax",
+      "sources": ["InterpolatedStringBoundary.cs", "LambdaBoundary.cs"],
       "grammars": [
         "Grammars/Core.ngr",
         "Grammars/Lexical.ngr",
@@ -188,6 +192,7 @@
       "name": "CSharp6",
       "start": "CSharp.CompilationUnits.CompilationUnit",
       "namespace": "CSNitrogen.Syntax",
+      "sources": ["InterpolatedStringBoundary.cs", "LambdaBoundary.cs"],
       "grammars": [
         "Grammars/Core.ngr",
         "Grammars/Lexical.ngr",
@@ -236,6 +241,7 @@
       "name": "CSharp7",
       "start": "CSharp.CompilationUnits.CompilationUnit",
       "namespace": "CSNitrogen.Syntax",
+      "sources": ["InterpolatedStringBoundary.cs", "LambdaBoundary.cs"],
       "grammars": [
         "Grammars/Core.ngr",
         "Grammars/Lexical.ngr",
@@ -297,6 +303,7 @@
       "name": "CSharp8",
       "start": "CSharp.CompilationUnits.CompilationUnit",
       "namespace": "CSNitrogen.Syntax",
+      "sources": ["InterpolatedStringBoundary.cs", "LambdaBoundary.cs"],
       "grammars": [
         "Grammars/Core.ngr",
         "Grammars/Lexical.ngr",
@@ -388,6 +395,7 @@
       "name": "CSharp9",
       "start": "CSharp.CompilationUnits.CompilationUnit",
       "namespace": "CSNitrogen.Syntax",
+      "sources": ["InterpolatedStringBoundary.cs", "LambdaBoundary.cs"],
       "grammars": [
         "Grammars/Core.ngr",
         "Grammars/Lexical.ngr",
@@ -494,6 +502,7 @@
       "name": "CSharp10",
       "start": "CSharp.CompilationUnits.CompilationUnit",
       "namespace": "CSNitrogen.Syntax",
+      "sources": ["InterpolatedStringBoundary.cs", "LambdaBoundary.cs"],
       "grammars": [
         "Grammars/Core.ngr",
         "Grammars/Lexical.ngr",
@@ -606,7 +615,7 @@
       "name": "CSharp11",
       "start": "CSharp.CompilationUnits.CompilationUnit",
       "namespace": "CSNitrogen.Syntax",
-      "sources": ["InterpolatedStringBoundary.cs"],
+      "sources": ["InterpolatedStringBoundary.cs", "LambdaBoundary.cs"],
       "grammars": [
         "Grammars/Core.ngr",
         "Grammars/Lexical.ngr",
@@ -730,7 +739,7 @@
       "name": "CSharp12",
       "start": "CSharp.CompilationUnits.CompilationUnit",
       "namespace": "CSNitrogen.Syntax",
-      "sources": ["InterpolatedStringBoundary.cs"],
+      "sources": ["InterpolatedStringBoundary.cs", "LambdaBoundary.cs"],
       "grammars": [
         "Grammars/Core.ngr",
         "Grammars/Lexical.ngr",
@@ -861,7 +870,7 @@
       "name": "CSharp13",
       "start": "CSharp.CompilationUnits.CompilationUnit",
       "namespace": "CSNitrogen.Syntax",
-      "sources": ["InterpolatedStringBoundary.cs"],
+      "sources": ["InterpolatedStringBoundary.cs", "LambdaBoundary.cs"],
       "grammars": [
         "Grammars/Core.ngr",
         "Grammars/Lexical.ngr",
@@ -999,7 +1008,7 @@
       "name": "CSharp14",
       "start": "CSharp.CompilationUnits.CompilationUnit",
       "namespace": "CSNitrogen.Syntax",
-      "sources": ["InterpolatedStringBoundary.cs"],
+      "sources": ["InterpolatedStringBoundary.cs", "LambdaBoundary.cs"],
       "grammars": [
         "Grammars/Core.ngr",
         "Grammars/Lexical.ngr",
@@ -1146,7 +1155,7 @@
       "name": "CSharp15",
       "start": "CSharp.CompilationUnits.CompilationUnit",
       "namespace": "CSNitrogen.Syntax",
-      "sources": ["InterpolatedStringBoundary.cs"],
+      "sources": ["InterpolatedStringBoundary.cs", "LambdaBoundary.cs"],
       "grammars": [
         "Grammars/Core.ngr",
         "Grammars/Lexical.ngr",
@@ -1297,6 +1306,7 @@
       "name": "CSharp7_1",
       "start": "CSharp.CompilationUnits.CompilationUnit",
       "namespace": "CSNitrogen.Syntax",
+      "sources": ["InterpolatedStringBoundary.cs", "LambdaBoundary.cs"],
       "grammars": [
         "Grammars/Core.ngr",
         "Grammars/Lexical.ngr",
@@ -1359,6 +1369,7 @@
       "name": "CSharp7_2",
       "start": "CSharp.CompilationUnits.CompilationUnit",
       "namespace": "CSNitrogen.Syntax",
+      "sources": ["InterpolatedStringBoundary.cs", "LambdaBoundary.cs"],
       "grammars": [
         "Grammars/Core.ngr",
         "Grammars/Lexical.ngr",
@@ -1428,6 +1439,7 @@
       "name": "CSharp7_3",
       "start": "CSharp.CompilationUnits.CompilationUnit",
       "namespace": "CSNitrogen.Syntax",
+      "sources": ["InterpolatedStringBoundary.cs", "LambdaBoundary.cs"],
       "grammars": [
         "Grammars/Core.ngr",
         "Grammars/Lexical.ngr",
