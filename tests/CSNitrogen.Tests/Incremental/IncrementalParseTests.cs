@@ -186,6 +186,23 @@ public class IncrementalParseTests
         AssertSame(full, reparsed);
     }
 
+    [Theory]
+    [InlineData("case A.B:", "case A.B x:")]
+    [InlineData("case A.B x:", "case A.B:")]
+    [InlineData("case A.B:", "case A.B when b:")]
+    [InlineData("case A:", "case A or B:")]
+    public void An_edit_in_a_case_label_changes_what_the_constant_case_scan_finds(string before, string after)
+    {
+        // The scan reads a label to its ':'; an edit there must reparse the label.
+        string old = "class C { void M(object o, bool b) { switch (o) { " + before + " break; } } int c; }";
+        using var previous = CSharpParser.ParseIncremental(Request(old, "CSharp15"));
+        int at = old.IndexOf(before, StringComparison.Ordinal);
+        var (text, changes) = Edit(old, (at, before.Length, after));
+        using var reparsed = CSharpParser.Reparse(previous, Request(text, "CSharp15"), changes);
+        using var full = CSharpParser.Parse(Request(text, "CSharp15"));
+        AssertSame(full, reparsed);
+    }
+
     [Fact]
     public void A_new_line_in_code_still_splices()
     {

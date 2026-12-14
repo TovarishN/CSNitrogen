@@ -431,7 +431,7 @@
     ]
   },
   "reviewInputs": {
-    "CSNitrogen.composition.json": "b9a85cc2e2600fa0bdacfd6489a1bc340ea12419eccf5427d02317fc1e049d9e",
+    "CSNitrogen.composition.json": "2780376eee192725f6d128564aa9f0c6d9f6cee096903d3098b040a166490d07",
     "CSNitrogen.coverage.json": "39518d0a46ccdb8dafda8bd7fc6faab085659752f6a2213d8fcc61f68ed0e1b1",
     "CSNitrogen.csharp5-artifact.csharp5-standard-crosswalk.json": "2bcec295a3dad8600f75456ca195674d6d48e59b672e78c617153bd59bd836be",
     "CSNitrogen.csharp5-artifact.csharp5-standard-index.json": "41a72d8a84b187708fcd402de8bb61a4cc79c8e77c922924c602b3739882f992",
@@ -571,7 +571,7 @@
     "CSNitrogen.grammar.ScopedDeclarations.ngr": "af19762a6be121b74eb1f6db0f30392bf334d7aa582f133fb7820074530c1686",
     "CSNitrogen.grammar.ScopedParamsCollections.ngr": "f0560bb4ac1f959bd41ebf83db668915f3f46d2fd1488ff2c9116d50e22cd415",
     "CSNitrogen.grammar.StackAllocationInitializers.ngr": "7c03ea7d1169dc87b6ece2d74be58b702ea17019a766c0dafb45e40732cba8ba",
-    "CSNitrogen.grammar.Statements.ngr": "fbb6970a818bea39b3747ae691fae13ac01477c9463c2f280d3e5d915f2b3fdb",
+    "CSNitrogen.grammar.Statements.ngr": "d061f4e4f3f48d2bb8af6ec1ac5ad4c36efa95b360258ea743aabe1c4e1038d5",
     "CSNitrogen.grammar.StaticAnonymousFunctions.ngr": "80ad2ad6ce32ccf7c8f3f5de81acab5d42937272fec88340293566cf0748a644",
     "CSNitrogen.grammar.StaticInterfaceMembers.ngr": "255456879dd3ee1a74c3c01a45008e09f09c76a8929bd6c8bc46215325fc6181",
     "CSNitrogen.grammar.StaticLocalFunctions.ngr": "63ebfb994cfd4b432f471a3335caeab92d313149555a6fe63898b15e6def94c9",
