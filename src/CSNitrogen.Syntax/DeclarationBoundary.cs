@@ -26,16 +26,47 @@ internal static class DeclarationBoundary
     private static readonly string[] FixedKeywordText = ["fixed"];
 
     /// <summary>The end of the first type keyword in the header, or -1.</summary>
-    internal static int FindTypeKeyword(ref BoundaryInput input) => FindHeaderWord(input, TypeKeywords);
+    internal static int FindTypeKeyword(ref BoundaryInput input) => FindHeaderWord(input, TypeKeywords, out _);
+
+    // A header's first type keyword says its kind: `record struct` is a record, and every other kind
+    // fails at that keyword. So each kind's scan accepts only when its own keyword comes first.
+
+    /// <summary>The end of the header's first type keyword when it is <c>class</c>, or -1.</summary>
+    internal static int FindClassKeyword(ref BoundaryInput input) => FindFirstTypeKeyword(input, "class");
+
+    /// <summary>The end of the header's first type keyword when it is <c>struct</c>, or -1.</summary>
+    internal static int FindStructKeyword(ref BoundaryInput input) => FindFirstTypeKeyword(input, "struct");
+
+    /// <summary>The end of the header's first type keyword when it is <c>interface</c>, or -1.</summary>
+    internal static int FindInterfaceKeyword(ref BoundaryInput input) => FindFirstTypeKeyword(input, "interface");
+
+    /// <summary>The end of the header's first type keyword when it is <c>enum</c>, or -1.</summary>
+    internal static int FindEnumKeyword(ref BoundaryInput input) => FindFirstTypeKeyword(input, "enum");
+
+    /// <summary>The end of the header's first type keyword when it is <c>delegate</c>, or -1.</summary>
+    internal static int FindDelegateKeyword(ref BoundaryInput input) => FindFirstTypeKeyword(input, "delegate");
+
+    /// <summary>The end of the header's first type keyword when it is <c>record</c>, or -1.</summary>
+    internal static int FindRecordKeyword(ref BoundaryInput input) => FindFirstTypeKeyword(input, "record");
+
+    /// <summary>The end of the header's first type keyword when it is <c>union</c>, or -1.</summary>
+    internal static int FindUnionKeyword(ref BoundaryInput input) => FindFirstTypeKeyword(input, "union");
+
+    private static int FindFirstTypeKeyword(BoundaryInput input, string keyword)
+    {
+        int end = FindHeaderWord(input, TypeKeywords, out string? found);
+        return found == keyword ? end : -1;
+    }
 
     /// <summary>The end of an <c>async</c> in the header, or -1.</summary>
-    internal static int FindAsyncModifier(ref BoundaryInput input) => FindHeaderWord(input, AsyncKeyword);
+    internal static int FindAsyncModifier(ref BoundaryInput input) => FindHeaderWord(input, AsyncKeyword, out _);
 
     /// <summary>The end of a <c>fixed</c> in the header, or -1.</summary>
-    internal static int FindFixedKeyword(ref BoundaryInput input) => FindHeaderWord(input, FixedKeywordText);
+    internal static int FindFixedKeyword(ref BoundaryInput input) => FindHeaderWord(input, FixedKeywordText, out _);
 
-    private static int FindHeaderWord(BoundaryInput input, string[] targets)
+    private static int FindHeaderWord(BoundaryInput input, string[] targets, out string? found)
     {
+        found = null;
         int at = input.Start;
         bool words = false;
         while (true)
@@ -58,13 +89,17 @@ internal static class DeclarationBoundary
             int word = at;
             while (input.TryRead(at, out char part) && IsAsciiWord(part)) at++;
             foreach (string target in targets)
-                if (IsText(input, word, at, target)) return at;
+            {
+                if (!IsText(input, word, at, target)) continue;
+                found = target;
+                return at;
+            }
         }
     }
 
-    private static bool IsAsciiWord(char c) => c is >= 'a' and <= 'z' or >= 'A' and <= 'Z' or >= '0' and <= '9' or '_';
+    internal static bool IsAsciiWord(char c) => c is >= 'a' and <= 'z' or >= 'A' and <= 'Z' or >= '0' and <= '9' or '_';
 
-    private static bool IsText(BoundaryInput input, int start, int end, string text)
+    internal static bool IsText(BoundaryInput input, int start, int end, string text)
     {
         if (end - start != text.Length) return false;
         for (int i = 0; i < text.Length; i++)

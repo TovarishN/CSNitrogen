@@ -120,6 +120,8 @@ public class IncrementalParseTests
     [InlineData("class D { }", "int D;")]
     [InlineData("void M() { }", "async void M() { await M(); }")]
     [InlineData("async void M() { await M(); }", "void M() { }")]
+    [InlineData("class D { }", "interface D { }")]
+    [InlineData("interface D { }", "class D { }")]
     public void An_edit_in_a_header_changes_what_the_declaration_scans_find(string before, string after)
     {
         // The scans at "[A] public static" read the header to its keyword; an edit there must reparse it.
@@ -160,6 +162,22 @@ public class IncrementalParseTests
     {
         // Edits inside one statement: the scan's reads end exactly where it decided.
         string old = "class C { void M() { C(); int a = 0; } }";
+        using var previous = CSharpParser.ParseIncremental(Request(old, "CSharp15"));
+        int at = old.IndexOf(before, StringComparison.Ordinal);
+        var (text, changes) = Edit(old, (at, before.Length, after));
+        using var reparsed = CSharpParser.Reparse(previous, Request(text, "CSharp15"), changes);
+        using var full = CSharpParser.Parse(Request(text, "CSharp15"));
+        AssertSame(full, reparsed);
+    }
+
+    [Theory]
+    [InlineData("int b", "params int[] b")]
+    [InlineData("params int[] b", "int b")]
+    [InlineData("int b", "string s = \")\", params int[] b")]
+    public void An_edit_in_a_parameter_list_changes_what_the_params_scan_finds(string before, string after)
+    {
+        // The scan reads a list to its 'params' or its end; an edit there must reparse the list.
+        string old = "class C { void M(int a, " + before + ") { } int c; }";
         using var previous = CSharpParser.ParseIncremental(Request(old, "CSharp15"));
         int at = old.IndexOf(before, StringComparison.Ordinal);
         var (text, changes) = Edit(old, (at, before.Length, after));
