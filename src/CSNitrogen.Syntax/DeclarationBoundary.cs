@@ -3,9 +3,9 @@ using Nitrogen;
 namespace CSNitrogen.Syntax;
 
 /// <summary>
-/// The <c>scan(TypeKeyword)</c> and <c>scan(AsyncModifier)</c> tests of <c>Declarations.ngr</c> and
-/// its extensions: whether a declaration header starting here reaches a type keyword, or an
-/// <c>async</c> modifier. Every member is otherwise tried as each kind of type declaration, and each
+/// The <c>scan(TypeKeyword)</c>, <c>scan(AsyncModifier)</c> and <c>scan(FixedKeyword)</c> tests of
+/// <c>Declarations.ngr</c> and its extensions: whether a declaration header starting here reaches a
+/// type keyword, an <c>async</c> modifier, or the <c>fixed</c> of a fixed-size buffer. Every member is otherwise tried as each kind of type declaration, and each
 /// attempt parses the member's attributes and modifiers again before its keyword rejects it.
 /// </summary>
 /// <remarks>
@@ -23,12 +23,16 @@ internal static class DeclarationBoundary
 {
     private static readonly string[] TypeKeywords = ["class", "struct", "interface", "enum", "delegate", "record", "union"];
     private static readonly string[] AsyncKeyword = ["async"];
+    private static readonly string[] FixedKeywordText = ["fixed"];
 
     /// <summary>The end of the first type keyword in the header, or -1.</summary>
     internal static int FindTypeKeyword(ref BoundaryInput input) => FindHeaderWord(input, TypeKeywords);
 
     /// <summary>The end of an <c>async</c> in the header, or -1.</summary>
     internal static int FindAsyncModifier(ref BoundaryInput input) => FindHeaderWord(input, AsyncKeyword);
+
+    /// <summary>The end of a <c>fixed</c> in the header, or -1.</summary>
+    internal static int FindFixedKeyword(ref BoundaryInput input) => FindHeaderWord(input, FixedKeywordText);
 
     private static int FindHeaderWord(BoundaryInput input, string[] targets)
     {
