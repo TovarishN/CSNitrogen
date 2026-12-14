@@ -132,6 +132,39 @@ public class IncrementalParseTests
         AssertSame(full, reparsed);
     }
 
+    [Theory]
+    [InlineData("G(x);", "int G(int x) => x;")]
+    [InlineData("int G(int x) => x;", "G(x);")]
+    [InlineData("G<int>(x);", "T G<T>(T x) => x;")]
+    [InlineData("var y = G(x);", "int y(int x) => x;")]
+    [InlineData("int y = 1;", "int y() => 1;")]
+    public void An_edit_in_a_statement_changes_what_the_local_function_scan_finds(string before, string after)
+    {
+        // The scan at each statement reads to its name's '(' or to where it rejects; an edit there must reparse it.
+        string old = "class C { void M(int x) { int a = 0; " + before + " a++; } }";
+        using var previous = CSharpParser.ParseIncremental(Request(old, "CSharp15"));
+        int at = old.IndexOf(before, StringComparison.Ordinal);
+        var (text, changes) = Edit(old, (at, before.Length, after));
+        using var reparsed = CSharpParser.Reparse(previous, Request(text, "CSharp15"), changes);
+        using var full = CSharpParser.Parse(Request(text, "CSharp15"));
+        AssertSame(full, reparsed);
+    }
+
+    [Theory]
+    [InlineData("C(", "int (")]
+    [InlineData("int a = 0", "int a() => 0")]
+    public void An_edit_after_a_word_changes_what_the_local_function_scan_finds(string before, string after)
+    {
+        // Edits inside one statement: the scan's reads end exactly where it decided.
+        string old = "class C { void M() { C(); int a = 0; } }";
+        using var previous = CSharpParser.ParseIncremental(Request(old, "CSharp15"));
+        int at = old.IndexOf(before, StringComparison.Ordinal);
+        var (text, changes) = Edit(old, (at, before.Length, after));
+        using var reparsed = CSharpParser.Reparse(previous, Request(text, "CSharp15"), changes);
+        using var full = CSharpParser.Parse(Request(text, "CSharp15"));
+        AssertSame(full, reparsed);
+    }
+
     [Fact]
     public void A_new_line_in_code_still_splices()
     {

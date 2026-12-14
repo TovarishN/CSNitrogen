@@ -6,7 +6,7 @@ namespace CSNitrogen.Profiles;
 internal static class CSharp2CoverageContract
 {
     internal const string PrimarySha256="de596c178a4a80a8d86e91877544025822ec0749d8c04ecca25af60c75937652";
-    internal const string ApprovedLedgerSha256="818fd2485938b993a6d5f1895ec227b6897e1fe2415f673daeae3a1112d1c686";
+    internal const string ApprovedLedgerSha256="c7b2a7ac34273d81003aa43ae19114506382044ff0e926948dd4057856655f1f";
     internal static bool Reviewed(byte[] ledger,byte[] index,byte[] crosswalk,byte[] reference,byte[] composition,
         IReadOnlyDictionary<string,byte[]> inputs)
     {
