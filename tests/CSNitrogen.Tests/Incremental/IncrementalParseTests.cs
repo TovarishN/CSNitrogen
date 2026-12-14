@@ -138,6 +138,9 @@ public class IncrementalParseTests
     [InlineData("G<int>(x);", "T G<T>(T x) => x;")]
     [InlineData("var y = G(x);", "int y(int x) => x;")]
     [InlineData("int y = 1;", "int y() => 1;")]
+    [InlineData("y = 1;", "int y = 1;")]
+    [InlineData("int y = 1;", "y = 1;")]
+    [InlineData("a.B(x);", "a.B y;")]
     public void An_edit_in_a_statement_changes_what_the_local_function_scan_finds(string before, string after)
     {
         // The scan at each statement reads to its name's '(' or to where it rejects; an edit there must reparse it.
