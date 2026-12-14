@@ -4,7 +4,8 @@ namespace CSNitrogen.Tests.Syntax;
 
 /// <summary>
 /// The <c>scan(LocalFunctionName)</c> test of <c>LocalFunctions.ngr</c> rejects statements where no
-/// name followed by <c>(</c> or <c>&lt;</c> comes after a return type, and <c>scan(FixedKeyword)</c>
+/// name followed by <c>(</c> or <c>&lt;</c> comes after a return type, <c>scan(VariableName)</c> of
+/// <c>Statements.ngr</c> those where no name followed by <c>= ; ,</c> does, and <c>scan(FixedKeyword)</c>
 /// rejects members without <c>fixed</c>. Both must accept every header the grammars accept.
 /// </summary>
 public class LocalFunctionScanTests
@@ -77,6 +78,64 @@ public class LocalFunctionScanTests
         using var call = Parse("F(1);", profile);
         Assert.True(call.Accepted, string.Join(" | ", call.Issues));
         Assert.Equal(0, Count(call, "LocalFunctionStatement"));
+    }
+
+    [Theory]
+    [InlineData("int x;")]
+    [InlineData("int x = 1, y;")]
+    [InlineData("var x = G();")]
+    [InlineData("System.Collections.Generic.List<int> items = new();")]
+    [InlineData("System.Collections.Generic.Dictionary<int, (string a, int b)> map = null;")]
+    [InlineData("(int, int) pair = (1, 2);")]
+    [InlineData("(int a, string b)? pair = null;")]
+    [InlineData("int[,][] grid = null;")]
+    [InlineData("int? n = null;")]
+    [InlineData("unsafe { int* p = null; }")]
+    [InlineData("unsafe { delegate*<int, void> f = null; }")]
+    [InlineData("global::System.Int32 n = 0;")]
+    [InlineData("@return value = null;")]
+    [InlineData("A<B>.C value = null;")]
+    [InlineData("int /* c */ x /* d */ = 1;")]
+    [InlineData("int\u2000x = 1;")]
+    [InlineData("in\\u0074 x = 1;")]
+    public void Variable_declarations_still_parse_as_declarations(string statement)
+    {
+        using var parsed = Parse(statement);
+        Assert.True(parsed.Accepted, string.Join(" | ", parsed.Issues));
+        Assert.Equal(1, Count(parsed, "VariableDeclaration"));
+    }
+
+    [Theory]
+    [InlineData("G();")]
+    [InlineData("a.B(c);")]
+    [InlineData("x = 1;")]
+    [InlineData("a.b = c;")]
+    [InlineData("a[0] = G();")]
+    [InlineData("x++;")]
+    [InlineData("return;")]
+    [InlineData("throw new System.Exception();")]
+    [InlineData("var (a, b) = (1, 2);")]
+    [InlineData("(a, b) = (1, 2);")]
+    [InlineData("if (a) G();")]
+    public void Statements_without_a_declared_name_are_not_declarations(string statement)
+    {
+        using var parsed = Parse(statement);
+        Assert.True(parsed.Accepted, string.Join(" | ", parsed.Issues));
+        Assert.Equal(0, Count(parsed, "VariableDeclaration"));
+    }
+
+    [Theory]
+    [InlineData("CSharp1")]
+    [InlineData("CSharp3")]
+    [InlineData("CSharp15")]
+    public void Every_profile_applies_the_variable_scan(string profile)
+    {
+        using var declaration = Parse("int x = 1;", profile);
+        Assert.True(declaration.Accepted, string.Join(" | ", declaration.Issues));
+        Assert.Equal(1, Count(declaration, "VariableDeclaration"));
+        using var call = Parse("G(1);", profile);
+        Assert.True(call.Accepted, string.Join(" | ", call.Issues));
+        Assert.Equal(0, Count(call, "VariableDeclaration"));
     }
 
     [Theory]
