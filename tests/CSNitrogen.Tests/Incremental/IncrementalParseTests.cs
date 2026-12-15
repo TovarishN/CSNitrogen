@@ -203,6 +203,22 @@ public class IncrementalParseTests
         AssertSame(full, reparsed);
     }
 
+    [Theory]
+    [InlineData("o is A;", "o is A or B;")]
+    [InlineData("o is A or B;", "o is A;")]
+    [InlineData("o is A ? 1 : 2;", "o is A or B ? 1 : 2;")]
+    public void An_edit_in_a_pattern_changes_what_the_combinator_scan_finds(string before, string after)
+    {
+        // The scan reads a pattern to its combinator or its end; an edit there must reparse it.
+        string old = "class C { object M(object o) => " + before + " int c; }";
+        using var previous = CSharpParser.ParseIncremental(Request(old, "CSharp15"));
+        int at = old.IndexOf(before, StringComparison.Ordinal);
+        var (text, changes) = Edit(old, (at, before.Length, after));
+        using var reparsed = CSharpParser.Reparse(previous, Request(text, "CSharp15"), changes);
+        using var full = CSharpParser.Parse(Request(text, "CSharp15"));
+        AssertSame(full, reparsed);
+    }
+
     [Fact]
     public void A_new_line_in_code_still_splices()
     {
