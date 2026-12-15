@@ -431,7 +431,7 @@
     ]
   },
   "reviewInputs": {
-    "CSNitrogen.composition.json": "2780376eee192725f6d128564aa9f0c6d9f6cee096903d3098b040a166490d07",
+    "CSNitrogen.composition.json": "d18dcffa8790faab47837d4979fa381986c98348dfb44d8dbf0aa796181e390a",
     "CSNitrogen.coverage.json": "39518d0a46ccdb8dafda8bd7fc6faab085659752f6a2213d8fcc61f68ed0e1b1",
     "CSNitrogen.csharp5-artifact.csharp5-standard-crosswalk.json": "2bcec295a3dad8600f75456ca195674d6d48e59b672e78c617153bd59bd836be",
     "CSNitrogen.csharp5-artifact.csharp5-standard-index.json": "41a72d8a84b187708fcd402de8bb61a4cc79c8e77c922924c602b3739882f992",
@@ -521,7 +521,7 @@
     "CSNitrogen.grammar.ListPatterns.ngr": "26b5c127092f12462324a3f6da8442309e509fe0c7c2c9c3cf760159ce2a3521",
     "CSNitrogen.grammar.LocalFunctionAttributes.ngr": "32a5724829d46a3fe31ba6d2cb719689c5ea00933731f290e7ce4013fe38d012",
     "CSNitrogen.grammar.LocalFunctions.ngr": "86fd33b6cb93906863027751714e1b597870a2b400b756daf8f10a3c8a950a8b",
-    "CSNitrogen.grammar.LogicalPatterns.ngr": "d56e789508c913dd8e057b68d821e22b380fb66b3ea341a520ca3cf33ba2a262",
+    "CSNitrogen.grammar.LogicalPatterns.ngr": "522c000ea4c4abb394194f858bd3befec40b00bbbecc23f2dd47821b460103d1",
     "CSNitrogen.grammar.MixedDeconstruction.ngr": "427e32d56dbbadb77828fb81102b47b4d1a7782f3cadcb217810e0d4d0d3d859",
     "CSNitrogen.grammar.NamedArguments.ngr": "846548055dcb2f3ba4d29673110a6d29033c3ed841ae69cc97101e39ad3cd6d6",
     "CSNitrogen.grammar.NamedParamsTypes.ngr": "8f6631ccf909207cd00c012ea331be2f4e3638ed8ebff6ed99b3b3b9478059bb",
