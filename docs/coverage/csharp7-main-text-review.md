@@ -53,3 +53,20 @@ The approved CSharp7_3 contract follows Roslyn when a standalone `>` or a contex
 The declaration tests retain the generic type before an identifier in `is`, `case`, `out`, and typed deconstruction. Roslyn also produces a declaration-expression tree in an ordinary tuple value and reports CS8185 during compilation. The standalone tuple sample `(A<B,C> D, E)` remains a parser tree difference for that invalid declaration context. [Declaration witnesses](../../tests/CSNitrogen.Oracle.Tests/CSharp73LexicalSourceReviewTests.cs)
 
 This pass covers the source-local grammar inventory and the lexical prose changes above. Review of the remaining normative chapters is open.
+
+## Expression and statement contexts
+
+The first pass through chapters 12 and 13 compares the source contexts below with CSharp7_3 and Roslyn 5.0. Positive witnesses check both the CSNitrogen node kind and successful Roslyn compilation. Rejection witnesses compare CSNitrogen's source-local checks with Roslyn's compilation diagnostics. [Pinned expression chapter](https://github.com/dotnet/csharpstandard/blob/02d1a90122ece425cff575f47f197fb396be73d4/standard/expressions.md) · [Pinned statement chapter](https://github.com/dotnet/csharpstandard/blob/02d1a90122ece425cff575f47f197fb396be73d4/standard/statements.md)
+
+| Clause | Reviewed context | Parser result |
+| --- | --- | --- |
+| §12.16 Throw expression | The right operand of null coalescing and either result of a conditional may throw. A direct throw expression after `return` falls outside the listed contexts. | Retains a `ThrowExpression` in the positive examples and rejects the direct return. Exception conversion belongs to binding. |
+| §12.18 Conditional operator and §12.21.3 Ref assignment | Ref conditionals select between two ref operands. Ref reassignment has its own right operand and result. | Retains distinct `RefConditionalExpression` and `RefAssignmentExpression` nodes. Writability, variable identity and the safe context of the referent require further compiler analysis. |
+| §13.6.1 and §13.6.4 Declarations and local functions | An expression-bodied local function is valid in a block. An unbraced `if` body cannot be a declaration. | Recognizes the block declaration as a `LocalFunctionStatement` and rejects the embedded declaration. Name collisions and capture rules belong to binding and definite-assignment analysis. |
+| §13.8.3 Switch statement | A declaration pattern may have a `when` guard. | Retains a `PatternSwitchLabel`. Pattern compatibility, guard typing and case subsumption require compiler analysis. |
+| §13.9.5 Foreach statement | A reference iteration may declare a readonly reference. | Retains a `ReferenceForeach` node for a `Span<int>` example. Enumerator selection and writability remain compiler checks. |
+| §13.10.5 Return statement | Ref-returning declarations and ref returns must agree. | Retains the `RefReturnStatement` and rejects both tested ref/value mismatches. The additional return cases below expose the limits of the current checks. |
+
+Roslyn reports CS8166 when returning a by-value parameter by reference. CSNitrogen accepts the spelling because ref escape analysis is outside the parser. Two other Roslyn diagnostics identify gaps in source-local checking. A `return;` in a `finally` block reports CS0157, and returning a value from an explicitly `void` method reports CS0127. CSNitrogen currently accepts both. The examples distinguish those checks from the ref/value mismatch it already diagnoses. [Expression and statement witnesses](../../tests/CSNitrogen.Oracle.Tests/CSharp73ExpressionStatementReviewTests.cs)
+
+This pass covers the listed contexts. The other chapter 12 and 13 contexts and the remaining normative chapters are open.
