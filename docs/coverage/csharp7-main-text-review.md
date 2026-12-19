@@ -110,3 +110,17 @@ This pass compares the CSharp7_3 trees with Roslyn for declaration, constant, an
 | §11.3 and §11.4 Subsumption and exhaustiveness | A guarded broader case allows the later string case in the tested switch. Without the guard, Roslyn reports CS8120. It also checks the guard's conversion to bool. CSNitrogen accepts the switch syntax in each case. |
 
 [Pattern prose witnesses](../../tests/CSNitrogen.Oracle.Tests/CSharp73PatternProseReviewTests.cs)
+
+## Readonly and ref structs
+
+This pass compares the CSharp7_3 declaration trees and Roslyn diagnostics for §16.2.1–§16.2.3 and selected safe-context rules in §16.4.12. [Published declaration clauses](https://ecma-international.org/wp-content/uploads/ECMA-334_7th_edition_december_2023.pdf#page=498) · [Published safe-context clauses](https://ecma-international.org/wp-content/uploads/ECMA-334_7th_edition_december_2023.pdf#page=507)
+
+| Clause | CSharp7_3 and Roslyn observations |
+| --- | --- |
+| §16.2.1 and §16.2.3 Ref struct declarations | The tested generic declaration retains its `readonly ref partial` modifiers in order. Both accept a ref-like instance field in a ref struct. Both reject an interface list on a ref struct in C# 7.3. CSNitrogen reports CSN2011 at the list. |
+| §16.2.2 Readonly member declarations | Roslyn rejects an instance field without `readonly`, an automatic instance property with a setter, and an instance field-like event. CSNitrogen currently accepts all three. The tested restrictions can be checked from the member and its containing declaration. |
+| §16.2.2 Printed restrictions and compiler behavior | Roslyn and CSNitrogen both accept an instance property with an explicit setter body and a static field-like event. The printed wording prohibits instance setters and field-like events more broadly. |
+| §16.2.3 Ref-like type use | Roslyn rejects the tested ref-like field in an ordinary struct, array element type, conversion to `object`, and generic type argument. CSNitrogen retains the source trees. These checks require resolving the type used in each context. |
+| §16.4.12 Safe context | A `Span<int>` parameter can be returned. A span initialized from `stackalloc` in the same function cannot escape by return. Both examples parse and Roslyn reports CS8352 for the latter. The return surface alone does not determine the safe context. |
+
+[Struct declaration and safe-context witnesses](../../tests/CSNitrogen.Oracle.Tests/CSharp73StructProseReviewTests.cs)
