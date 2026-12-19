@@ -891,6 +891,29 @@
       ]
     },
     {
+      "source": "Parsing/CSharp7JumpPolicy.cs",
+      "codes": [
+        "CSN2090",
+        "CSN2091",
+        "CSN2092",
+        "CSN2093"
+      ],
+      "status": "verified",
+      "reference": "https://ecma-international.org/wp-content/uploads/ECMA-334_7th_edition_december_2023.pdf",
+      "positive": [
+        {
+          "path": "tests/CSNitrogen.Oracle.Tests/CSharp73JumpAndExceptionReviewTests.cs",
+          "method": "Legal_jump_and_exception_contexts_compile"
+        }
+      ],
+      "negative": [
+        {
+          "path": "tests/CSNitrogen.Oracle.Tests/CSharp73JumpAndExceptionReviewTests.cs",
+          "method": "Invalid_jump_and_rethrow_contexts_report_source_diagnostics"
+        }
+      ]
+    },
+    {
       "source": "Parsing/CSharp7RefPolicy.cs",
       "codes": [
         "CSN2072",
@@ -948,6 +971,7 @@
       "Parsing/CSharp5ContextPolicy.cs",
       "Parsing/CSharp6ContextPolicy.cs",
       "Parsing/CSharp7ThrowExpressionPolicy.cs",
+      "Parsing/CSharp7JumpPolicy.cs",
       "Parsing/CSharp7RefPolicy.cs"
     ]
   },

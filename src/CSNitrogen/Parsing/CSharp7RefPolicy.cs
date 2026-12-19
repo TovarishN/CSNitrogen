@@ -6,6 +6,11 @@ namespace CSNitrogen.Parsing;
 /// <summary>Source-local ref restrictions. Referent binding, writability and escape analysis are separate.</summary>
 internal static class CSharp7RefPolicy
 {
+    internal static bool IsFunctionBoundary(string name) => name is "MethodDeclaration" or "SynchronousLocalFunction" or "AsynchronousLocalFunction" or "ExternLocalFunction" or
+        "LambdaExpression" or "AnonymousMethodExpression" or "StaticLambdaExpression" or "StaticAnonymousMethodExpression" or "Accessor" or "IndexerDeclaration" or "EventAccessor" or "ArrowEventAccessor" or
+        "ConstructorDeclaration" or "DestructorDeclaration" or "InstanceOperatorDeclaration" or "ExplicitInterfaceInstanceOperatorDeclaration" or "OperatorDeclaration" or "ConversionDeclaration" or "CheckedOperatorDeclaration" or "CheckedConversionDeclaration" or
+        "ExpressionBodiedProperty" or "ExpressionBodiedIndexer" || CSharp11StaticInterfacePolicy.IsQualifiedOperator(name);
+
     internal static bool IsRefLocal(string kind) => kind is "RefLocalStatement" or "ReadonlyRefLocalStatement" or "RefForInitializer" or "ReferenceForeach" or "ScopedReferenceDeclaration" or "ScopedReferenceForeach";
 
     internal static bool IsInputParameter(SyntaxTree tree, int node)
@@ -55,11 +60,6 @@ internal static class CSharp7RefPolicy
         int Property(int accessor) => Ancestor(accessor, "PropertyDeclaration", "IndexerDeclaration", "InterfaceProperty", "InterfaceIndexer",
             "EventPropertyDeclaration", "ExpressionBodiedEventProperty");
 
-        bool FunctionBoundary(string name) => name is "MethodDeclaration" or "SynchronousLocalFunction" or "AsynchronousLocalFunction" or "ExternLocalFunction" or
-            "LambdaExpression" or "AnonymousMethodExpression" or "StaticLambdaExpression" or "StaticAnonymousMethodExpression" or "Accessor" or "IndexerDeclaration" or "EventAccessor" or "ArrowEventAccessor" or
-            "ConstructorDeclaration" or "DestructorDeclaration" or "InstanceOperatorDeclaration" or "ExplicitInterfaceInstanceOperatorDeclaration" or "OperatorDeclaration" or "ConversionDeclaration" or "CheckedOperatorDeclaration" or "CheckedConversionDeclaration" or
-            "ExpressionBodiedProperty" or "ExpressionBodiedIndexer" || CSharp11StaticInterfacePolicy.IsQualifiedOperator(name);
-
         bool HasYield(int function)
         {
             bool includeAccessors = Kind(function) == "IndexerDeclaration";
@@ -68,7 +68,7 @@ internal static class CSharp7RefPolicy
             while (pending.TryPop(out int current))
             {
                 string currentKind = Kind(current);
-                if (current != function && FunctionBoundary(currentKind) && !(includeAccessors && currentKind == "Accessor"))
+                if (current != function && IsFunctionBoundary(currentKind) && !(includeAccessors && currentKind == "Accessor"))
                     continue;
                 if (currentKind is "YieldReturnStatement" or "YieldBreakStatement") return true;
                 for (int child = 0; child < tree.ChildCount(current); child++)
@@ -146,7 +146,7 @@ internal static class CSharp7RefPolicy
         if (!refReturn && !valueReturn && !refLocal && !inputParameter && !scopedValueLocal) return;
         int owner = tree.Parent(node);
         bool insideFinally = false;
-        while (owner >= 0 && !FunctionBoundary(Kind(owner)))
+        while (owner >= 0 && !IsFunctionBoundary(Kind(owner)))
         {
             insideFinally |= Kind(owner) == "FinallyClause";
             owner = tree.Parent(owner);
