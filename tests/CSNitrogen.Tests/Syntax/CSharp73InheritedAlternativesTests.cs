@@ -55,6 +55,16 @@ public sealed class CSharp73InheritedAlternativesTests
             return;
         }
 
+        if (later == "A:1739:goto_statement/2")
+        {
+            using var valid = Parse("class C{void M(int x){switch(x){case 0:goto case 1;case 1:break;}}}", "CSharp7_3");
+            AssertObservation(valid, "goto case 1;", "JumpStatement");
+            using var outside = Parse("class C{object M(){goto case 1;}}", "CSharp7_3");
+            Assert.False(outside.Accepted);
+            Assert.Contains(outside.Issues, issue => issue.Code == "CSN2090");
+            return;
+        }
+
         var witness = SixthWitnesses[earlier];
         CSharp6AlternativeMatrixTests.RunWitness(
             $"{later} (distance {distance} via {dependencies})", witness.Domain, witness.Id, "CSharp7_3");

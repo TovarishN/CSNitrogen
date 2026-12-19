@@ -8,6 +8,7 @@ public static class CSharpSyntaxPolicy
     public static IReadOnlyList<ParseIssue> Check(SyntaxTree tree,Version? version=null)
     {
         ArgumentNullException.ThrowIfNull(tree);version??=new(1,0);var issues=new List<ParseIssue>();
+        CSharp7JumpPolicy? jumpPolicy = null;
         var iteratorIssues = new List<ParseIssue>();
         HashSet<int>? safeIteratorBodies = version.Major >= 13 ? new() : null;
         if (version.Major >= 2) CheckIterators(tree, version, iteratorIssues, safeIteratorBodies);
@@ -202,6 +203,8 @@ public static class CSharpSyntaxPolicy
             if (version.Major == 7 && version.Minor < 3 && kind == "Argument" && CSharp7OutVariablePolicy.RequiresCSharp73(tree, n))
                 issues.Add(UnavailableFeature("An out variable declaration in this initializer or query clause requires C# 7.3.",
                     tree.Span(n)));
+            if (version is { Major: 7, Minor: 3 } && kind == "JumpStatement")
+                (jumpPolicy ??= new CSharp7JumpPolicy(tree, version, issues)).Check(n);
             bool inputParameter = kind == "FixedParameter" && version >= new Version(7, 2) && CSharp7RefPolicy.IsInputParameter(tree, n);
             bool restrictedRefLocal = version.Major is >= 7 and < 13 && CSharp7RefPolicy.IsRefLocal(kind);
             bool restrictedScopedValueLocal = version.Major is >= 11 and < 13 &&
