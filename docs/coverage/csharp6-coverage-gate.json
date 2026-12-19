@@ -613,7 +613,7 @@
     "CSNitrogen.source.Parsing/CSharp8NullablePolicy.cs": "882c308f0d7d6d227d84fc4439df3322d406c2f43e1eb76deaf7c3e7c2a0b96a",
     "CSNitrogen.source.Parsing/CSharpAttributePolicy.cs": "5ac57acf542cd27885e2c59b89e940ca21a63f1e44f4af611c9b539b58834960",
     "CSNitrogen.source.Parsing/CSharpCompilationUnitPolicy.cs": "003d85aac0dd3d87df477da8c1046884f83b79189d9d84d63f3081c94dbb4647",
-    "CSNitrogen.source.Parsing/CSharpDeclarationPolicy.cs": "f260fd017739d111b4cce83c2c621f8d45df8e16145727a4f01d8203caff0156",
+    "CSNitrogen.source.Parsing/CSharpDeclarationPolicy.cs": "33ca55de2037416368095ed726ea1195ec77c3c60de8ad180496ce7853d4e0f8",
     "CSNitrogen.source.Parsing/CSharpParser.cs": "7d6a30218b8bad6cfc6cd60d5cdfd35c7a829dd49bd070d3615370cfbe3b9651",
     "CSNitrogen.source.Parsing/CSharpStackAllocationPolicy.cs": "7f435f6876c9788d257f401eed6114e6a33064ddee270a2beaf86cd25b3f58f6",
     "CSNitrogen.source.Parsing/CSharpSyntaxPolicy.cs": "4927a1e2bb8a3209519897816746fe435577887ff664ed05a3012127895f3ac0",

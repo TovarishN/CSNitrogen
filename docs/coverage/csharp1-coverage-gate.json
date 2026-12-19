@@ -555,7 +555,10 @@
       "source": "Parsing/CSharpDeclarationPolicy.cs",
       "codes": [
         "CSN2010",
-        "CSN2011"
+        "CSN2011",
+        "CSN2095",
+        "CSN2096",
+        "CSN2097"
       ],
       "status": "verified",
       "reference": "https://ecma-international.org/wp-content/uploads/ECMA-334_1st_edition_december_2001.pdf",
@@ -563,12 +566,20 @@
         {
           "path": "tests/CSNitrogen.Tests/Syntax/ContextConformanceTests.cs",
           "method": "Source_contexts"
+        },
+        {
+          "path": "tests/CSNitrogen.Oracle.Tests/CSharp73StructProseReviewTests.cs",
+          "method": "Valid_members_in_and_around_readonly_structs_compile"
         }
       ],
       "negative": [
         {
           "path": "tests/CSNitrogen.Tests/Syntax/ContextConformanceTests.cs",
           "method": "Recovered_declarations_are_rejected_without_policy_exceptions"
+        },
+        {
+          "path": "tests/CSNitrogen.Oracle.Tests/CSharp73StructProseReviewTests.cs",
+          "method": "Readonly_struct_member_diagnostics_point_to_each_declaration"
         }
       ]
     },

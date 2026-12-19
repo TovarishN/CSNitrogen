@@ -150,6 +150,39 @@ internal static class CSharpDeclarationPolicy
             int type = ContainingType(node);
             return type >= 0 && (Kind(type) is "StructDeclaration" or "UnionDeclaration" || IsRecordStruct(tree, type));
         }
+        bool InExplicitlyReadonlyStruct(int node)
+        {
+            if (beforeCSharp72) return false;
+            int type = ContainingType(node);
+            // A readonly modifier on another partial declaration requires binding.
+            return StructDeclarationNode.Is(tree, type) && tree.ChildCount(type) >= 2 &&
+                HasModifier(StructDeclarationNode.Create(tree, type).Modifiers, "readonly");
+        }
+        ParseIssue ReadonlyStructFieldError(TextSpan span) =>
+            new("CSN2095", "An instance field of a readonly struct must be readonly.", span, IssueCategory.Syntax);
+        void CheckReadonlyStructFields(MemberDeclarationNode member, string bodyKind)
+        {
+            bool isField = bodyKind == "FieldDeclaration";
+            if (HasModifier(member.Modifiers, "static") ||
+                isField && HasModifier(member.Modifiers, "readonly") ||
+                !InExplicitlyReadonlyStruct(member.Index))
+                return;
+
+            var declaration = isField
+                ? FieldDeclarationNode.Create(tree, member.Body.Index).Value
+                : EventFieldDeclarationNode.Create(tree, member.Body.Index).Variables;
+            if (declaration.Index < 0 || tree.ChildCount(declaration.Index) < 2) return;
+
+            foreach (var variable in declaration.Variables)
+            {
+                if (variable.Index < 0 || tree.ChildCount(variable.Index) == 0 || variable.Name.Index < 0)
+                    continue;
+                issues.Add(isField
+                    ? ReadonlyStructFieldError(variable.Name.Span)
+                    : new("CSN2097", "A readonly struct cannot declare an instance field-like event.",
+                        variable.Name.Span, IssueCategory.Syntax));
+            }
+        }
         void TrackStructInitializer(int type, int initializer)
         {
             if (type >= 0 && (Kind(type) == "StructDeclaration" || IsRecordStruct(tree, type)))
@@ -1141,6 +1174,8 @@ internal static class CSharpDeclarationPolicy
                 if (member.Body.Index >= 0)
                 {
                     string bodyKind = Kind(member.Body.Index);
+                    if (bodyKind is "FieldDeclaration" or "EventFieldDeclaration")
+                        CheckReadonlyStructFields(member, bodyKind);
                     if (bodyKind is "PropertyDeclaration" or "IndexerDeclaration" or "ExpressionBodiedProperty" or "ExpressionBodiedIndexer")
                         CheckPartialProperty(member, bodyKind);
                     if (bodyKind is "EventFieldDeclaration" or "EventPropertyDeclaration" or "ExpressionBodiedEventProperty" or "ExplicitInterfaceEventDeclaration")
@@ -1230,6 +1265,10 @@ internal static class CSharpDeclarationPolicy
                     Error(node, "A record struct cannot declare a fixed buffer.");
                 else if(!InStruct(node))Error(node,"A fixed buffer declaration requires a struct owner.");
                 var buffer=SyntaxView.Cast<FixedBufferMemberClassMember>(tree,node);
+                if (InExplicitlyReadonlyStruct(node) && !HasModifier(buffer.Modifiers, "static"))
+                    foreach (var variable in buffer.Variables)
+                        if (variable.Index >= 0 && tree.ChildCount(variable.Index) > 0 && variable.Name.Index >= 0)
+                            issues.Add(ReadonlyStructFieldError(variable.Name.Span));
                 // CSharp3 spells buffer-element-type as type. A named type can
                 // denote a permitted primitive through an alias; binding is deferred.
                 bool deferredName=version.Major>=3 && SyntaxView.TryCast<TypeSyntaxTypeReference>(tree,buffer.Type.Index,out var element)
@@ -1314,6 +1353,7 @@ internal static class CSharpDeclarationPolicy
                 int readonlyAccessorCount = 0;
                 bool hasInitAccessor = false;
                 bool hasAccessorBody = false;
+                bool hasSetAccessor = false;
                 int bodylessAccessor = SyntaxTree.NoNode;
                 foreach (var item in items)
                 {
@@ -1321,6 +1361,7 @@ internal static class CSharpDeclarationPolicy
                     bool isInit = item.Keyword.Index >= 0 && Kind(item.Keyword.Index) == "InitAccessorKeyword";
                     bool semicolon = Text(item.Body.Index) == ";";
                     hasInitAccessor |= isInit;
+                    hasSetAccessor |= item.Keyword.Index >= 0 && Kind(item.Keyword.Index) == "ContextualSet";
                     hasAccessorBody |= !semicolon;
                     if (semicolon && bodylessAccessor == SyntaxTree.NoNode)
                         bodylessAccessor = item.Keyword.Index;
@@ -1360,6 +1401,14 @@ internal static class CSharpDeclarationPolicy
                         semicolon)
                         Error(readonlyKeyword >= 0 ? readonlyKeyword : item.Keyword.Index,
                             "An automatically implemented set accessor cannot be readonly.");
+                }
+                if (kind == "PropertyDeclaration" && hasSetAccessor && !hasAccessorBody &&
+                    !isStatic && !isAbstract && !isExtern && !isPartialProperty && InExplicitlyReadonlyStruct(node))
+                {
+                    var property = PropertyDeclarationNode.Create(tree, node);
+                    if (property.Name.Index >= 0 && !property.Ref.HasValue)
+                        issues.Add(new("CSN2096", "An automatically implemented instance property of a readonly struct cannot have a set accessor.",
+                            property.Name.Span, IssueCategory.Syntax));
                 }
                 if (hasInitAccessor && bodylessAccessor >= 0 && !isAbstract && !isExtern && !isPartialProperty)
                 {
