@@ -72,3 +72,16 @@ The return policy diagnoses a return that exits a `finally` block (CSN2087, Rosl
 Returning a by-value parameter by reference still parses. Roslyn reports CS8166 during ref escape analysis. [Expression and statement witnesses](../../tests/CSNitrogen.Oracle.Tests/CSharp73ExpressionStatementReviewTests.cs)
 
 This pass covers the listed contexts. The other chapter 12 and 13 contexts and the remaining normative chapters are open.
+
+## Jump targets, rethrows and iterator placement
+
+This pass compares the CSharp7_3 parser and Roslyn for selected statements in §13.10.2–§13.10.6, §13.11 and §13.15. [Pinned seventh-edition statement chapter](https://github.com/dotnet/csharpstandard/blob/02d1a90122ece425cff575f47f197fb396be73d4/standard/statements.md)
+
+| Context | Roslyn and CSNitrogen observations |
+| --- | --- |
+| Break and continue | Both accept a target loop inside the same `finally` block. Roslyn reports CS0157 when the enclosing loop is outside that block, and CS0139 when a target loop or switch is absent. CSNitrogen accepts the tested invalid spellings. These two checks can use the enclosing syntax and nearest function boundary. |
+| Goto targets | Both accept a label inside the same `finally` block and a `goto case` to an unguarded constant in the enclosing switch. Roslyn reports CS0157 for a label outside the `finally` block, CS0153 for `goto case` outside a switch, and CS0159 when the only matching constant label has a guard. CSNitrogen accepts those three examples. Label lookup and comparison of case constants belong to control-flow analysis and binding. |
+| Rethrow | Both accept a bare `throw;` inside a filtered catch followed by a general catch. Roslyn reports CS0156 outside a catch, including in a local function declared inside a catch. CSNitrogen accepts both invalid rethrows. A source-local check can look for a catch within the current function. |
+| Yield placement | Both accept a yield in a try block with a finally clause. Both reject a yield return in the finally body or in a try block with a catch. Roslyn reports CS1625 and CS1626 for those two examples. |
+
+The observations cover the listed contexts and leave the rest of the normative prose review open. [Jump and exception witnesses](../../tests/CSNitrogen.Oracle.Tests/CSharp73JumpAndExceptionReviewTests.cs)
