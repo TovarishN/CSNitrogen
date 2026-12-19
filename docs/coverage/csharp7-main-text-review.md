@@ -97,3 +97,16 @@ This pass compares the CSharp7_3 syntax tree and Roslyn compilation diagnostics 
 | §23.7 Fixed statement | Both accept array and pinnable-pattern initializers. CSNitrogen retains a fixed-statement tree for reassignment of a fixed local or an attempt to fix an already fixed variable. Roslyn reports CS1656 and CS0213 respectively. These diagnostics require identifying the variable and its binding or storage classification. |
 
 [Resource statement witnesses](../../tests/CSNitrogen.Oracle.Tests/CSharp73ResourceStatementReviewTests.cs)
+
+## Pattern forms and switch applicability
+
+This pass compares the CSharp7_3 trees with Roslyn for declaration, constant, and var patterns in chapter 11. The switch witnesses exercise the connection between pattern subsumption and case guards in §13.8.3. [Pinned pattern chapter](https://github.com/dotnet/csharpstandard/blob/02d1a90122ece425cff575f47f197fb396be73d4/standard/patterns.md) · [Pinned switch clause](https://github.com/dotnet/csharpstandard/blob/02d1a90122ece425cff575f47f197fb396be73d4/standard/statements.md#1383-the-switch-statement)
+
+| Clause | CSharp7_3 and Roslyn observations |
+| --- | --- |
+| §11.2.2 Declaration patterns | Both accept a typed designation and a typed discard. CSNitrogen retains a declaration pattern and diagnoses a nullable type spelling. Type compatibility requires binding. Roslyn reports CS8121 for an incompatible input and pattern type that CSNitrogen parses. |
+| §11.2.3 Constant patterns | Both accept null and a constant arithmetic expression as pattern operands. Both reject an untyped default operand. CSNitrogen retains the expression tree for a named case operand. Roslyn checks whether the name binds to a constant and reports CS9135 when it names a parameter. |
+| §11.2.4 Var patterns | CSNitrogen retains the var designation. The specification makes it applicable to every input type, including null values. Roslyn diagnoses a use of the contextual spelling when a type named var is in scope. This requires binding. |
+| §11.3 and §11.4 Subsumption and exhaustiveness | A guarded broader case allows the later string case in the tested switch. Without the guard, Roslyn reports CS8120. It also checks the guard's conversion to bool. CSNitrogen accepts the switch syntax in each case. |
+
+[Pattern prose witnesses](../../tests/CSNitrogen.Oracle.Tests/CSharp73PatternProseReviewTests.cs)
