@@ -203,6 +203,22 @@ public static class CSharpSyntaxPolicy
             if (version.Major == 7 && version.Minor < 3 && kind == "Argument" && CSharp7OutVariablePolicy.RequiresCSharp73(tree, n))
                 issues.Add(UnavailableFeature("An out variable declaration in this initializer or query clause requires C# 7.3.",
                     tree.Span(n)));
+            if (version is { Major: 7, Minor: 3 } && kind == "UsingStatement" && tree.ChildCount(n) >= 3)
+            {
+                int resource = UsingStatementNode.Create(tree, n).Resource.Index;
+                if (VariableDeclarationNode.Is(tree, resource) && tree.ChildCount(resource) >= 2)
+                {
+                    foreach (var variable in VariableDeclarationNode.Create(tree, resource).Variables)
+                    {
+                        if (variable.Index < 0 || variable.IsMissing || variable.IsSkipped || tree.ChildCount(variable.Index) < 2)
+                            continue;
+                        var name = variable.Name;
+                        if (!variable.Initializer.HasValue && name.Index >= 0 && !name.IsMissing)
+                            issues.Add(new("CSN2094", "A variable declared in a using statement requires an initializer.",
+                                name.Span, IssueCategory.Syntax));
+                    }
+                }
+            }
             if (version is { Major: 7, Minor: 3 } && kind == "JumpStatement")
                 (jumpPolicy ??= new CSharp7JumpPolicy(tree, version, issues)).Check(n);
             bool inputParameter = kind == "FixedParameter" && version >= new Version(7, 2) && CSharp7RefPolicy.IsInputParameter(tree, n);

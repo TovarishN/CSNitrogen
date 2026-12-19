@@ -14,6 +14,8 @@ public sealed class CSharp73ResourceStatementReviewTests
     [InlineData("using System.IO; class C { void M() { using (MemoryStream a = new MemoryStream(), b = new MemoryStream()) {} } }", "UsingStatement")]
     [InlineData("unsafe class C { void M(int[] items) { fixed (int* p = items) {} } }", "FixedStatement")]
     [InlineData("unsafe class C { int item; public ref int GetPinnableReference() => ref item; void M(C value) { fixed (int* p = value) {} } }", "FixedStatement")]
+    [InlineData("class C { void M(System.IDisposable d) { using (d) { int local; } } }", "UsingStatement")]
+    [InlineData("class C { void M(System.IDisposable d) { using (d = null) {} } }", "UsingStatement")]
     public void Legal_resource_statements_compile_and_have_the_expected_tree(string source, string kind)
     {
         using var parsed = Parse(source);
@@ -39,7 +41,6 @@ public sealed class CSharp73ResourceStatementReviewTests
     [Theory]
     [InlineData("class C { void M() { lock (1) {} } }", "CS0185")]
     [InlineData("class C { void M() { using (1) {} } }", "CS1674")]
-    [InlineData("class C { void M() { using (System.IDisposable resource) {} } }", "CS0210")]
     [InlineData("class C { void M(System.IDisposable value) { using (System.IDisposable resource = value) { resource = null; } } }", "CS1656")]
     [InlineData("unsafe class C { void M(int[] items) { fixed (int* p = items) { p = null; } } }", "CS1656")]
     [InlineData("unsafe class C { void M() { int value = 0; fixed (int* p = &value) {} } }", "CS0213")]
@@ -49,6 +50,30 @@ public sealed class CSharp73ResourceStatementReviewTests
 
         Assert.True(parsed.Accepted, string.Join(" | ", parsed.Issues));
         Assert.Contains(Errors(source), diagnostic => diagnostic.Id == compilerError);
+    }
+
+    [Theory]
+    [InlineData("class C { void M() { using (System.IDisposable resource) {} } }", "resource")]
+    [InlineData("class C { void M(System.IDisposable x) { using (System.IDisposable first = x, missing, last = x) {} } }", "missing")]
+    [InlineData("class C { void M() { using (System.IDisposable first, second) {} } }", "first,second")]
+    public void Each_declared_resource_requires_its_own_initializer(string source, string names)
+    {
+        using var parsed = Parse(source);
+
+        Assert.False(parsed.Accepted);
+        var issues = parsed.Issues.Where(issue => issue.Code == "CSN2094").ToArray();
+        Assert.Equal(names.Split(','), issues.Select(issue => source.Substring(issue.Span.Start, issue.Span.Length)));
+        Assert.Equal(issues.Length, Errors(source).Count(diagnostic => diagnostic.Id == "CS0210"));
+    }
+
+    [Theory]
+    [InlineData("class C { void M() { using (System.IDisposable d =) {} } }")]
+    [InlineData("class C { void M() { using (System.IDisposable d = null, ) {} } }")]
+    public void An_incomplete_resource_declaration_preserves_parser_recovery(string source)
+    {
+        using var parsed = Parse(source);
+
+        Assert.False(parsed.Accepted);
     }
 
     private static ParseDocument Parse(string source) =>

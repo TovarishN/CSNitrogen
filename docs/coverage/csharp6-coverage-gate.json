@@ -616,7 +616,7 @@
     "CSNitrogen.source.Parsing/CSharpDeclarationPolicy.cs": "f260fd017739d111b4cce83c2c621f8d45df8e16145727a4f01d8203caff0156",
     "CSNitrogen.source.Parsing/CSharpParser.cs": "7d6a30218b8bad6cfc6cd60d5cdfd35c7a829dd49bd070d3615370cfbe3b9651",
     "CSNitrogen.source.Parsing/CSharpStackAllocationPolicy.cs": "7f435f6876c9788d257f401eed6114e6a33064ddee270a2beaf86cd25b3f58f6",
-    "CSNitrogen.source.Parsing/CSharpSyntaxPolicy.cs": "b047350003110268be1d8e523d8ef6b2264e59b16dd4f814b8058deabab87462",
+    "CSNitrogen.source.Parsing/CSharpSyntaxPolicy.cs": "4927a1e2bb8a3209519897816746fe435577887ff664ed05a3012127895f3ac0",
     "CSNitrogen.source.Parsing/CSharpTrivia.cs": "13c99794aebf55f540edf908a0b75b585fe2795d1ecb0605a004865a9f83fd5b",
     "CSNitrogen.source.Parsing/HistoricalUnicodeTables.g.cs": "8d5796736ed15c03e8eb7949123b88771af58c39b4ee70bf0ff77f03c043165f",
     "CSNitrogen.source.Parsing/ParseDocument.cs": "025bdb5a4eeb43a4859af05b28a40c6c07a1f98e93eab68ca1ca282e99be097c",

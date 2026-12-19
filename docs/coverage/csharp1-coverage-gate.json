@@ -590,7 +590,8 @@
         "CSN2075",
         "CSN2076",
         "CSN2077",
-        "CSN2078"
+        "CSN2078",
+        "CSN2094"
       ],
       "status": "verified",
       "reference": "https://ecma-international.org/wp-content/uploads/ECMA-334_1st_edition_december_2001.pdf",
@@ -602,6 +603,10 @@
         {
           "path": "tests/CSNitrogen.Oracle.Tests/PendingExpressionClosureTests.cs",
           "method": "Parentheses_allow_type_operator_results_at_tighter_binary_tiers"
+        },
+        {
+          "path": "tests/CSNitrogen.Oracle.Tests/CSharp73ResourceStatementReviewTests.cs",
+          "method": "Legal_resource_statements_compile_and_have_the_expected_tree"
         }
       ],
       "negative": [
@@ -612,6 +617,10 @@
         {
           "path": "tests/CSNitrogen.Oracle.Tests/PendingExpressionClosureTests.cs",
           "method": "Tighter_binary_operators_cannot_take_an_unparenthesized_type_operator_result"
+        },
+        {
+          "path": "tests/CSNitrogen.Oracle.Tests/CSharp73ResourceStatementReviewTests.cs",
+          "method": "Each_declared_resource_requires_its_own_initializer"
         }
       ]
     },
