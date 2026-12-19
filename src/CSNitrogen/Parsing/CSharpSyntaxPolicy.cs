@@ -211,7 +211,7 @@ public static class CSharpSyntaxPolicy
                 "LambdaExpression" or "StaticLambdaExpression"))
             {
                 if (inputParameter || restrictedRefLocal) refIteratorOwners ??= new();
-                CSharp7RefPolicy.Check(tree, n, kind, issues, refIteratorOwners, restrictedScopedValueLocal);
+                CSharp7RefPolicy.Check(tree, n, kind, issues, refIteratorOwners, restrictedScopedValueLocal, version);
             }
             if (MixedAssignmentElementNode.Is(tree, n) && tree.ChildCount(n) > 0)
             {

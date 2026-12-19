@@ -893,7 +893,9 @@
     {
       "source": "Parsing/CSharp7RefPolicy.cs",
       "codes": [
-        "CSN2072"
+        "CSN2072",
+        "CSN2087",
+        "CSN2088"
       ],
       "status": "verified",
       "reference": "https://ecma-international.org/wp-content/uploads/ECMA-334_7th_edition_december_2023.pdf",
@@ -901,12 +903,20 @@
         {
           "path": "tests/CSNitrogen.Tests/Syntax/CSharp7RefReturnTests.cs",
           "method": "Ref_declarations_and_returns_start_in_csharp7"
+        },
+        {
+          "path": "tests/CSNitrogen.Oracle.Tests/CSharp73ExpressionStatementReviewTests.cs",
+          "method": "Returns_stay_within_their_own_function"
         }
       ],
       "negative": [
         {
           "path": "tests/CSNitrogen.Tests/Syntax/CSharp7RefReturnTests.cs",
           "method": "Ref_return_and_local_restrictions_follow_the_nearest_owner"
+        },
+        {
+          "path": "tests/CSNitrogen.Oracle.Tests/CSharp73ExpressionStatementReviewTests.cs",
+          "method": "Return_checks_match_roslyn"
         }
       ]
     }
