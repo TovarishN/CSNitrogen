@@ -15,10 +15,10 @@ internal static class CSharp7RefPolicy
     }
 
     internal static void Check(SyntaxTree tree, int node, string kind, List<ParseIssue> issues,
-        Dictionary<int, bool>? iteratorOwners, bool scopedValueLocal)
+        Dictionary<int, bool>? iteratorOwners, bool scopedValueLocal, Version version)
     {
         string Kind(int index) => tree.Language!.GetKindName(tree.Kind(index));
-        void Error(string message) => issues.Add(new("CSN2072", message, tree.Span(node), IssueCategory.Syntax));
+        void Error(string message, string code = "CSN2072") => issues.Add(new(code, message, tree.Span(node), IssueCategory.Syntax));
 
         int Ancestor(int index, params string[] kinds)
         {
@@ -128,7 +128,8 @@ internal static class CSharp7RefPolicy
         }
 
         bool refReturn = kind is "RefReturnStatement" or "RefLambdaBody";
-        bool valueReturn = kind == "JumpStatement" && tree.GetText(node).StartsWith("return", StringComparison.Ordinal);
+        bool ordinaryReturn = kind == "JumpStatement" && tree.GetText(node).StartsWith("return", StringComparison.Ordinal);
+        bool valueReturn = ordinaryReturn;
         if (kind == "ExpressionClause")
         {
             var clause = ExpressionClauseNode.Create(tree, node);
@@ -144,7 +145,16 @@ internal static class CSharp7RefPolicy
         bool inputParameter = kind == "FixedParameter";
         if (!refReturn && !valueReturn && !refLocal && !inputParameter && !scopedValueLocal) return;
         int owner = tree.Parent(node);
-        while (owner >= 0 && !FunctionBoundary(Kind(owner))) owner = tree.Parent(owner);
+        bool insideFinally = false;
+        while (owner >= 0 && !FunctionBoundary(Kind(owner)))
+        {
+            insideFinally |= Kind(owner) == "FinallyClause";
+            owner = tree.Parent(owner);
+        }
+
+        if (insideFinally && (ordinaryReturn || kind == "RefReturnStatement"))
+            Error("A return statement cannot leave a finally block.", "CSN2087");
+
         string ownerKind = owner < 0 ? "" : Kind(owner);
         if (scopedValueLocal)
         {
@@ -178,6 +188,26 @@ internal static class CSharp7RefPolicy
                 Error("An async function cannot return by reference.");
             return; // An inferred non-async lambda's return mode depends on its target delegate.
         }
+        if (ordinaryReturn)
+        {
+            int returnType = ownerKind switch
+            {
+                "MethodDeclaration" => MethodDeclarationNode.Create(tree, owner).Return.Index,
+                "SynchronousLocalFunction" => SynchronousLocalFunctionLocalFunctionDeclaration.Create(tree, owner).Return.Index,
+                "AsynchronousLocalFunction" => AsynchronousLocalFunctionLocalFunctionDeclaration.Create(tree, owner).Return.Index,
+                _ => SyntaxTree.NoNode,
+            };
+            if (returnType >= 0 && tree.GetText(returnType).SequenceEqual("void"))
+            {
+                var statement = tree.GetText(node);
+                int operandStart = version.Major == 7
+                    ? CSharpTrivia.SkipUnicode4(statement, "return".Length)
+                    : CSharpTrivia.Skip(statement, "return".Length);
+                if (operandStart < statement.Length && statement[operandStart] != ';')
+                    Error("A void method or local function cannot return a value.", "CSN2088");
+            }
+        }
+
         if (refReturn != RefFunction(owner, ownerKind))
             Error(refReturn ? "A ref return requires a ref-returning declaration." : "A ref-returning declaration requires a ref return.");
     }

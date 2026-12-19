@@ -41,15 +41,44 @@ public sealed class CSharp73ExpressionStatementReviewTests
     }
 
     [Theory]
-    [InlineData("class C { ref int M(int local) { return ref local; } }", "CS8166")]
-    [InlineData("class C { void M() { try {} finally { return; } } }", "CS0157")]
-    [InlineData("class C { void M() { return 1; } }", "CS0127")]
-    public void Compiler_checks_go_beyond_the_current_source_local_checks(string source, string compilerError)
+    [InlineData("class C { void M() { try {} finally { return; } } }", "return;", "CSN2087", "CS0157")]
+    [InlineData("class C { int f; ref int M() { try { return ref f; } finally { return ref f; } } }", "return ref f;", "CSN2087", "CS0157")]
+    [InlineData("class C { void M() { return 1; } }", "return 1;", "CSN2088", "CS0127")]
+    [InlineData("class C { void M() { void Local() { return 1; } Local(); } }", "return 1;", "CSN2088", "CS0127")]
+    [InlineData("class C { void M() { async void Local() { await System.Threading.Tasks.Task.Yield(); return 1; } Local(); } }", "return 1;", "CSN2088", "CS0127")]
+    public void Return_checks_match_roslyn(string source, string statement, string parserError, string compilerError)
+    {
+        using var parsed = Parse(source);
+
+        Assert.False(parsed.Accepted);
+        var issue = Assert.Single(parsed.Issues, issue => issue.Code == parserError);
+        Assert.Equal(source.LastIndexOf(statement, StringComparison.Ordinal), issue.Span.Start);
+        Assert.Equal(statement.Length, issue.Span.Length);
+        Assert.Contains(Errors(source), diagnostic => diagnostic.Id == compilerError);
+    }
+
+    [Theory]
+    [InlineData("class C { void M() { return /* bare */; } }")]
+    [InlineData("class C { void M() { try { return; } finally {} } }")]
+    [InlineData("class C { void M() { try {} finally { int Local() { return 1; } _ = Local(); } } }")]
+    [InlineData("class C { void M() { try {} finally { System.Func<int> f = () => { return 1; }; _ = f(); } } }")]
+    [InlineData("class C { void F() {} void M() => F(); }")]
+    public void Returns_stay_within_their_own_function(string source)
     {
         using var parsed = Parse(source);
 
         Assert.True(parsed.Accepted, string.Join(" | ", parsed.Issues));
-        Assert.Contains(Errors(source), diagnostic => diagnostic.Id == compilerError);
+        Assert.Empty(Errors(source));
+    }
+
+    [Fact]
+    public void Ref_escape_remains_a_compiler_check()
+    {
+        const string source = "class C { ref int M(int local) { return ref local; } }";
+        using var parsed = Parse(source);
+
+        Assert.True(parsed.Accepted, string.Join(" | ", parsed.Issues));
+        Assert.Contains(Errors(source), diagnostic => diagnostic.Id == "CS8166");
     }
 
     private static ParseDocument Parse(string source) =>
