@@ -85,3 +85,15 @@ This pass compares the CSharp7_3 parser and Roslyn for selected statements in §
 | Yield placement | Both accept a yield in a try block with a finally clause. Both reject a yield return in the finally body or in a try block with a catch. Roslyn reports CS1625 and CS1626 for those two examples. |
 
 The observations cover the listed contexts and leave the rest of the normative prose review open. [Jump and exception witnesses](../../tests/CSNitrogen.Oracle.Tests/CSharp73JumpAndExceptionReviewTests.cs)
+
+## Lock, using and fixed statements
+
+This pass compares the CSharp7_3 syntax tree and Roslyn compilation diagnostics for §12.9.8, §13.13, §13.14 and §23.7. [Pinned await clause](https://github.com/dotnet/csharpstandard/blob/02d1a90122ece425cff575f47f197fb396be73d4/standard/expressions.md#1298-await-expressions) · [Pinned statement chapter](https://github.com/dotnet/csharpstandard/blob/02d1a90122ece425cff575f47f197fb396be73d4/standard/statements.md#1313-the-lock-statement) · [Pinned fixed-statement section](https://github.com/dotnet/csharpstandard/blob/02d1a90122ece425cff575f47f197fb396be73d4/standard/unsafe-code.md#237-the-fixed-statement)
+
+| Clause | CSharp7_3 and Roslyn observations |
+| --- | --- |
+| §12.9.8 and §13.13 Lock and await | Both accept a reference-type operand. Both accept `await` in the operand and in a nested async lambda declared inside the lock. Both reject `await` in the lock body of the current function. Roslyn reports CS1996. A value-type operand parses as a lock expression and Roslyn rejects it with CS0185 after type classification. |
+| §13.14 Using statement | Both accept expression acquisitions and multiple initialized resource declarators. CSNitrogen also accepts a declared resource without an initializer, which Roslyn rejects with CS0210. Initializer presence is visible in the declaration syntax. CS1674 for a non-disposable resource and CS1656 for assignment to a using variable require type or symbol checks. |
+| §23.7 Fixed statement | Both accept array and pinnable-pattern initializers. CSNitrogen retains a fixed-statement tree for reassignment of a fixed local or an attempt to fix an already fixed variable. Roslyn reports CS1656 and CS0213 respectively. These diagnostics require identifying the variable and its binding or storage classification. |
+
+[Resource statement witnesses](../../tests/CSNitrogen.Oracle.Tests/CSharp73ResourceStatementReviewTests.cs)
