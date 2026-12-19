@@ -6,7 +6,7 @@ namespace CSNitrogen.Profiles;
 internal static class CSharp3CoverageContract
 {
  internal const string PrimarySha256="ec96847c92a357626c7bd868cd3782b975c309eb82cd70c0509e8873231912d1";
- internal const string ApprovedLedgerSha256="37dbe52bea543cb11a4fa4487ba34d7b9a52ad74fe8523c53b0555185a5ece5d";
+ internal const string ApprovedLedgerSha256="fb663463da35614d72c7e1d35cd96a041c9bf6cc7ebb6d8a9aa3e3c879ecda28";
  static string Hash(byte[] b)=>Convert.ToHexStringLower(SHA256.HashData(b));
  static string Text(JsonElement e,string key)=>e.GetProperty(key).GetString()!;
  static string[] Strings(JsonElement e)=>e.EnumerateArray().Select(x=>x.GetString()!).ToArray();

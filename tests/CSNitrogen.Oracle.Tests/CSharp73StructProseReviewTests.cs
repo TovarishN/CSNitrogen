@@ -41,9 +41,38 @@ public sealed class CSharp73StructProseReviewTests
     }
 
     [Theory]
-    [InlineData("readonly struct S { public int Field; }", "CS8340")]
-    [InlineData("readonly struct S { public int Property { get; set; } }", "CS8341")]
-    [InlineData("readonly struct S { public event System.Action Changed; }", "CS8342")]
+    [InlineData("readonly struct S { public int Field; }", "CSN2095", "CS8340", "Field")]
+    [InlineData("readonly ref struct S { int first, second; }", "CSN2095", "CS8340", "first,second")]
+    [InlineData("unsafe readonly struct S { public fixed int Buffer[4]; }", "CSN2095", "CS8340", "Buffer")]
+    [InlineData("readonly struct S { public int Property { get; private set; } }", "CSN2096", "CS8341", "Property")]
+    [InlineData("readonly struct S { public event System.Action First, Second; }", "CSN2097", "CS8342", "First,Second")]
+    public void Readonly_struct_member_diagnostics_point_to_each_declaration(
+        string source, string parserCode, string compilerCode, string names)
+    {
+        using var parsed = Parse(source);
+
+        Assert.Contains(Errors(source), diagnostic => diagnostic.Id == compilerCode);
+        Assert.False(parsed.Accepted);
+        Assert.Equal(names.Split(','), parsed.Issues.Where(issue => issue.Code == parserCode)
+            .Select(issue => source.Substring(issue.Span.Start, issue.Span.Length)));
+    }
+
+    [Theory]
+    [InlineData("readonly struct S { static int field; public static int Property { get; set; } }")]
+    [InlineData("readonly struct S { public int Property { get; } }")]
+    [InlineData("readonly struct S { public event System.Action Changed { add {} remove {} } }")]
+    [InlineData("readonly struct S { struct Nested { int field; } }")]
+    [InlineData("readonly struct S { int Method() { int local = 1; return local; } }")]
+    [InlineData("struct S { public int Field; public int Property { get; set; } public event System.Action Changed; }")]
+    public void Valid_members_in_and_around_readonly_structs_compile(string source)
+    {
+        using var parsed = Parse(source);
+
+        Assert.True(parsed.Accepted, string.Join(" | ", parsed.Issues));
+        Assert.Empty(Errors(source));
+    }
+
+    [Theory]
     [InlineData("ref struct S {} struct Holder { S field; }", "CS8345")]
     [InlineData("ref struct S {} class C { S[] M() => null; }", "CS0611")]
     [InlineData("ref struct S {} class C { object M(S value) => value; }", "CS0029")]
